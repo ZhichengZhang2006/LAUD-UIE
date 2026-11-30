@@ -2,7 +2,6 @@
 import argparse
 import csv
 import json
-import shutil
 from pathlib import Path
 
 from data_v22 import read_manifest, sha256
@@ -59,7 +58,8 @@ def main():
         source = UIEB / f'{split}.csv'
         target = root / 'UIEB' / source.name
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, target)
+        # Explicit writes avoid empty fast-copy targets on the shared mount.
+        target.write_bytes(source.read_bytes())
         register('UIEB', split, target, source, count)
 
     for domain, label, counts in [('LSUI', 'LSUI', (3404, 411, 428)),
