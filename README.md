@@ -33,6 +33,8 @@ A 相比 AFF 提高 0.031 dB，但 SSIM、LPIPS 和 ΔE00 较弱。AB 相比 A �
 
 AFF 的预设联合验证分数为 76.4934，M0 为 76.4789。该差距用于选择正式评价候选。下一阶段用同种子、同划分和同轮数比较 M0 与 AFF。训练依次覆盖 UIEB 500 轮、LSUI 400 轮、UFO-120 500 轮、EUVP-s 450 轮、EUVP-d 350 轮，每个域的两个方法均完整运行。八项正式测试在长训练完成后执行。
 
+截至 2026-12-04，UIEB、LSUI、UFO-120 的两个方法均已完成。EUVP 启动前发现跨划分的完全重复样本。优先保留测试集，其次保留验证集，两个方法统一采用修订清单。EUVP-s 的训练集由 1,748 对调整为 1,744 对，验证集仍为 218 对。EUVP-d 的训练集由 4,440 对调整为 4,415 对，验证集由 555 对调整为 550 对。所有测试集原样保留。排除记录及清单 SHA-256 位于 `school-gpu2:/home/user/laud_v22_20261125/formal_manifests/euvp_isolation.json`。
+
 结果来源为 `school-gpu2:/home/user/laud_v22_20261125/runs/LSUI_ablation/{组别}_s42/selection.json` 及 `train_history.json`。版本发布采用已部署的训练源文件，现有实验继续记入该目录。
 
 ## 代码和复现
@@ -43,6 +45,7 @@ AFF 的预设联合验证分数为 76.4934，M0 为 76.4789。该差距用于选
 | [`data_v22.py`](laud_v22/data_v22.py) 与 [`metrics_v22.py`](laud_v22/metrics_v22.py) | 固定尺寸清单读取、重复检查与原指标接口 |
 | [`run_lsui.sh`](laud_v22/run_lsui.sh)、[`run_formal.sh`](laud_v22/run_formal.sh) 与 [`train_v22.py`](laud_v22/train_v22.py) | 六组消融、五域长训练、EMA、选模和断点恢复 |
 | [`freeze_formal.py`](laud_v22/freeze_formal.py)、[`make_configs.py`](laud_v22/make_configs.py)、[`evaluate_v22.py`](laud_v22/evaluate_v22.py) | 冻结五域清单、生成配置、按训练域路由八项测试 |
+| [`resolve_euvp_overlaps.py`](laud_v22/resolve_euvp_overlaps.py) | 在 EUVP 两个正式对照启动前排除跨划分的重复项 |
 
 使用 Python 3.10+、可运行 `mamba_ssm` 的 CUDA 环境，以及 LPIPS、Pillow、scikit-image 和原仓库的指标资源。`run_lsui.sh` 使用学校服务器的 HVI 环境和已有数据，可从每组最后提交的 epoch 继续。其他机器可自行生成同格式配置。每个有参考 CSV 的列为 `id,input,target`，无参考 CSV 使用 `id,input`，相对图像路径以 CSV 所在目录为基准。
 
