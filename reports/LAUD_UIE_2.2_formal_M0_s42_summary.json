@@ -1,0 +1,290 @@
+{
+  "UIEB": {
+    "dataset": "UIEB",
+    "training_domain": "UIEB",
+    "n": 89,
+    "metrics": {
+      "UCIQE": 0.3982029959289148,
+      "PSNR": 24.23914098306301,
+      "SSIM": 0.9163749773850601,
+      "LPIPS": 0.11409930882745245,
+      "E00": 7.800804531976079
+    },
+    "checkpoint_sha256": "a80bc795213118737a33cd4f2e2fb9005422538f1efd29d18dc6179806bbe5f7",
+    "selected_epoch": 145,
+    "manifest_sha256": "245e49bc1a3c3548f9ab77eeb08dd9bdbe560fc52b5a83c19b7ab330e5bdfa5f",
+    "precision": "FP32",
+    "size": [
+      256,
+      256
+    ],
+    "scan_batch": 1,
+    "metric_protocol": {
+      "backend": "original MambaCue utils.metrics",
+      "source_sha256": {
+        "utils/metrics.py": "909b61f022ba7767408516026540fc89c25e83334b4f8d902370bb4b1c5f5768",
+        "utils/niqe_utils.py": "429f9f77f2e8e53f319e7856d97b7354958fee94ecd301f3895092aa18aac0f7"
+      },
+      "lpips_net": "vgg",
+      "lpips_version": "0.1",
+      "lpips_normalize": true,
+      "preprocessing": "PIL RGB bilinear 256x256; float32 [0,1]; no output quantization",
+      "torch": "2.4.0+cu121",
+      "lpips_state_sha256": "f3f83e93c4b78d7f83442eef883f63a3f20141974bec14c774e1e3cf5c8b293a",
+      "uranker_sha256": "cd222f7d50e912a8a5c36058a5d584e548c779f2f4b402e151b99f3ae4f35b4a",
+      "uranker_yaml_sha256": "e23ae1e510983d9a7b6971819873b2314368387c65900d77af5b2cb68bfb9a47"
+    }
+  },
+  "LSUI": {
+    "dataset": "LSUI",
+    "training_domain": "LSUI",
+    "n": 428,
+    "metrics": {
+      "UCIQE": 0.3762162808110561,
+      "PSNR": 30.872483664059143,
+      "SSIM": 0.9319626541338234,
+      "LPIPS": 0.11980595081940154,
+      "E00": 4.2108340559997295
+    },
+    "checkpoint_sha256": "1e514592b35838b84f100969b51fdcefc4d0719d0439eebfc207e996ba0d9b7e",
+    "selected_epoch": 395,
+    "manifest_sha256": "26e422409dbd7c4dce1b42c73336a10122479366ac44c42b0de76653eba1e3cc",
+    "precision": "FP32",
+    "size": [
+      256,
+      256
+    ],
+    "scan_batch": 1,
+    "metric_protocol": {
+      "backend": "original MambaCue utils.metrics",
+      "source_sha256": {
+        "utils/metrics.py": "909b61f022ba7767408516026540fc89c25e83334b4f8d902370bb4b1c5f5768",
+        "utils/niqe_utils.py": "429f9f77f2e8e53f319e7856d97b7354958fee94ecd301f3895092aa18aac0f7"
+      },
+      "lpips_net": "vgg",
+      "lpips_version": "0.1",
+      "lpips_normalize": true,
+      "preprocessing": "PIL RGB bilinear 256x256; float32 [0,1]; no output quantization",
+      "torch": "2.4.0+cu121",
+      "lpips_state_sha256": "f3f83e93c4b78d7f83442eef883f63a3f20141974bec14c774e1e3cf5c8b293a",
+      "uranker_sha256": "cd222f7d50e912a8a5c36058a5d584e548c779f2f4b402e151b99f3ae4f35b4a",
+      "uranker_yaml_sha256": "e23ae1e510983d9a7b6971819873b2314368387c65900d77af5b2cb68bfb9a47"
+    }
+  },
+  "UFO-120": {
+    "dataset": "UFO-120",
+    "training_domain": "UFO-120",
+    "n": 120,
+    "metrics": {
+      "UCIQE": 0.39528152857611193,
+      "PSNR": 28.10890730231119,
+      "SSIM": 0.8766288330157598,
+      "LPIPS": 0.18458585049957038,
+      "E00": 4.673971280455589
+    },
+    "checkpoint_sha256": "f90195d083d5f36988e8123e04b60448449bd000b69d734fc65b750c9cd99bf7",
+    "selected_epoch": 360,
+    "manifest_sha256": "de4906efe4faebc64a0c0717368f6586d9adad051c2f24fa815fb3721fe18a74",
+    "precision": "FP32",
+    "size": [
+      256,
+      256
+    ],
+    "scan_batch": 1,
+    "metric_protocol": {
+      "backend": "original MambaCue utils.metrics",
+      "source_sha256": {
+        "utils/metrics.py": "909b61f022ba7767408516026540fc89c25e83334b4f8d902370bb4b1c5f5768",
+        "utils/niqe_utils.py": "429f9f77f2e8e53f319e7856d97b7354958fee94ecd301f3895092aa18aac0f7"
+      },
+      "lpips_net": "vgg",
+      "lpips_version": "0.1",
+      "lpips_normalize": true,
+      "preprocessing": "PIL RGB bilinear 256x256; float32 [0,1]; no output quantization",
+      "torch": "2.4.0+cu121",
+      "lpips_state_sha256": "f3f83e93c4b78d7f83442eef883f63a3f20141974bec14c774e1e3cf5c8b293a",
+      "uranker_sha256": "cd222f7d50e912a8a5c36058a5d584e548c779f2f4b402e151b99f3ae4f35b4a",
+      "uranker_yaml_sha256": "e23ae1e510983d9a7b6971819873b2314368387c65900d77af5b2cb68bfb9a47"
+    }
+  },
+  "EUVP-s": {
+    "dataset": "EUVP-s",
+    "training_domain": "EUVP-s",
+    "n": 219,
+    "metrics": {
+      "UCIQE": 0.3819129513084563,
+      "PSNR": 29.268825419554993,
+      "SSIM": 0.9057677050703736,
+      "LPIPS": 0.16480643839732698,
+      "E00": 3.9800921912606992
+    },
+    "checkpoint_sha256": "cb64f651783d95ea36c9abb8ac6c4c5e315c3f81b3ede655f6383fb0c2c01f61",
+    "selected_epoch": 390,
+    "manifest_sha256": "31b931a8b98c295e740419c850ac22f6965fc9c972f2e23e6c0e4cfe2e85d064",
+    "precision": "FP32",
+    "size": [
+      256,
+      256
+    ],
+    "scan_batch": 1,
+    "metric_protocol": {
+      "backend": "original MambaCue utils.metrics",
+      "source_sha256": {
+        "utils/metrics.py": "909b61f022ba7767408516026540fc89c25e83334b4f8d902370bb4b1c5f5768",
+        "utils/niqe_utils.py": "429f9f77f2e8e53f319e7856d97b7354958fee94ecd301f3895092aa18aac0f7"
+      },
+      "lpips_net": "vgg",
+      "lpips_version": "0.1",
+      "lpips_normalize": true,
+      "preprocessing": "PIL RGB bilinear 256x256; float32 [0,1]; no output quantization",
+      "torch": "2.4.0+cu121",
+      "lpips_state_sha256": "f3f83e93c4b78d7f83442eef883f63a3f20141974bec14c774e1e3cf5c8b293a",
+      "uranker_sha256": "cd222f7d50e912a8a5c36058a5d584e548c779f2f4b402e151b99f3ae4f35b4a",
+      "uranker_yaml_sha256": "e23ae1e510983d9a7b6971819873b2314368387c65900d77af5b2cb68bfb9a47"
+    }
+  },
+  "EUVP-d": {
+    "dataset": "EUVP-d",
+    "training_domain": "EUVP-d",
+    "n": 555,
+    "metrics": {
+      "UCIQE": 0.33770032467613303,
+      "PSNR": 22.915315414770532,
+      "SSIM": 0.9137087345123291,
+      "LPIPS": 0.2427341091605994,
+      "E00": 10.949873851226256
+    },
+    "checkpoint_sha256": "243ba9195169e65ac49acb971ec78b330f523829307e2a03eee9e37eb00391e0",
+    "selected_epoch": 85,
+    "manifest_sha256": "bc55f2dac62c9063ae7d6c39a37e195c069e6a33de9a6cbea77769f32f461753",
+    "precision": "FP32",
+    "size": [
+      256,
+      256
+    ],
+    "scan_batch": 1,
+    "metric_protocol": {
+      "backend": "original MambaCue utils.metrics",
+      "source_sha256": {
+        "utils/metrics.py": "909b61f022ba7767408516026540fc89c25e83334b4f8d902370bb4b1c5f5768",
+        "utils/niqe_utils.py": "429f9f77f2e8e53f319e7856d97b7354958fee94ecd301f3895092aa18aac0f7"
+      },
+      "lpips_net": "vgg",
+      "lpips_version": "0.1",
+      "lpips_normalize": true,
+      "preprocessing": "PIL RGB bilinear 256x256; float32 [0,1]; no output quantization",
+      "torch": "2.4.0+cu121",
+      "lpips_state_sha256": "f3f83e93c4b78d7f83442eef883f63a3f20141974bec14c774e1e3cf5c8b293a",
+      "uranker_sha256": "cd222f7d50e912a8a5c36058a5d584e548c779f2f4b402e151b99f3ae4f35b4a",
+      "uranker_yaml_sha256": "e23ae1e510983d9a7b6971819873b2314368387c65900d77af5b2cb68bfb9a47"
+    }
+  },
+  "C60": {
+    "dataset": "C60",
+    "training_domain": "UIEB",
+    "n": 60,
+    "metrics": {
+      "UCIQE": 0.38859525833755243,
+      "UIQM": 3.5570447058897434,
+      "Entropy": 7.407630596259019,
+      "NIQE": 5.787294980695526,
+      "URanker": 1.7252523119561374
+    },
+    "checkpoint_sha256": "a80bc795213118737a33cd4f2e2fb9005422538f1efd29d18dc6179806bbe5f7",
+    "selected_epoch": 145,
+    "manifest_sha256": "13d1080ca4ee55d69673b567838510da518479bfde7eb986bba2e87ac3c140d1",
+    "precision": "FP32",
+    "size": [
+      256,
+      256
+    ],
+    "scan_batch": 1,
+    "metric_protocol": {
+      "backend": "original MambaCue utils.metrics",
+      "source_sha256": {
+        "utils/metrics.py": "909b61f022ba7767408516026540fc89c25e83334b4f8d902370bb4b1c5f5768",
+        "utils/niqe_utils.py": "429f9f77f2e8e53f319e7856d97b7354958fee94ecd301f3895092aa18aac0f7"
+      },
+      "lpips_net": "vgg",
+      "lpips_version": "0.1",
+      "lpips_normalize": true,
+      "preprocessing": "PIL RGB bilinear 256x256; float32 [0,1]; no output quantization",
+      "torch": "2.4.0+cu121",
+      "lpips_state_sha256": "f3f83e93c4b78d7f83442eef883f63a3f20141974bec14c774e1e3cf5c8b293a",
+      "uranker_sha256": "cd222f7d50e912a8a5c36058a5d584e548c779f2f4b402e151b99f3ae4f35b4a",
+      "uranker_yaml_sha256": "e23ae1e510983d9a7b6971819873b2314368387c65900d77af5b2cb68bfb9a47"
+    }
+  },
+  "U45": {
+    "dataset": "U45",
+    "training_domain": "UIEB",
+    "n": 45,
+    "metrics": {
+      "UCIQE": 0.41085462639473536,
+      "UIQM": 3.4667972450069833,
+      "Entropy": 7.610535988821141,
+      "NIQE": 4.11660536585555,
+      "URanker": 1.9681593204538028
+    },
+    "checkpoint_sha256": "a80bc795213118737a33cd4f2e2fb9005422538f1efd29d18dc6179806bbe5f7",
+    "selected_epoch": 145,
+    "manifest_sha256": "7bdb341d789efe70243dbe5548d90adb1f74696b945d9f3257c728c794388717",
+    "precision": "FP32",
+    "size": [
+      256,
+      256
+    ],
+    "scan_batch": 1,
+    "metric_protocol": {
+      "backend": "original MambaCue utils.metrics",
+      "source_sha256": {
+        "utils/metrics.py": "909b61f022ba7767408516026540fc89c25e83334b4f8d902370bb4b1c5f5768",
+        "utils/niqe_utils.py": "429f9f77f2e8e53f319e7856d97b7354958fee94ecd301f3895092aa18aac0f7"
+      },
+      "lpips_net": "vgg",
+      "lpips_version": "0.1",
+      "lpips_normalize": true,
+      "preprocessing": "PIL RGB bilinear 256x256; float32 [0,1]; no output quantization",
+      "torch": "2.4.0+cu121",
+      "lpips_state_sha256": "f3f83e93c4b78d7f83442eef883f63a3f20141974bec14c774e1e3cf5c8b293a",
+      "uranker_sha256": "cd222f7d50e912a8a5c36058a5d584e548c779f2f4b402e151b99f3ae4f35b4a",
+      "uranker_yaml_sha256": "e23ae1e510983d9a7b6971819873b2314368387c65900d77af5b2cb68bfb9a47"
+    }
+  },
+  "EUVP": {
+    "dataset": "EUVP",
+    "training_domain": "EUVP-s",
+    "n": 330,
+    "metrics": {
+      "UCIQE": 0.3308079055561449,
+      "UIQM": 3.211244792431042,
+      "Entropy": 6.742515842385463,
+      "NIQE": 5.946644873538807,
+      "URanker": 0.6643272629522746
+    },
+    "checkpoint_sha256": "cb64f651783d95ea36c9abb8ac6c4c5e315c3f81b3ede655f6383fb0c2c01f61",
+    "selected_epoch": 390,
+    "manifest_sha256": "e5810f8e3a60392f5913922b99572fb6c3b2771293c01e33ba9423887891668f",
+    "precision": "FP32",
+    "size": [
+      256,
+      256
+    ],
+    "scan_batch": 1,
+    "metric_protocol": {
+      "backend": "original MambaCue utils.metrics",
+      "source_sha256": {
+        "utils/metrics.py": "909b61f022ba7767408516026540fc89c25e83334b4f8d902370bb4b1c5f5768",
+        "utils/niqe_utils.py": "429f9f77f2e8e53f319e7856d97b7354958fee94ecd301f3895092aa18aac0f7"
+      },
+      "lpips_net": "vgg",
+      "lpips_version": "0.1",
+      "lpips_normalize": true,
+      "preprocessing": "PIL RGB bilinear 256x256; float32 [0,1]; no output quantization",
+      "torch": "2.4.0+cu121",
+      "lpips_state_sha256": "f3f83e93c4b78d7f83442eef883f63a3f20141974bec14c774e1e3cf5c8b293a",
+      "uranker_sha256": "cd222f7d50e912a8a5c36058a5d584e548c779f2f4b402e151b99f3ae4f35b4a",
+      "uranker_yaml_sha256": "e23ae1e510983d9a7b6971819873b2314368387c65900d77af5b2cb68bfb9a47"
+    }
+  }
+}

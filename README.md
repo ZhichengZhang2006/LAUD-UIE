@@ -33,7 +33,7 @@ A 相比 AFF 提高 0.031 dB，但 SSIM、LPIPS 和 ΔE00 较弱。AB 相比 A �
 
 AFF 的预设联合验证分数为 76.4934，M0 为 76.4789。该差距用于选择正式评价候选。下一阶段用同种子、同划分和同轮数比较 M0 与 AFF。训练依次覆盖 UIEB 500 轮、LSUI 400 轮、UFO-120 500 轮、EUVP-s 450 轮、EUVP-d 350 轮，每个域的两个方法均完整运行。八项正式测试在长训练完成后执行。
 
-截至 2026-12-04，UIEB、LSUI、UFO-120 的两个方法均已完成。EUVP 启动前发现跨划分的完全重复样本。优先保留测试集，其次保留验证集，两个方法统一采用修订清单。EUVP-s 的训练集由 1,748 对调整为 1,744 对，验证集仍为 218 对。EUVP-d 的训练集由 4,440 对调整为 4,415 对，验证集由 555 对调整为 550 对。所有测试集原样保留。排除记录及清单 SHA-256 位于 `school-gpu2:/home/user/laud_v22_20261125/formal_manifests/euvp_isolation.json`。
+截至 2026-12-09，M0 与 AFF 的五域长训练和八项正式测试全部完成。完整协议、逐项结果及结论见 [2.2 实验报告](reports/LAUD_UIE_2.2_FINAL_EXPERIMENT_REPORT_2026-12-09.md)，原始正式汇总见 [M0](reports/LAUD_UIE_2.2_formal_M0_s42_summary.json) 和 [AFF](reports/LAUD_UIE_2.2_formal_AFF_s42_summary.json)。AFF 在 UIEB 测试的 PSNR 为 24.4832 dB，M0 为 24.2391 dB；在 LSUI、UFO-120、EUVP-s 的 PSNR 则较 M0 低。EUVP 启动前发现跨划分的完全重复样本。优先保留测试集，其次保留验证集，两个方法统一采用修订清单。EUVP-s 的训练集由 1,748 对调整为 1,744 对，验证集仍为 218 对。EUVP-d 的训练集由 4,440 对调整为 4,415 对，验证集由 555 对调整为 550 对。所有测试集原样保留。排除记录及清单 SHA-256 位于 `school-gpu2:/home/user/laud_v22_20261125/formal_manifests/euvp_isolation.json`。
 
 结果来源为 `school-gpu2:/home/user/laud_v22_20261125/runs/LSUI_ablation/{组别}_s42/selection.json` 及 `train_history.json`。版本发布采用已部署的训练源文件，现有实验继续记入该目录。
 
