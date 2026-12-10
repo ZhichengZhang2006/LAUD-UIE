@@ -83,6 +83,21 @@ def rgb_to_hvi_features(x: Tensor) -> Tensor:
         return torch.cat((xf, c_max, h_pol, v_pol), dim=1).to(x.dtype)
 
 
+class DropPath(nn.Module):
+    """CUDAGraph-safe stochastic depth per sample."""
+
+    def __init__(self, drop_prob: float = 0.0):
+        super().__init__()
+        self.drop_prob = float(drop_prob)
+
+    def forward(self, x: Tensor) -> Tensor:
+        if self.drop_prob == 0.0 or not self.training:
+            return x
+        keep = 1.0 - self.drop_prob
+        mask = torch.empty((x.shape[0], 1, 1, 1), dtype=x.dtype, device=x.device).bernoulli_(keep)
+        return x * (mask / keep)
+
+
 class LayerNorm2d(nn.Module):
     def __init__(self, channels: int, eps: float = 1e-6):
         super().__init__()
@@ -154,7 +169,7 @@ class GatedDconvFFN(nn.Module):
 class AxialAttnBlock(nn.Module):
     """Parallel Bi-Axial Multi-Head Self-Attention (Row + Col SDPA) + Gated-Dconv FFN."""
 
-    def __init__(self, dim: int, num_heads: int = 4):
+    def __init__(self, dim: int, num_heads: int = 4, use_qkv_dw: bool = True, drop_path: float = 0.0):
         super().__init__()
         if dim % num_heads != 0:
             raise ValueError(f'dim={dim} must be divisible by num_heads={num_heads}')
@@ -162,16 +177,21 @@ class AxialAttnBlock(nn.Module):
         self.head_dim = dim // num_heads
         self.norm1 = LayerNorm2d(dim)
         self.qkv = nn.Conv2d(dim, dim * 3, 1, bias=True)
+        self.qkv_dw = nn.Conv2d(dim * 3, dim * 3, 3, padding=1, groups=dim * 3, bias=True) if use_qkv_dw else None
         self.proj = nn.Conv2d(dim, dim, 1, bias=True)
         self.ls1 = nn.Parameter(torch.full((1, dim, 1, 1), 0.1))
 
         self.norm2 = LayerNorm2d(dim)
         self.ffn = GatedDconvFFN(dim, expand=1.5)
         self.ls2 = nn.Parameter(torch.full((1, dim, 1, 1), 0.1))
+        self.drop_path = DropPath(drop_path)
 
     def forward(self, x: Tensor) -> Tensor:
         b, c, h, w = x.shape
-        q, k, v = self.qkv(self.norm1(x)).chunk(3, dim=1)
+        qkv = self.qkv(self.norm1(x))
+        if self.qkv_dw is not None:
+            qkv = self.qkv_dw(qkv)
+        q, k, v = qkv.chunk(3, dim=1)
 
         # Row-wise attention: (B*H, heads, W, head_dim)
         qr = q.permute(0, 2, 1, 3).reshape(b * h, self.num_heads, self.head_dim, w).transpose(-2, -1)
@@ -187,14 +207,14 @@ class AxialAttnBlock(nn.Module):
         ocol = F.scaled_dot_product_attention(qc, kc, vc)
         ocol = ocol.transpose(-2, -1).reshape(b, w, c, h).permute(0, 2, 3, 1)
 
-        x = x + self.ls1 * self.proj(0.5 * (orow + ocol))
-        return x + self.ls2 * self.ffn(self.norm2(x))
+        x = x + self.drop_path(self.ls1 * self.proj(0.5 * (orow + ocol)))
+        return x + self.drop_path(self.ls2 * self.ffn(self.norm2(x)))
 
 
 class Global2DAttnBlock(nn.Module):
     """Full 2D Spatial Self-Attention at 16x16 bottleneck (N=256 tokens) + Gated-Dconv FFN."""
 
-    def __init__(self, dim: int, num_heads: int = 6):
+    def __init__(self, dim: int, num_heads: int = 6, use_qkv_dw: bool = True, drop_path: float = 0.0):
         super().__init__()
         if dim % num_heads != 0:
             raise ValueError(f'dim={dim} must be divisible by num_heads={num_heads}')
@@ -202,23 +222,28 @@ class Global2DAttnBlock(nn.Module):
         self.head_dim = dim // num_heads
         self.norm1 = LayerNorm2d(dim)
         self.qkv = nn.Conv2d(dim, dim * 3, 1, bias=True)
+        self.qkv_dw = nn.Conv2d(dim * 3, dim * 3, 3, padding=1, groups=dim * 3, bias=True) if use_qkv_dw else None
         self.proj = nn.Conv2d(dim, dim, 1, bias=True)
         self.ls1 = nn.Parameter(torch.full((1, dim, 1, 1), 0.1))
 
         self.norm2 = LayerNorm2d(dim)
         self.ffn = GatedDconvFFN(dim, expand=1.5)
         self.ls2 = nn.Parameter(torch.full((1, dim, 1, 1), 0.1))
+        self.drop_path = DropPath(drop_path)
 
     def forward(self, x: Tensor) -> Tensor:
         b, c, h, w = x.shape
-        q, k, v = self.qkv(self.norm1(x)).chunk(3, dim=1)
+        qkv = self.qkv(self.norm1(x))
+        if self.qkv_dw is not None:
+            qkv = self.qkv_dw(qkv)
+        q, k, v = qkv.chunk(3, dim=1)
         q = q.reshape(b, self.num_heads, self.head_dim, h * w).transpose(-2, -1)
         k = k.reshape(b, self.num_heads, self.head_dim, h * w).transpose(-2, -1)
         v = v.reshape(b, self.num_heads, self.head_dim, h * w).transpose(-2, -1)
         out = F.scaled_dot_product_attention(q, k, v)
         out = out.transpose(-2, -1).reshape(b, c, h, w)
-        x = x + self.ls1 * self.proj(out)
-        return x + self.ls2 * self.ffn(self.norm2(x))
+        x = x + self.drop_path(self.ls1 * self.proj(out))
+        return x + self.drop_path(self.ls2 * self.ffn(self.norm2(x)))
 
 
 class HaarDownsample(nn.Module):
@@ -280,7 +305,14 @@ class PhyRefHead(nn.Module):
     Exact identity at initialization.
     """
 
-    def __init__(self, channels: int, use_phy: bool = True, field_stride: int = 8, hidden: int = 48):
+    def __init__(
+        self,
+        channels: int,
+        use_phy: bool = True,
+        field_stride: int = 8,
+        hidden: int = 48,
+        ctx_channels: int = 0,
+    ):
         super().__init__()
         self.use_phy = use_phy
         self.field_stride = field_stride
@@ -291,11 +323,22 @@ class PhyRefHead(nn.Module):
         )
         nn.init.zeros_(self.spatial[-1].weight)
 
+        self.ctx_proj = None
+        field_in = channels
+        scene_mid = 16
+        if use_phy and ctx_channels > 0:
+            self.ctx_proj = nn.Sequential(
+                nn.Conv2d(ctx_channels, 32, 1, bias=True),
+                nn.SiLU(inplace=True),
+            )
+            field_in = channels + 32
+            scene_mid = 24
+
         self.scene = nn.Sequential(
             nn.AdaptiveAvgPool2d(1),
-            nn.Conv2d(channels, 16, 1),
+            nn.Conv2d(field_in, scene_mid, 1),
             nn.SiLU(inplace=True),
-            nn.Conv2d(16, 3, 1),
+            nn.Conv2d(scene_mid, 3, 1),
         )
         nn.init.zeros_(self.scene[-1].weight)
         nn.init.zeros_(self.scene[-1].bias)
@@ -303,7 +346,7 @@ class PhyRefHead(nn.Module):
         self.field = None
         if use_phy:
             self.field = nn.Sequential(
-                nn.Conv2d(channels, hidden, 1),
+                nn.Conv2d(field_in, hidden, 1),
                 nn.SiLU(inplace=True),
                 nn.Conv2d(hidden, hidden, 3, padding=1, groups=hidden),
                 nn.SiLU(inplace=True),
@@ -312,25 +355,37 @@ class PhyRefHead(nn.Module):
             nn.init.zeros_(self.field[-1].weight)
             nn.init.zeros_(self.field[-1].bias)
 
-    def forward(self, x: Tensor, features: Tensor) -> dict[str, Tensor]:
+    def forward(self, x: Tensor, features: Tensor, ctx: Tensor | None = None) -> dict[str, Tensor]:
         with torch.autocast(device_type=x.device.type, enabled=False):
             xf = x.float()
             ff = features.float()
             _, _, h, w = xf.shape
-            r_hf = self.spatial(ff)
-            b0 = self.scene(ff).expand_as(xf)
+            r_raw = self.spatial(ff)
             if self.field is None:
-                raw = xf + b0 + r_hf
+                b0 = self.scene(ff).expand_as(xf)
+                raw = xf + b0 + r_raw
                 return {
                     'image': raw.clamp(0.0, 1.0),
                     'raw': raw,
                     'photo': xf + b0,
-                    'r': r_hf,
+                    'r': r_raw,
                     'field_tv': xf.new_zeros(()),
                 }
 
             size = (math.ceil(h / self.field_stride), math.ceil(w / self.field_stride))
-            low = self.field(F.adaptive_avg_pool2d(ff, size))
+            if self.ctx_proj is not None and ctx is not None:
+                cf = self.ctx_proj(ctx.float())
+                if cf.shape[-2:] != size:
+                    cf = F.adaptive_avg_pool2d(cf, size)
+                fused_low = torch.cat((F.adaptive_avg_pool2d(ff, size), cf), dim=1)
+                b0 = self.scene(fused_low).expand_as(xf)
+                low = self.field(fused_low)
+                r_hf = r_raw - r_raw.mean(dim=(-2, -1), keepdim=True)
+            else:
+                b0 = self.scene(ff).expand_as(xf)
+                low = self.field(F.adaptive_avg_pool2d(ff, size))
+                r_hf = r_raw
+
             tv = total_variation(low) if self.training else xf.new_zeros(())
             z = F.interpolate(low, size=(h, w), mode='bilinear', align_corners=False)
 
@@ -364,6 +419,9 @@ class ModelV3Config:
     axial_heads: int = 4
     bottleneck_heads: int = 6
     field_stride: int = 8
+    use_qkv_dw: bool = True
+    use_d4_phy: bool = True
+    drop_path: float = 0.10
 
 
 class WaveAxialUIE(nn.Module):
@@ -374,6 +432,7 @@ class WaveAxialUIE(nn.Module):
         self.cfg = cfg
         c1, c2, c3, c4, c5 = cfg.channels
         in_ch = 6 if cfg.use_hvi_stem else 3
+        dp = [cfg.drop_path * i / 5.0 for i in range(6)] if cfg.drop_path > 0 else [0.0] * 6
 
         self.stem = nn.Conv2d(in_ch, c1, 3, padding=1, bias=True)
         self.enc1 = DenseResBlock(c1, strip=False)
@@ -382,27 +441,43 @@ class WaveAxialUIE(nn.Module):
         self.enc2 = DenseResBlock(c2, strip=True)
         self.down2 = HaarDownsample(c2, c3)
 
-        self.enc3 = AxialAttnBlock(c3, cfg.axial_heads) if cfg.use_axial_attn else DenseResBlock(c3, strip=True)
+        self.enc3 = (
+            AxialAttnBlock(c3, cfg.axial_heads, use_qkv_dw=cfg.use_qkv_dw, drop_path=dp[0])
+            if cfg.use_axial_attn
+            else DenseResBlock(c3, strip=True)
+        )
         self.down3 = HaarDownsample(c3, c4)
 
-        self.enc4 = AxialAttnBlock(c4, cfg.axial_heads) if cfg.use_axial_attn else DenseResBlock(c4, strip=False)
+        self.enc4 = (
+            AxialAttnBlock(c4, cfg.axial_heads, use_qkv_dw=cfg.use_qkv_dw, drop_path=dp[1])
+            if cfg.use_axial_attn
+            else DenseResBlock(c4, strip=False)
+        )
         self.down4 = HaarDownsample(c4, c5)
 
         if cfg.use_axial_attn:
             self.bottleneck = nn.Sequential(
-                Global2DAttnBlock(c5, cfg.bottleneck_heads),
-                Global2DAttnBlock(c5, cfg.bottleneck_heads),
+                Global2DAttnBlock(c5, cfg.bottleneck_heads, use_qkv_dw=cfg.use_qkv_dw, drop_path=dp[2]),
+                Global2DAttnBlock(c5, cfg.bottleneck_heads, use_qkv_dw=cfg.use_qkv_dw, drop_path=dp[3]),
             )
         else:
             self.bottleneck = nn.Sequential(DenseResBlock(c5), DenseResBlock(c5))
 
         self.up4 = PixelShuffleUp(c5, c4)
         self.skip4 = WaveSkipFuse(c4) if cfg.use_wave_skip else nn.Conv2d(c4 * 2, c4, 1, bias=False)
-        self.dec4 = AxialAttnBlock(c4, cfg.axial_heads) if cfg.use_axial_attn else DenseResBlock(c4)
+        self.dec4 = (
+            AxialAttnBlock(c4, cfg.axial_heads, use_qkv_dw=cfg.use_qkv_dw, drop_path=dp[4])
+            if cfg.use_axial_attn
+            else DenseResBlock(c4)
+        )
 
         self.up3 = PixelShuffleUp(c4, c3)
         self.skip3 = WaveSkipFuse(c3) if cfg.use_wave_skip else nn.Conv2d(c3 * 2, c3, 1, bias=False)
-        self.dec3 = AxialAttnBlock(c3, cfg.axial_heads) if cfg.use_axial_attn else DenseResBlock(c3)
+        self.dec3 = (
+            AxialAttnBlock(c3, cfg.axial_heads, use_qkv_dw=cfg.use_qkv_dw, drop_path=dp[5])
+            if cfg.use_axial_attn
+            else DenseResBlock(c3)
+        )
 
         self.up2 = PixelShuffleUp(c3, c2)
         self.skip2 = WaveSkipFuse(c2) if cfg.use_wave_skip else nn.Conv2d(c2 * 2, c2, 1, bias=False)
@@ -412,7 +487,8 @@ class WaveAxialUIE(nn.Module):
         self.skip1 = WaveSkipFuse(c1) if cfg.use_wave_skip else nn.Conv2d(c1 * 2, c1, 1, bias=False)
         self.dec1 = DenseResBlock(c1, strip=False)
 
-        self.head = PhyRefHead(c1, use_phy=cfg.use_phy_head, field_stride=cfg.field_stride)
+        ctx_ch = c4 if (cfg.use_phy_head and cfg.use_d4_phy) else 0
+        self.head = PhyRefHead(c1, use_phy=cfg.use_phy_head, field_stride=cfg.field_stride, ctx_channels=ctx_ch)
 
     def _fuse(self, mod: nn.Module, d: Tensor, skip: Tensor) -> Tensor:
         if isinstance(mod, WaveSkipFuse):
@@ -432,7 +508,8 @@ class WaveAxialUIE(nn.Module):
         d2 = self.dec2(self._fuse(self.skip2, self.up2(d3), e2))
         d1 = self.dec1(self._fuse(self.skip1, self.up1(d2), e1))
 
-        out = self.head(x, d1)
+        ctx = d4 if (self.cfg.use_phy_head and self.cfg.use_d4_phy) else None
+        out = self.head(x, d1, ctx=ctx)
         return out if aux else out['image']
 
 
@@ -445,5 +522,8 @@ def build_v3_model(cfg: dict | ModelV3Config | None = None) -> WaveAxialUIE:
         norm = dict(cfg)
         if 'channels' in norm and isinstance(norm['channels'], list):
             norm['channels'] = tuple(norm['channels'])
+        norm.setdefault('use_qkv_dw', False)
+        norm.setdefault('use_d4_phy', False)
+        norm.setdefault('drop_path', 0.0)
         mcfg = ModelV3Config(**norm)
     return WaveAxialUIE(mcfg)

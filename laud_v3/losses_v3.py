@@ -44,13 +44,16 @@ def fft_loss(pred: Tensor, target: Tensor) -> Tensor:
 @dataclass
 class LossV3Config:
     charb_weight: float = 1.0
-    mse_weight: float = 0.15
+    mse_weight: float = 0.25
     ssim_weight: float = 0.25
     fft_weight: float = 0.05
-    lab_weight: float = 0.02
-    lpips_weight: float = 0.025
-    lpips_start_epoch: int = 20
+    lab_weight: float = 0.03
+    lpips_weight: float = 0.03
+    lpips_start_epoch: int = 15
     lpips_ramp_epochs: int = 20
+    photo_weight: float = 0.20
+    ll_color_weight: float = 0.10
+    r_lf_weight: float = 0.05
     tv_weight: float = 5e-4
     range_weight: float = 0.01
 
@@ -127,6 +130,24 @@ class DualDomainLoss(nn.Module):
             if cfg.range_weight > 0:
                 rang = (F.relu(-raw) + F.relu(raw - 1.0)).mean()
                 loss = loss + cfg.range_weight * rang
+
+            if cfg.photo_weight > 0 and 'photo' in out:
+                ph = out['photo'].float().clamp(0.0, 1.0)
+                photo_l = torch.sqrt((ph - y).square() + 1e-6).mean()
+                loss = loss + cfg.photo_weight * photo_l
+                stats['photo_l'] = photo_l.detach()
+
+            if cfg.ll_color_weight > 0:
+                g_l1 = (pred.mean(dim=(-2, -1)) - y.mean(dim=(-2, -1))).abs().mean()
+                c_l1 = (F.avg_pool2d(pred, 32, 32) - F.avg_pool2d(y, 32, 32)).abs().mean()
+                ll_l = 0.5 * (g_l1 + c_l1)
+                loss = loss + cfg.ll_color_weight * ll_l
+                stats['ll_color'] = ll_l.detach()
+
+            if cfg.r_lf_weight > 0 and 'r' in out:
+                r_lf = F.avg_pool2d(out['r'].float(), 16, 16).abs().mean()
+                loss = loss + cfg.r_lf_weight * r_lf
+                stats['r_lf'] = r_lf.detach()
 
             if cfg.tv_weight > 0 and 'field_tv' in out:
                 loss = loss + cfg.tv_weight * out['field_tv'].float()

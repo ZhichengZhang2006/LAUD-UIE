@@ -28,23 +28,49 @@ ARM_PRESETS = {
     'WA-Base': {
         'model': {'use_hvi_stem': False, 'use_axial_attn': False, 'use_wave_skip': False, 'use_phy_head': False},
         'loss': {'mse_weight': 0.0, 'ssim_weight': 0.2, 'fft_weight': 0.0,
-                 'lab_weight': 0.0, 'lpips_weight': 0.0, 'tv_weight': 0.0},
+                 'lab_weight': 0.0, 'lpips_weight': 0.0, 'tv_weight': 0.0,
+                 'photo_weight': 0.0, 'll_color_weight': 0.0, 'r_lf_weight': 0.0},
     },
     'WA+Attn': {
         'model': {'use_hvi_stem': False, 'use_axial_attn': True, 'use_wave_skip': False, 'use_phy_head': False},
         'loss': {'mse_weight': 0.0, 'ssim_weight': 0.2, 'fft_weight': 0.0,
-                 'lab_weight': 0.0, 'lpips_weight': 0.0, 'tv_weight': 0.0},
+                 'lab_weight': 0.0, 'lpips_weight': 0.0, 'tv_weight': 0.0,
+                 'photo_weight': 0.0, 'll_color_weight': 0.0, 'r_lf_weight': 0.0},
     },
     'WA+Attn+HVIWave': {
         'model': {'use_hvi_stem': True, 'use_axial_attn': True, 'use_wave_skip': True, 'use_phy_head': False},
         'loss': {'mse_weight': 0.0, 'ssim_weight': 0.2, 'fft_weight': 0.0,
-                 'lab_weight': 0.0, 'lpips_weight': 0.0, 'tv_weight': 0.0},
+                 'lab_weight': 0.0, 'lpips_weight': 0.0, 'tv_weight': 0.0,
+                 'photo_weight': 0.0, 'll_color_weight': 0.0, 'r_lf_weight': 0.0},
     },
     'WA-Full': {
         'model': {'use_hvi_stem': True, 'use_axial_attn': True, 'use_wave_skip': True, 'use_phy_head': True},
         'loss': {},
     },
 }
+
+
+def apply_cutmix(
+    x: torch.Tensor,
+    y: torch.Tensor,
+    prob: float,
+    max_area: float = 0.25,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Paired rectangular CutMix (zero interpolation/blur)."""
+    if prob <= 0.0 or x.shape[0] < 2 or random.random() >= prob:
+        return x, y
+    _, _, h, w = x.shape
+    area = random.uniform(0.06, max_area) * h * w
+    aspect = random.uniform(0.5, 2.0)
+    rh = max(8, min(h, int(round(math.sqrt(area / aspect)))))
+    rw = max(8, min(w, int(round(math.sqrt(area * aspect)))))
+    y0 = random.randint(0, h - rh)
+    x0 = random.randint(0, w - rw)
+    x_mix = x.clone()
+    y_mix = y.clone()
+    x_mix[..., y0:y0 + rh, x0:x0 + rw] = x.roll(1, 0)[..., y0:y0 + rh, x0:x0 + rw]
+    y_mix[..., y0:y0 + rh, x0:x0 + rw] = y.roll(1, 0)[..., y0:y0 + rh, x0:x0 + rw]
+    return x_mix, y_mix
 
 
 def atomic_torch(obj, path: Path):
@@ -155,12 +181,15 @@ def main():
     p.add_argument('--arm', default='WA-Full', choices=list(ARM_PRESETS.keys()))
     p.add_argument('--manifest-dir', type=Path, default=Path(__file__).resolve().parent.parent / 'manifests_v3')
     p.add_argument('--output', type=Path, required=True)
-    p.add_argument('--epochs', type=int, default=150)
+    p.add_argument('--epochs', type=int, default=120)
     p.add_argument('--batch-size', type=int, default=4)
     p.add_argument('--grad-accum', type=int, default=2)
-    p.add_argument('--lr', type=float, default=3e-4)
-    p.add_argument('--weight-decay', type=float, default=1e-4)
-    p.add_argument('--eval-every', type=int, default=10)
+    p.add_argument('--lr', type=float, default=2.5e-4)
+    p.add_argument('--weight-decay', type=float, default=1e-3)
+    p.add_argument('--eval-every', type=int, default=5)
+    p.add_argument('--drop-path', type=float, default=0.10)
+    p.add_argument('--cutmix-prob', type=float, default=0.25)
+    p.add_argument('--cutmix-stop-ratio', type=float, default=0.75)
     p.add_argument('--seed', type=int, default=42)
     p.add_argument('--amp', action=argparse.BooleanOptionalAction, default=True)
     p.add_argument('--cudagraph', action=argparse.BooleanOptionalAction, default=True)
@@ -177,7 +206,12 @@ def main():
     torch.backends.cudnn.benchmark = True
 
     preset = ARM_PRESETS[args.arm]
-    mcfg = ModelV3Config(**preset['model'])
+    model_kw = dict(preset['model'])
+    if model_kw.get('use_axial_attn', False):
+        model_kw['drop_path'] = args.drop_path
+    else:
+        model_kw['drop_path'] = 0.0
+    mcfg = ModelV3Config(**model_kw)
     lcfg = LossV3Config(**preset['loss'])
 
     domain_dir = args.manifest_dir / args.domain
@@ -199,11 +233,11 @@ def main():
 
     model = build_v3_model(mcfg).cuda()
     eff = profile_efficiency(model, 'cuda', 256)
-    ema = EMA(model, decay=0.998)
+    ema = EMA(model, decay=0.999)
     optimizer = torch.optim.AdamW(
         [{'params': model.parameters(), 'lr': args.lr, 'base_lr': args.lr}],
         weight_decay=args.weight_decay,
-        betas=(0.9, 0.99),
+        betas=(0.9, 0.999),
         fused=True,
     )
     criterion = DualDomainLoss(lcfg).cuda()
@@ -218,6 +252,9 @@ def main():
         'grad_accum': args.grad_accum,
         'lr': args.lr,
         'weight_decay': args.weight_decay,
+        'drop_path': args.drop_path,
+        'cutmix_prob': args.cutmix_prob,
+        'cutmix_stop_ratio': args.cutmix_stop_ratio,
         'seed': args.seed,
         'amp': args.amp,
         'cudagraph': args.cudagraph,
@@ -273,12 +310,15 @@ def main():
         t0 = time.perf_counter()
         optimizer.zero_grad(set_to_none=False)
 
+        use_cutmix = args.cutmix_prob > 0.0 and epoch <= int(args.epochs * args.cutmix_stop_ratio)
         if cg_bundle is not None:
             graph, static_x, static_y, static_lpips, static_stats = cg_bundle
             static_lpips.fill_(lp_scale)
             for step, batch in enumerate(train_loader):
                 x = batch['input'].cuda(non_blocking=True)
                 y = batch['target'].cuda(non_blocking=True)
+                if use_cutmix:
+                    x, y = apply_cutmix(x, y, args.cutmix_prob)
                 static_x.copy_(x)
                 static_y.copy_(y)
                 graph.replay()
@@ -301,6 +341,8 @@ def main():
             for step, batch in enumerate(train_loader):
                 x = batch['input'].cuda(non_blocking=True)
                 y = batch['target'].cuda(non_blocking=True)
+                if use_cutmix:
+                    x, y = apply_cutmix(x, y, args.cutmix_prob)
                 with torch.autocast(device_type='cuda', dtype=torch.bfloat16, enabled=args.amp):
                     out_dict = model(x, aux=True)
                 loss, stats = criterion(out_dict, y, lp_scale)

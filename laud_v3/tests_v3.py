@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from losses_v3 import DualDomainLoss, LossV3Config, ssim_gaussian
 from metrics_v3 import profile_efficiency
 from model_v3 import ModelV3Config, build_v3_model, haar_dwt, haar_idwt, rgb_to_hvi_features
+from train_v3 import apply_cutmix
 
 
 def test_haar_dwt_exact_invertibility():
@@ -44,6 +45,52 @@ def test_identity_initialization():
         m = build_v3_model(ModelV3Config(use_hvi_stem=use_hvi, use_phy_head=use_phy)).eval()
         out = m(x, aux=True)
         torch.testing.assert_close(out['image'], x, atol=1e-6, rtol=1e-6)
+
+    # Zero-mean constraint on r_hf under GC-PhyRefHead even when spatial head weights are non-zero
+    m_full = build_v3_model(ModelV3Config()).eval()
+    with torch.no_grad():
+        for p in m_full.head.spatial.parameters():
+            p.normal_(0.0, 0.05)
+    out_full = m_full(x, aux=True)
+    assert out_full['r'].mean(dim=(-2, -1)).abs().max().item() < 1e-6
+
+
+def test_legacy_v30_checkpoint_compat():
+    legacy_dict = {
+        'channels': [24, 48, 96, 144, 192],
+        'use_hvi_stem': True,
+        'use_axial_attn': True,
+        'use_wave_skip': True,
+        'use_phy_head': True,
+        'axial_heads': 4,
+        'bottleneck_heads': 6,
+        'field_stride': 8,
+    }
+    m = build_v3_model(legacy_dict).eval()
+    assert m.cfg.use_qkv_dw is False
+    assert m.cfg.use_d4_phy is False
+    assert m.cfg.drop_path == 0.0
+    x = torch.rand(1, 3, 64, 64)
+    assert m(x).shape == x.shape
+
+    ckpt_path = Path(__file__).resolve().parent.parent / 'runs_v3' / 'UIEB_wa' / 'WA-Full' / 'best.pt'
+    if ckpt_path.is_file():
+        ck = torch.load(ckpt_path, map_location='cpu', weights_only=False)
+        m_ck = build_v3_model(ck['model_config']).eval()
+        m_ck.load_state_dict(ck['weights'], strict=True)
+        with torch.inference_mode():
+            y = m_ck(x)
+        assert y.shape == x.shape and torch.isfinite(y).all()
+
+
+def test_cutmix_paired_consistency():
+    torch.manual_seed(2)
+    x = torch.rand(4, 3, 256, 256)
+    y = x * 0.5 + 0.1
+    xm, ym = apply_cutmix(x, y, prob=1.0)
+    assert xm.shape == x.shape and ym.shape == y.shape
+    torch.testing.assert_close(ym, xm * 0.5 + 0.1, atol=1e-6, rtol=1e-6)
+    assert (xm - x).abs().max().item() > 0.0
 
 
 def test_ssim_identical_is_one():
@@ -107,6 +154,24 @@ def test_cuda_graph_train_step():
         (loss * 0.5).backward()
 
     torch.cuda.synchronize()
+    # Stochastic train replay check for DropPath inside CUDAGraph
+    static_x = sx.clone()
+    g.replay()
+    out1 = out['image'].detach().clone()
+    sx.copy_(static_x)
+    g.replay()
+    out2 = out['image'].detach().clone()
+    assert (out1 - out2).abs().max().item() > 0.0, 'Expected stochastic DropPath across train replays'
+
+    # Deterministic eval check
+    m.eval()
+    with torch.inference_mode():
+        e1 = m(static_x)
+        e2 = m(static_x)
+    torch.testing.assert_close(e1, e2, atol=0.0, rtol=0.0)
+    m.train()
+
+    torch.cuda.synchronize()
     t0 = time.perf_counter()
     for _ in range(10):
         opt.zero_grad(set_to_none=False)
@@ -130,7 +195,7 @@ def test_efficiency_budget():
     m = build_v3_model(ModelV3Config()).cuda().eval()
     eff = profile_efficiency(m, 'cuda', 256)
     print(f'\n[WaveAxial-UIE Efficiency] {eff}')
-    assert eff['params_M'] <= 2.5, f'Too many params: {eff}'
+    assert eff['params_M'] <= 2.1, f'Too many params: {eff}'
     if eff['gflops_256'] is not None:
-        assert eff['gflops_256'] <= 14.0, f'Too many GFLOPs: {eff}'
-    assert eff['cudagraph_ms_fp32_b1'] is not None and eff['cudagraph_ms_fp32_b1'] <= 12.0, f'Too slow: {eff}'
+        assert eff['gflops_256'] <= 11.5, f'Too many GFLOPs: {eff}'
+    assert eff['cudagraph_ms_fp32_b1'] is not None and eff['cudagraph_ms_fp32_b1'] <= 8.5, f'Too slow: {eff}'
