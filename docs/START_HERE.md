@@ -7,6 +7,7 @@
 | 0.1 | 标签 [`0.1`](https://github.com/ZhichengZhang2006/LAUD-UIE/tree/0.1) | [README.0.1](../README.0.1.md) | [`luad_uie/`](../luad_uie/) 基础模型、训练器与 `scripts/train.py` | CDF_FFT；无需 `mamba_ssm` | LSUI 单种子 E2 比同宽 E0 高 0.094 dB，但弱于三种 E1 单视图 |
 | 1.0 | 标签 [`1.0`](https://github.com/ZhichengZhang2006/LAUD-UIE/tree/1.0)；维护分支 [`release/1.0`](https://github.com/ZhichengZhang2006/LAUD-UIE/tree/release/1.0) | [README.1.0](../README.1.0.md) | `luad_uie/models/backbone_fusion.py`、`luad_uie/scripts/train_backbone_fusion.py` | HVI；需 `mamba_ssm` 和主干权重 | 五个 100 轮 LSUI 对照中 Free 的验证 PSNR/SSIM 最高 |
 | 2.2 | 标签 [`2.2`](https://github.com/ZhichengZhang2006/LAUD-UIE/tree/2.2) 为发布时快照；当前完成版在 `main` | [README 2.2](../README.md)、[最终实验报告](../reports/LAUD_UIE_2.2_FINAL_EXPERIMENT_REPORT_2026-12-09.md) | [`laud_v22/`](../laud_v22/) | HVI；需 `mamba_ssm` 与原指标资源 | AFF 只在部分域优于 M0；三个候选研究模块未证实独立稳定收益 |
+| 3.0（WIP） | 当前分支 `main` | [`laud_v3/README.md`](../laud_v3/README.md)、[2026-12-10 综合报告](../reports/LAUD_UIE_COMPREHENSIVE_REPORT_2026-12-10.md) | [`laud_v3/`](../laud_v3/) | 纯 PyTorch 2.6+ CUDA（无需 `mamba_ssm`） | `WaveAxial-UIE` 算力降至 10.65 GFLOPs / 6.81 ms；UIEB 验证集达 23.94 dB（150 轮实验推进中） |
 
 ## 版本与文件的关系
 

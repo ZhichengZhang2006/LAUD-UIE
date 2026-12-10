@@ -5,4 +5,9 @@ __pycache__/
 runs/
 data/
 *.pt
+*.pth
 *.tar.gz
+.venv/
+Dataset/
+runs_v3/
+manifests_v3/

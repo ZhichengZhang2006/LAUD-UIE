@@ -1,13 +1,16 @@
-# LAUD-UIE 2.2
+# LAUD-UIE 2.2 & 3.0 (`WaveAxial-UIE` · WIP)
 
 LAUD-UIE 是一个水下图像增强研究项目。2.2 保留既有四级 Mamba 编码器和三级解码器，修改恢复头和训练监督。所有 2.2 训练、验证和测试输入均为 RGB 256×256。
 
-**首次接手请先读 [项目地图](docs/START_HERE.md)。** 它解释三个版本的关系、源码入口、结果证据和服务器资产位置。当前 README 专门说明 2.2；[0.1](README.0.1.md) 与 [1.0](README.1.0.md) 各有独立说明。标签记录发布时快照，2.2 的最终实验报告晚于 `2.2` 标签，保存在当前 `main`。
+**最新演进（3.0 WIP）：** [`laud_v3/`](laud_v3/) 实现了纯 PyTorch 原生 `WaveAxial-UIE`（极坐标 HVI + 5 级 Haar 小波 U-Net + 双向轴向/全局 2D FlashAttention + 宽动态物理恢复头，支持 Colab 与 `CUDAGraph` 加速），详细跨版本实验对比、三轮演进诊断与当前排名见 [综合评估报告（2026-12-10）](reports/LAUD_UIE_COMPREHENSIVE_REPORT_2026-12-10.md) 与 [`laud_v3/README.md`](laud_v3/README.md)。
+
+**首次接手请先读 [项目地图](docs/START_HERE.md)。** 它解释各版本的关系、源码入口、结果证据和服务器资产位置。当前主说明覆盖 2.2 归档基线与 3.0 新路线；[0.1](README.0.1.md) 与 [1.0](README.1.0.md) 各有独立说明。标签记录发布时快照，2.2 的最终实验报告晚于 `2.2` 标签，保存在当前 `main`。
 
 ## 版本
 
 | 版本 | 代码与 README | 实验范围 |
 | --- | --- | --- |
+| 3.0（WIP） | [`laud_v3/`](laud_v3/) · [说明](laud_v3/README.md) · [Colab](laud_v3/LAUD_UIE_3_0_Colab.ipynb) | `WaveAxial-UIE` 架构优化（UIEB 150 轮验证中，完整演进见 [综合报告](reports/LAUD_UIE_COMPREHENSIVE_REPORT_2026-12-10.md)） |
 | 2.2 | 当前分支 · 归档标签 [`2.2`](https://github.com/ZhichengZhang2006/LAUD-UIE/tree/2.2) | LSUI 三模块消融，后续五域长训练与八项测试 |
 | 1.0 | [`release/1.0`](https://github.com/ZhichengZhang2006/LAUD-UIE/tree/release/1.0) · [版本说明](README.1.0.md) · [原始标签](https://github.com/ZhichengZhang2006/LAUD-UIE/tree/1.0) | MambaCue 特征主干融合、分量蒸馏与部署 |
 | 0.1 | [`0.1`](https://github.com/ZhichengZhang2006/LAUD-UIE/tree/0.1) · [版本说明](README.0.1.md) | E 系列多视图蒸馏原型 |

@@ -1,0 +1,410 @@
+"""LAUD-UIE 3.0 (WaveAxial-UIE) training script with CUDAGraph acceleration."""
+from __future__ import annotations
+
+import argparse
+import copy
+import json
+import math
+import os
+import random
+import shutil
+import sys
+import time
+from dataclasses import asdict
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch.utils.data import DataLoader
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from data_v3 import ManifestDataset256, sha256
+from losses_v3 import DualDomainLoss, LossV3Config
+from metrics_v3 import EvaluatorV3, profile_efficiency, select_best_epoch
+from model_v3 import ModelV3Config, build_v3_model
+
+
+ARM_PRESETS = {
+    'WA-Base': {
+        'model': {'use_hvi_stem': False, 'use_axial_attn': False, 'use_wave_skip': False, 'use_phy_head': False},
+        'loss': {'mse_weight': 0.0, 'ssim_weight': 0.2, 'fft_weight': 0.0,
+                 'lab_weight': 0.0, 'lpips_weight': 0.0, 'tv_weight': 0.0},
+    },
+    'WA+Attn': {
+        'model': {'use_hvi_stem': False, 'use_axial_attn': True, 'use_wave_skip': False, 'use_phy_head': False},
+        'loss': {'mse_weight': 0.0, 'ssim_weight': 0.2, 'fft_weight': 0.0,
+                 'lab_weight': 0.0, 'lpips_weight': 0.0, 'tv_weight': 0.0},
+    },
+    'WA+Attn+HVIWave': {
+        'model': {'use_hvi_stem': True, 'use_axial_attn': True, 'use_wave_skip': True, 'use_phy_head': False},
+        'loss': {'mse_weight': 0.0, 'ssim_weight': 0.2, 'fft_weight': 0.0,
+                 'lab_weight': 0.0, 'lpips_weight': 0.0, 'tv_weight': 0.0},
+    },
+    'WA-Full': {
+        'model': {'use_hvi_stem': True, 'use_axial_attn': True, 'use_wave_skip': True, 'use_phy_head': True},
+        'loss': {},
+    },
+}
+
+
+def atomic_torch(obj, path: Path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + '.tmp')
+    torch.save(obj, tmp)
+    os.replace(tmp, path)
+
+
+def atomic_json(obj, path: Path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + '.tmp')
+    tmp.write_text(json.dumps(obj, indent=2, ensure_ascii=False), encoding='utf-8')
+    os.replace(tmp, path)
+
+
+class EMA:
+    def __init__(self, model: torch.nn.Module, decay: float = 0.998):
+        self.model = copy.deepcopy(model).eval().requires_grad_(False)
+        self.decay = decay
+        self.updates = 0
+
+    @torch.no_grad()
+    def update(self, model: torch.nn.Module):
+        self.updates += 1
+        d = min(self.decay, (1.0 + self.updates) / (10.0 + self.updates))
+        src_p = dict(model.named_parameters())
+        for k, p in self.model.named_parameters():
+            p.lerp_(src_p[k].detach(), 1.0 - d)
+        src_b = dict(model.named_buffers())
+        for k, b in self.model.named_buffers():
+            b.copy_(src_b[k].detach())
+        self.model.eval()
+
+    def state_dict(self):
+        return {'model': self.model.state_dict(), 'decay': self.decay, 'updates': self.updates}
+
+    def load_state_dict(self, state):
+        self.model.load_state_dict(state['model'], strict=True)
+        self.decay = state['decay']
+        self.updates = state['updates']
+        self.model.eval().requires_grad_(False)
+
+
+def update_lr(optimizer, progress: float, total_epochs: int, warmup: int = 5, min_ratio: float = 0.02):
+    if progress < warmup:
+        factor = max(1e-3, progress / max(1, warmup))
+    else:
+        t = min(1.0, (progress - warmup) / max(1, total_epochs - warmup))
+        factor = min_ratio + (1.0 - min_ratio) * 0.5 * (1.0 + math.cos(math.pi * t))
+    for g in optimizer.param_groups:
+        g['lr'] = g['base_lr'] * factor
+
+
+@torch.inference_mode()
+def evaluate_loader(model: torch.nn.Module, loader: DataLoader, evaluator: EvaluatorV3) -> dict[str, float]:
+    model.eval()
+    acc: dict[str, list[float]] = {}
+    for batch in loader:
+        x = batch['input'].cuda(non_blocking=True)
+        y = batch['target'].cuda(non_blocking=True)
+        pred = model(x, aux=False).float().clamp(0.0, 1.0)
+        scores = evaluator.score_batch(pred, y)
+        for k, vals in scores.items():
+            acc.setdefault(k, []).extend(vals)
+    return {k: float(np.mean(v)) for k, v in acc.items()}
+
+
+def capture_train_graph(
+    model: torch.nn.Module,
+    criterion: DualDomainLoss,
+    optimizer: torch.optim.Optimizer,
+    batch_size: int,
+    grad_accum: int,
+    amp: bool,
+):
+    static_x = torch.rand(batch_size, 3, 256, 256, device='cuda', dtype=torch.float32)
+    static_y = torch.rand(batch_size, 3, 256, 256, device='cuda', dtype=torch.float32)
+    static_lpips = torch.tensor(0.0, device='cuda', dtype=torch.float32)
+    inv_accum = 1.0 / max(1, grad_accum)
+
+    model.train()
+    s = torch.cuda.Stream()
+    s.wait_stream(torch.cuda.current_stream())
+    with torch.cuda.stream(s):
+        for _ in range(3):
+            optimizer.zero_grad(set_to_none=False)
+            with torch.autocast(device_type='cuda', dtype=torch.bfloat16, enabled=amp):
+                out_dict = model(static_x, aux=True)
+            loss, _ = criterion(out_dict, static_y, static_lpips)
+            (loss * inv_accum).backward()
+    torch.cuda.current_stream().wait_stream(s)
+
+    optimizer.zero_grad(set_to_none=False)
+    graph = torch.cuda.CUDAGraph()
+    with torch.cuda.graph(graph):
+        with torch.autocast(device_type='cuda', dtype=torch.bfloat16, enabled=amp):
+            out_dict = model(static_x, aux=True)
+        loss, static_stats = criterion(out_dict, static_y, static_lpips)
+        (loss * inv_accum).backward()
+
+    return graph, static_x, static_y, static_lpips, static_stats
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--domain', required=True, choices=['UIEB', 'UFO-120', 'EUVP-s', 'LSUI', 'EUVP-d'])
+    p.add_argument('--arm', default='WA-Full', choices=list(ARM_PRESETS.keys()))
+    p.add_argument('--manifest-dir', type=Path, default=Path(__file__).resolve().parent.parent / 'manifests_v3')
+    p.add_argument('--output', type=Path, required=True)
+    p.add_argument('--epochs', type=int, default=150)
+    p.add_argument('--batch-size', type=int, default=4)
+    p.add_argument('--grad-accum', type=int, default=2)
+    p.add_argument('--lr', type=float, default=3e-4)
+    p.add_argument('--weight-decay', type=float, default=1e-4)
+    p.add_argument('--eval-every', type=int, default=10)
+    p.add_argument('--seed', type=int, default=42)
+    p.add_argument('--amp', action=argparse.BooleanOptionalAction, default=True)
+    p.add_argument('--cudagraph', action=argparse.BooleanOptionalAction, default=True)
+    p.add_argument('--resume', action='store_true')
+    args = p.parse_args()
+
+    if not torch.cuda.is_available():
+        raise RuntimeError('CUDA GPU required')
+
+    random.seed(args.seed)
+    np.random.seed(args.seed)
+    torch.manual_seed(args.seed)
+    torch.cuda.manual_seed_all(args.seed)
+    torch.backends.cudnn.benchmark = True
+
+    preset = ARM_PRESETS[args.arm]
+    mcfg = ModelV3Config(**preset['model'])
+    lcfg = LossV3Config(**preset['loss'])
+
+    domain_dir = args.manifest_dir / args.domain
+    scaled = args.domain == 'UFO-120'
+    train_ds = ManifestDataset256(domain_dir / 'train.csv', augment=True, allow_scaled_pair=scaled, seed=args.seed)
+    val_ds = ManifestDataset256(domain_dir / 'val.csv', augment=False, allow_scaled_pair=scaled, seed=args.seed)
+    test_ds = ManifestDataset256(domain_dir / 'test.csv', augment=False, allow_scaled_pair=scaled, seed=args.seed)
+
+    train_loader = DataLoader(
+        train_ds,
+        batch_size=args.batch_size,
+        shuffle=True,
+        drop_last=args.cudagraph,
+        num_workers=0,
+        pin_memory=True,
+    )
+    val_loader = DataLoader(val_ds, batch_size=8, shuffle=False, num_workers=0, pin_memory=True)
+    test_loader = DataLoader(test_ds, batch_size=1, shuffle=False, num_workers=0, pin_memory=True)
+
+    model = build_v3_model(mcfg).cuda()
+    eff = profile_efficiency(model, 'cuda', 256)
+    ema = EMA(model, decay=0.998)
+    optimizer = torch.optim.AdamW(
+        [{'params': model.parameters(), 'lr': args.lr, 'base_lr': args.lr}],
+        weight_decay=args.weight_decay,
+        betas=(0.9, 0.99),
+        fused=True,
+    )
+    criterion = DualDomainLoss(lcfg).cuda()
+    evaluator = EvaluatorV3('cuda')
+
+    out = args.output.resolve()
+    cfg_record = {
+        'domain': args.domain,
+        'arm': args.arm,
+        'epochs': args.epochs,
+        'batch_size': args.batch_size,
+        'grad_accum': args.grad_accum,
+        'lr': args.lr,
+        'weight_decay': args.weight_decay,
+        'seed': args.seed,
+        'amp': args.amp,
+        'cudagraph': args.cudagraph,
+        'model_config': asdict(mcfg),
+        'loss_config': asdict(lcfg),
+        'efficiency': eff,
+        'counts': {'train': len(train_ds), 'val': len(val_ds), 'test': len(test_ds)},
+        'manifest_sha256': {
+            s: sha256(domain_dir / f'{s}.csv') for s in ('train', 'val', 'test')
+        },
+    }
+
+    start_epoch = 1
+    train_log: list[dict] = []
+    val_history: list[dict] = []
+
+    if args.resume and (out / 'last.pt').is_file():
+        ckpt = torch.load(out / 'last.pt', map_location='cpu', weights_only=False)
+        model.load_state_dict(ckpt['model'])
+        ema.load_state_dict(ckpt['ema'])
+        optimizer.load_state_dict(ckpt['optimizer'])
+        start_epoch = ckpt['epoch'] + 1
+        train_log = ckpt['train_log']
+        val_history = ckpt['val_history']
+        print(f'Resuming {args.domain}/{args.arm} from epoch {start_epoch}')
+    else:
+        out.mkdir(parents=True, exist_ok=True)
+        (out / 'candidates').mkdir(exist_ok=True)
+        atomic_json(cfg_record, out / 'config.json')
+
+    print(
+        f'[{args.domain} | {args.arm}] params={eff["params_M"]}M, GFLOPs={eff["gflops_256"]}, '
+        f'cg_lat={eff["cudagraph_ms_fp32_b1"]}ms | train={len(train_ds)}, val={len(val_ds)}, test={len(test_ds)}',
+        flush=True,
+    )
+
+    grad_accum = max(1, args.grad_accum)
+    steps_per_epoch = max(1, len(train_loader))
+
+    cg_bundle = None
+    if args.cudagraph:
+        cg_bundle = capture_train_graph(
+            model, criterion, optimizer, args.batch_size, grad_accum, args.amp
+        )
+
+    for epoch in range(start_epoch, args.epochs + 1):
+        model.train()
+        lp_scale = criterion.lpips_scale_for_epoch(epoch)
+        gpu_totals: dict[str, torch.Tensor] = {}
+        seen = 0
+        torch.cuda.reset_peak_memory_stats()
+        torch.cuda.synchronize()
+        t0 = time.perf_counter()
+        optimizer.zero_grad(set_to_none=False)
+
+        if cg_bundle is not None:
+            graph, static_x, static_y, static_lpips, static_stats = cg_bundle
+            static_lpips.fill_(lp_scale)
+            for step, batch in enumerate(train_loader):
+                x = batch['input'].cuda(non_blocking=True)
+                y = batch['target'].cuda(non_blocking=True)
+                static_x.copy_(x)
+                static_y.copy_(y)
+                graph.replay()
+
+                bs = x.shape[0]
+                seen += bs
+                for k, v in static_stats.items():
+                    if k not in gpu_totals:
+                        gpu_totals[k] = v * bs
+                    else:
+                        gpu_totals[k] += v * bs
+
+                if ((step + 1) % grad_accum == 0) or ((step + 1) == steps_per_epoch):
+                    update_lr(optimizer, (epoch - 1) + (step + 1) / steps_per_epoch, args.epochs)
+                    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                    optimizer.step()
+                    optimizer.zero_grad(set_to_none=False)
+                    ema.update(model)
+        else:
+            for step, batch in enumerate(train_loader):
+                x = batch['input'].cuda(non_blocking=True)
+                y = batch['target'].cuda(non_blocking=True)
+                with torch.autocast(device_type='cuda', dtype=torch.bfloat16, enabled=args.amp):
+                    out_dict = model(x, aux=True)
+                loss, stats = criterion(out_dict, y, lp_scale)
+                (loss / grad_accum).backward()
+
+                bs = x.shape[0]
+                seen += bs
+                for k, v in stats.items():
+                    if k not in gpu_totals:
+                        gpu_totals[k] = v * bs
+                    else:
+                        gpu_totals[k] += v * bs
+
+                if ((step + 1) % grad_accum == 0) or ((step + 1) == steps_per_epoch):
+                    update_lr(optimizer, (epoch - 1) + (step + 1) / steps_per_epoch, args.epochs)
+                    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                    optimizer.step()
+                    optimizer.zero_grad(set_to_none=False)
+                    ema.update(model)
+
+        torch.cuda.synchronize()
+        dt = time.perf_counter() - t0
+        loss_val = float(gpu_totals['loss'].item()) / max(1, seen)
+        if not math.isfinite(loss_val):
+            raise FloatingPointError(f'Non-finite loss at epoch {epoch}: {loss_val}')
+
+        row = {
+            'epoch': epoch,
+            **{k: round(float(v.item()) / max(1, seen), 6) for k, v in gpu_totals.items()},
+            'sec': round(dt, 2),
+            'vram_MB': round(torch.cuda.max_memory_allocated() / (1024 ** 2), 1),
+        }
+        train_log.append(row)
+
+        if epoch % args.eval_every == 0 or epoch == args.epochs:
+            scores = evaluate_loader(ema.model, val_loader, evaluator)
+            cand_rel = f'candidates/epoch_{epoch:04d}.pt'
+            atomic_torch(
+                {
+                    'epoch': epoch,
+                    'domain': args.domain,
+                    'arm': args.arm,
+                    'model_config': asdict(mcfg),
+                    'weights': ema.model.state_dict(),
+                    'val': scores,
+                },
+                out / cand_rel,
+            )
+            val_history.append({'epoch': epoch, 'val': scores, 'path': cand_rel})
+            print(
+                f'E{epoch:03d} ({dt:.1f}s) loss={row["loss"]:.4f} | '
+                f'VAL PSNR={scores["PSNR"]:.4f} SSIM={scores["SSIM"]:.5f} '
+                f'LPIPS={scores["LPIPS"]:.5f} MSE255={scores["MSE_255"]:.2f}',
+                flush=True,
+            )
+        elif epoch == 1 or epoch % 20 == 0:
+            print(f'E{epoch:03d} ({dt:.1f}s) loss={row["loss"]:.4f}', flush=True)
+
+        atomic_torch(
+            {
+                'epoch': epoch,
+                'model': model.state_dict(),
+                'ema': ema.state_dict(),
+                'optimizer': optimizer.state_dict(),
+                'train_log': train_log,
+                'val_history': val_history,
+            },
+            out / 'last.pt',
+        )
+        atomic_json(train_log, out / 'train_history.json')
+        atomic_json(val_history, out / 'val_history.json')
+
+    min_ep = lcfg.lpips_start_epoch + lcfg.lpips_ramp_epochs if lcfg.lpips_weight > 0 else 1
+    eligible = [r for r in val_history if r['epoch'] >= min_ep] or val_history
+    chosen = select_best_epoch(eligible, psnr_tolerance=0.15)
+    best_psnr_row = max(eligible, key=lambda r: r['val']['PSNR'])
+
+    shutil.copyfile(out / chosen['path'], out / 'best.pt')
+    shutil.copyfile(out / best_psnr_row['path'], out / 'best_psnr.pt')
+
+    best_ckpt = torch.load(out / 'best.pt', map_location='cpu', weights_only=False)
+    eval_model = build_v3_model(best_ckpt['model_config']).cuda().eval().requires_grad_(False)
+    eval_model.load_state_dict(best_ckpt['weights'], strict=True)
+    test_scores = evaluate_loader(eval_model, test_loader, evaluator)
+
+    summary = {
+        'domain': args.domain,
+        'arm': args.arm,
+        'selected_epoch': chosen['epoch'],
+        'val': chosen['val'],
+        'test': test_scores,
+        'best_psnr_epoch': best_psnr_row['epoch'],
+        'best_psnr_val': best_psnr_row['val'],
+        'efficiency': eff,
+    }
+    atomic_json(summary, out / 'summary.json')
+    (out / 'COMPLETE').write_text(str(args.epochs), encoding='utf-8')
+    print(
+        f'DONE [{args.domain} | {args.arm}] sel@E{chosen["epoch"]} -> '
+        f'TEST PSNR={test_scores["PSNR"]:.4f} SSIM={test_scores["SSIM"]:.5f} '
+        f'LPIPS={test_scores["LPIPS"]:.5f} MSE255={test_scores["MSE_255"]:.2f}',
+        flush=True,
+    )
+
+
+if __name__ == '__main__':
+    main()
