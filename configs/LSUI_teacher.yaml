@@ -1,0 +1,18 @@
+experiment: E0
+seed: 42
+device: cuda
+epochs: 100
+batch_size: 4
+crop_size: 256
+lr: 0.0002
+ssim_weight: 0.2
+kd_weight: 0.0
+student: {width: 48}
+teacher: {mode: none}
+clip: false
+data:
+  train: data/LSUI/train.csv
+  val: data/LSUI/val.csv
+  test: data/LSUI/test.csv
+  utility_train: null
+  utility_eval: null

@@ -2,6 +2,8 @@
 
 0.1 是对最早一套具备完整 E 系列代码及配对 LSUI 结果的提交的归档版本号。采用两级 U-Net，教师宽度 48，学生宽度 24，教师冻结。推理只运行学生。
 
+**首次接手：** [项目地图](docs/START_HERE.md) 解释版本关系。核心入口是 `luad_uie/scripts/train.py`、`evaluate.py`；模型和蒸馏视图在 `luad_uie/models/`，损失与效用估计分别在 `luad_uie/losses/`、`luad_uie/trainers/`。0.1 不依赖后来引入的 Mamba 主干。历史 LSUI 专用配置见 `configs/*_LSUI.yaml`，其中部分由历史脚本重建，字节级一致性未审计；通用 `configs/E*.yaml` 是示例。
+
 ## 候选创新点
 
 - 将单教师的 RGB 恢复信号拆成色度、低频亮度和一阶细节三种视图，对照单视图和三视图等权蒸馏。
@@ -21,6 +23,8 @@
 | E2 三视图等权 | 23.0613 | 0.869698 |
 
 E2 较同宽度 E0 提高 0.0942 dB，但约 45.56% 的测试图下降，且平均 PSNR 低于三种单视图。动态控制的收益仍待验证。旧报告中个别标作 E0 的逐图比较实际使用了宽教师，汇总以修正后的同宽度学生对照为准。见 [第一轮实验报告](reports/LUAD_UIE_experiment_report_2026-11-12.md) 与 [配对 E0 对照](reports/PROGRESSIVE_FRAMEWORK_2026-11-16.md)。
+
+**证据边界：** E3/E4/E5 的工程入口已经实现，但这里没有同协议完成结果可证明学习效用控制有效。上述指标仅为历史 LSUI 单次测试，不能与 1.0/2.2 的不同模型、划分和尺寸直接排位。数据图像及 checkpoint 不在 Git 仓库；历史运行位于 `school-gpu2:/home/user/luad_uie_prototype_20261031/`。
 
 ## 复现
 
