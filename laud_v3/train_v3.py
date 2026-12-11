@@ -50,6 +50,58 @@ ARM_PRESETS = {
 }
 
 
+VERSION_DEFAULTS = {
+    'v3.0': {
+        'model': {'use_qkv_dw': False, 'use_d4_phy': False, 'drop_path': 0.0},
+        'loss_full': {
+            'charb_weight': 1.0,
+            'mse_weight': 0.15,
+            'ssim_weight': 0.25,
+            'fft_weight': 0.05,
+            'lab_weight': 0.02,
+            'lpips_weight': 0.025,
+            'lpips_start_epoch': 20,
+            'lpips_ramp_epochs': 20,
+            'photo_weight': 0.0,
+            'll_color_weight': 0.0,
+            'r_lf_weight': 0.0,
+            'tv_weight': 5e-4,
+            'range_weight': 0.01,
+        },
+        'lr': 3e-4,
+        'weight_decay': 1e-4,
+        'drop_path': 0.0,
+        'cutmix_prob': 0.0,
+        'ema_decay': 0.998,
+        'betas': (0.9, 0.99),
+    },
+    'v3.1': {
+        'model': {'use_qkv_dw': True, 'use_d4_phy': True, 'drop_path': 0.10},
+        'loss_full': {},
+        'lr': 2.5e-4,
+        'weight_decay': 1e-3,
+        'drop_path': 0.10,
+        'cutmix_prob': 0.25,
+        'ema_decay': 0.999,
+        'betas': (0.9, 0.999),
+    },
+}
+
+
+def resolve_version_preset(
+    version: str,
+    arm: str,
+    drop_path: float | None = None,
+) -> tuple[ModelV3Config, LossV3Config, dict]:
+    vcfg = VERSION_DEFAULTS[version]
+    preset = ARM_PRESETS[arm]
+    model_kw = {**vcfg['model'], **preset['model']}
+    dp = vcfg['drop_path'] if drop_path is None else float(drop_path)
+    model_kw['drop_path'] = dp if model_kw.get('use_axial_attn', False) else 0.0
+    loss_kw = dict(vcfg['loss_full']) if arm == 'WA-Full' else dict(preset['loss'])
+    return ModelV3Config(**model_kw), LossV3Config(**loss_kw), vcfg
+
+
 def apply_cutmix(
     x: torch.Tensor,
     y: torch.Tensor,
@@ -177,6 +229,7 @@ def capture_train_graph(
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--version', default='v3.0', choices=list(VERSION_DEFAULTS.keys()))
     p.add_argument('--domain', required=True, choices=['UIEB', 'UFO-120', 'EUVP-s', 'LSUI', 'EUVP-d'])
     p.add_argument('--arm', default='WA-Full', choices=list(ARM_PRESETS.keys()))
     p.add_argument('--manifest-dir', type=Path, default=Path(__file__).resolve().parent.parent / 'manifests_v3')
@@ -184,11 +237,11 @@ def main():
     p.add_argument('--epochs', type=int, default=120)
     p.add_argument('--batch-size', type=int, default=4)
     p.add_argument('--grad-accum', type=int, default=2)
-    p.add_argument('--lr', type=float, default=2.5e-4)
-    p.add_argument('--weight-decay', type=float, default=1e-3)
-    p.add_argument('--eval-every', type=int, default=5)
-    p.add_argument('--drop-path', type=float, default=0.10)
-    p.add_argument('--cutmix-prob', type=float, default=0.25)
+    p.add_argument('--lr', type=float, default=None)
+    p.add_argument('--weight-decay', type=float, default=None)
+    p.add_argument('--eval-every', type=int, default=10)
+    p.add_argument('--drop-path', type=float, default=None)
+    p.add_argument('--cutmix-prob', type=float, default=None)
     p.add_argument('--cutmix-stop-ratio', type=float, default=0.75)
     p.add_argument('--seed', type=int, default=42)
     p.add_argument('--amp', action=argparse.BooleanOptionalAction, default=True)
@@ -205,14 +258,11 @@ def main():
     torch.cuda.manual_seed_all(args.seed)
     torch.backends.cudnn.benchmark = True
 
-    preset = ARM_PRESETS[args.arm]
-    model_kw = dict(preset['model'])
-    if model_kw.get('use_axial_attn', False):
-        model_kw['drop_path'] = args.drop_path
-    else:
-        model_kw['drop_path'] = 0.0
-    mcfg = ModelV3Config(**model_kw)
-    lcfg = LossV3Config(**preset['loss'])
+    mcfg, lcfg, vcfg = resolve_version_preset(args.version, args.arm, args.drop_path)
+    lr = vcfg['lr'] if args.lr is None else float(args.lr)
+    weight_decay = vcfg['weight_decay'] if args.weight_decay is None else float(args.weight_decay)
+    cutmix_prob = vcfg['cutmix_prob'] if args.cutmix_prob is None else float(args.cutmix_prob)
+    drop_path = mcfg.drop_path
 
     domain_dir = args.manifest_dir / args.domain
     scaled = args.domain == 'UFO-120'
@@ -233,11 +283,11 @@ def main():
 
     model = build_v3_model(mcfg).cuda()
     eff = profile_efficiency(model, 'cuda', 256)
-    ema = EMA(model, decay=0.999)
+    ema = EMA(model, decay=vcfg['ema_decay'])
     optimizer = torch.optim.AdamW(
-        [{'params': model.parameters(), 'lr': args.lr, 'base_lr': args.lr}],
-        weight_decay=args.weight_decay,
-        betas=(0.9, 0.999),
+        [{'params': model.parameters(), 'lr': lr, 'base_lr': lr}],
+        weight_decay=weight_decay,
+        betas=vcfg['betas'],
         fused=True,
     )
     criterion = DualDomainLoss(lcfg).cuda()
@@ -245,15 +295,16 @@ def main():
 
     out = args.output.resolve()
     cfg_record = {
+        'version': args.version,
         'domain': args.domain,
         'arm': args.arm,
         'epochs': args.epochs,
         'batch_size': args.batch_size,
         'grad_accum': args.grad_accum,
-        'lr': args.lr,
-        'weight_decay': args.weight_decay,
-        'drop_path': args.drop_path,
-        'cutmix_prob': args.cutmix_prob,
+        'lr': lr,
+        'weight_decay': weight_decay,
+        'drop_path': drop_path,
+        'cutmix_prob': cutmix_prob,
         'cutmix_stop_ratio': args.cutmix_stop_ratio,
         'seed': args.seed,
         'amp': args.amp,
@@ -310,7 +361,7 @@ def main():
         t0 = time.perf_counter()
         optimizer.zero_grad(set_to_none=False)
 
-        use_cutmix = args.cutmix_prob > 0.0 and epoch <= int(args.epochs * args.cutmix_stop_ratio)
+        use_cutmix = cutmix_prob > 0.0 and epoch <= int(args.epochs * args.cutmix_stop_ratio)
         if cg_bundle is not None:
             graph, static_x, static_y, static_lpips, static_stats = cg_bundle
             static_lpips.fill_(lp_scale)
@@ -318,7 +369,7 @@ def main():
                 x = batch['input'].cuda(non_blocking=True)
                 y = batch['target'].cuda(non_blocking=True)
                 if use_cutmix:
-                    x, y = apply_cutmix(x, y, args.cutmix_prob)
+                    x, y = apply_cutmix(x, y, cutmix_prob)
                 static_x.copy_(x)
                 static_y.copy_(y)
                 graph.replay()
@@ -342,7 +393,7 @@ def main():
                 x = batch['input'].cuda(non_blocking=True)
                 y = batch['target'].cuda(non_blocking=True)
                 if use_cutmix:
-                    x, y = apply_cutmix(x, y, args.cutmix_prob)
+                    x, y = apply_cutmix(x, y, cutmix_prob)
                 with torch.autocast(device_type='cuda', dtype=torch.bfloat16, enabled=args.amp):
                     out_dict = model(x, aux=True)
                 loss, stats = criterion(out_dict, y, lp_scale)

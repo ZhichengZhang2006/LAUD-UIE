@@ -8,10 +8,11 @@ import pytest
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_nr_v3 import compute_entropy, compute_uciqe, compute_uiqm
 from losses_v3 import DualDomainLoss, LossV3Config, ssim_gaussian
 from metrics_v3 import profile_efficiency
 from model_v3 import ModelV3Config, build_v3_model, haar_dwt, haar_idwt, rgb_to_hvi_features
-from train_v3 import apply_cutmix
+from train_v3 import apply_cutmix, resolve_version_preset
 
 
 def test_haar_dwt_exact_invertibility():
@@ -91,6 +92,27 @@ def test_cutmix_paired_consistency():
     assert xm.shape == x.shape and ym.shape == y.shape
     torch.testing.assert_close(ym, xm * 0.5 + 0.1, atol=1e-6, rtol=1e-6)
     assert (xm - x).abs().max().item() > 0.0
+
+
+def test_v30_locked_preset_exact_params():
+    mcfg, lcfg, vcfg = resolve_version_preset('v3.0', 'WA-Full')
+    assert mcfg.use_qkv_dw is False and mcfg.use_d4_phy is False and mcfg.drop_path == 0.0
+    assert lcfg.photo_weight == 0.0 and vcfg['cutmix_prob'] == 0.0
+    m = build_v3_model(mcfg)
+    assert sum(p.numel() for p in m.parameters()) == 1872743
+
+
+def test_nr_metrics_finite_and_bounded():
+    import math
+    import numpy as np
+    rng = np.random.default_rng(42)
+    img = rng.uniform(0.05, 0.95, size=(256, 256, 3)).astype(np.float32)
+    uiqm = compute_uiqm(img)
+    uciqe = compute_uciqe(img)
+    ent = compute_entropy(img)
+    assert all(math.isfinite(v) for v in (uiqm, uciqe, ent))
+    assert 0.0 < uciqe < 1.0
+    assert 0.0 < ent <= 8.0
 
 
 def test_ssim_identical_is_one():

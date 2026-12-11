@@ -2,7 +2,7 @@
 
 面向**高画质、轻量高速**水下图像增强（Underwater Image Enhancement, UIE）的开源研究仓库。本项目完整记录了从多视图蒸馏（`0.1`）、Mamba 主干融合（`1.0`）、光度/几何一致性基线（`2.2`）演进至新一代纯 PyTorch 原生架构 **`LAUD-UIE 3.0 / 3.1 (WaveAxial-UIE)`** 的全过程。
 
-最新 **`WaveAxial-UIE`** 彻底移除了对 Linux 编译版 `mamba_ssm` 的平台依赖，在消费级 GPU（RTX 4060 Laptop 8 GB）与 Google Colab 上即可完成高效训练与 **`~144–147 FPS`**（`6.81–6.93 ms/img`）FP32 实时推理；在 `UIEB` 正式测试集上，**`v3.0`** 以 **`10.65 GFLOPs`**（较 `2.2 / MambaCue` 降低 >42% 算力）取得 **`SSIM 0.92222 / PSNR 24.3665 dB`**，超越 `LAUD-UIE 2.2 AFF` 的 SSIM（`0.92089`），并已基于误差诊断升级至 **`v3.1`**。
+最新 **`WaveAxial-UIE`** 彻底移除了对 Linux 编译版 `mamba_ssm` 的平台依赖，在消费级 GPU（RTX 4060 Laptop 8 GB）与 Google Colab 上即可完成高效训练与 **`~144–147 FPS`**（`6.81–6.93 ms/img`）FP32 实时推理；在 `UIEB` 正式测试集上，**`v3.0`** 以 **`10.65 GFLOPs`**（较 `2.2 / MambaCue` 降低 >42% 算力）取得 **`SSIM 0.92222 / PSNR 24.3665 dB`**，超越 `LAUD-UIE 2.2 AFF` 的 SSIM（`0.92089`），并完成了 `v3.1` 机理验证对照与 `C60 / U45` 无参考评测。经对比验证后正式**锁定 `v3.0`** 作为五域有参考 + 三域无参考主实验基准。
 
 > 首次接手建议先浏览 [项目地图](docs/START_HERE.md) 与 [2026-12-10 综合评估报告](reports/LAUD_UIE_COMPREHENSIVE_REPORT_2026-12-10.md)。
 
@@ -53,9 +53,11 @@ LAUD-UIE/
 | [`laud_v3/data_v3.py`](laud_v3/data_v3.py) | `ManifestDataset256` | exact-256×256 RAM 缓存与无损 D4 八重对称增强（训练/测试视野零失配） |
 | [`laud_v3/metrics_v3.py`](laud_v3/metrics_v3.py) | `EvaluatorV3`, `profile_efficiency`, `select_best_epoch` | 统一 FP32 `PSNR / SSIM / LPIPS / MSE` 评测与 `Params / GFLOPs / CUDAGraph` 性能分析 |
 | [`laud_v3/train_v3.py`](laud_v3/train_v3.py) | `ARM_PRESETS`, `apply_cutmix`, `capture_train_graph`, `EMA` | CUDAGraph + BF16 AMP 加速训练入口，支持四组受控消融与五域独立训练 |
-| [`laud_v3/eval_v3.py`](laud_v3/eval_v3.py) | CLI 评测脚本 | 加载 checkpoint 执行独立 FP32 `batch=1` 评测、CUDAGraph 测速与样张导出 |
-| [`laud_v3/prepare_local_manifests.py`](laud_v3/prepare_local_manifests.py) | SHA-256 去重生成器 | 保护测试集与验证集的前提下生成防泄漏五域清单（`UIEB/UFO-120/EUVP-s/LSUI/EUVP-d`） |
-| [`laud_v3/tests_v3.py`](laud_v3/tests_v3.py) | 12 项单元与 GPU 基准测试 | 覆盖 Haar 可逆性、HVI、零均值物理头、旧权重兼容、CutMix、CUDAGraph 与效率门限 |
+| [`laud_v3/eval_v3.py`](laud_v3/eval_v3.py) | CLI 有参考评测脚本 | 加载 checkpoint 执行独立 FP32 `batch=1` 评测、CUDAGraph 测速与样张导出 |
+| [`laud_v3/eval_nr_v3.py`](laud_v3/eval_nr_v3.py) | CLI 无参考评测脚本 | 对 `C60 / U45 / EUVP` 计算本地独立 `UIQM / UCIQE / Entropy` 与相对原图提升量 |
+| [`laud_v3/run_v30_formal_suite.py`](laud_v3/run_v30_formal_suite.py) | 断点续跑总控脚本 | 使用锁定 `v3.0` 依次完成 `UFO-120 -> EUVP-s + EUVP NR -> LSUI -> EUVP-d` 并同步汇总 JSON |
+| [`laud_v3/prepare_local_manifests.py`](laud_v3/prepare_local_manifests.py) | SHA-256 去重生成器 | 保护测试集与验证集的前提下生成五域有参考 + 三域无参考清单 |
+| [`laud_v3/tests_v3.py`](laud_v3/tests_v3.py) | 14 项单元与 GPU 基准测试 | 覆盖 Haar 可逆性、HVI、零均值物理头、旧权重兼容、CutMix、NR 指标、`v3.0` 锁定预设与 CUDAGraph |
 | [`laud_v3/LAUD_UIE_3_0_Colab.ipynb`](laud_v3/LAUD_UIE_3_0_Colab.ipynb) | Colab 端到端训练笔记本 | 支持挂载 Google Drive 执行 `v3.1` 消融与五域训练 |
 
 ---
@@ -76,7 +78,7 @@ LAUD-UIE/
 | **LAUD-UIE 3.0 v2** (`PhyLUT-SpecNet`) | 2.0588M | 12.023 G | 11.14 ms（4060 CUDAGraph） | 23.9855 | 0.91292 | 0.12846 | — | 80 ep 中断，E60 测 |
 | **LAUD-UIE 3.0 v3 (`WaveAxial-UIE`, E70)** | 1.8727M | **10.6472 G** | **6.806 ms**（4060 CUDAGraph） | 24.3113 | 0.92164 | 0.11929 | 415.91 | 150 ep 综合选模（[summary](reports/LAUD_UIE_3.0_v3_UIEB_summary.json)） |
 | **LAUD-UIE 3.0 v3 (`WaveAxial-UIE`, E60)** | 1.8727M | **10.6472 G** | **6.806 ms**（4060 CUDAGraph） | 24.3665 | **0.92222** | 0.12005 | 405.18 | 验证峰值 PSNR 轮次实测 |
-| **LAUD-UIE 3.0 v3.1 (`WaveAxial-UIE v3.1`)** | 1.9058M | 10.7205 G | **6.93 ms**（4060 CUDAGraph） | *待全量训练* | *—* | *—* | *—* | 代码与 `12/12` 单测就绪 |
+| **LAUD-UIE 3.0 v3.1 (`best.pt` @ E100)** | 1.9058M | 10.7205 G | 7.265 ms（4060 CUDAGraph） | 23.9138 | 0.91806 | 0.12263 | 453.80 | 120 ep 选 E100（[summary](reports/LAUD_UIE_3.0_v31_UIEB_summary.json)）；E105 `23.9134 / 0.91782` |
 
 ### 表 2：五个有参考数据集跨版本全量对比
 
@@ -87,12 +89,21 @@ LAUD-UIE/
 | **LSUI** (428) | MambaCue / 2.2 M0 / 2.2 AFF | **31.4088** / 30.8725 / 30.7586 | **0.9359** / 0.93196 / 0.93301 | — / 0.11981 / **0.11958** | **98.34** / — / — | — / **4.2108** / 4.2109 | E395 / E335（`3.0` 待测） |
 | **UFO-120** (120) | MambaCue / 2.2 M0 / 2.2 AFF | **28.6144** / 28.1089 / 27.8903 | **0.8794** / 0.87663 / 0.87550 | — / 0.18459 / **0.18270** | **112.85** / — / — | — / **4.6740** / 4.7329 | E360 / E370（`3.0` 待测） |
 | **EUVP-s** (219) | MambaCue / 2.2 M0 / 2.2 AFF | 25.7496 / **29.2688** / 29.1921 | 0.8400 / **0.90577** / 0.90556 | — / **0.16481** / 0.16528 | 202.95 / — / — | — / **3.9801** / 4.0231 | E390 / E335（`3.0` 待测） |
-| **EUVP-d** (555) | MambaCue / 2.2 M0 / 2.2 AFF | 22.6687 / 22.9153 / **22.9476** | 0.9112 / 0.91371 / **0.91372** | — / 0.24273 / **0.24265** | 540.96 / — / — | — / 10.9499 / **10.9038** | E85 / E80（`3.0` 待测） |
+| **EUVP-d** (555) | MambaCue / 2.2 M0 / 2.2 AFF | 22.6687 / 22.9153 / **22.9476** | 0.9112 / 0.91371 / **0.91372** | — / 0.24273 / **0.24265** | 540.96 / — / — | — / 10.9499 / **10.9038** | E85 / E80（`3.0` 队列推进中） |
 
-### 关键实验发现与 `v3.0 → v3.1` 迭代动因
-- **极致计算效率与结构保真度**：`WaveAxial-UIE v3.0` 以 **`10.6472 GFLOPs`** 与 **`6.806 ms`** 推理延迟大幅领先 `2.2 / MambaCue`，在 UIEB 上 `SSIM`（`0.92222 / 0.92164`）已优于 `2.2 AFF`（`0.92089`）。
-- **误差根因拆解（`v3.0` E60 测试集诊断）**：`97.3%` 的测试 MSE 误差集中在 Haar 低频色彩分量（`LL_MSE = 0.024242` vs `HF_MSE = 0.000228`）；物理光学支路单独 `PSNR` 仅 `17.3379 dB`（与高标准差 `r_hf` `0.10679` 产生职能竞争），且 712 张训练图上 E60 后出现轻度过拟合。
-- **`v3.1` 针对性改进**：通过 `GC-PhyRefHead` 融合 1/8 尺度全局语义与零均值 `r_hf` 解耦、`LE-AxialAttn`、`DropPath`、配对 `CutMix` 与 `L_photo / L_ll_color / L_r_lf` 直接根治上述三项瓶颈，已完成 **`12/12`** GPU 单元测试与效率检验（`1.9058M`、`10.7205 GFLOPs`、`6.93 ms`、训练峰值显存 `2.44 GB`）。
+### 表 3：三域无参考测试集（`C60 / U45 / EUVP`，`v3.0` 独立本地口径 vs `2.2`）
+
+> 口径说明：`3.0 v3` 采用独立本地实现的 FP32 256×256 `UIQM` (Panetta 2016) / `UCIQE` (Yang 2015) / `8-bit Entropy`（不含服务器 `URanker/NIQE` 权重，且 `UIQM` 缩放系数与 `2.2` 服务器 `utils.metrics` 不同，故仅以 `Input → Output (+Δ)` 呈现自身增益；`UCIQE` 与 `Entropy` 与标准区间一致）。
+
+| 数据集（图数；权重源） | 版本 / 对比项 | UIQM ↑ | UCIQE ↑ | Entropy ↑ | 汇总 JSON |
+| :--- | :--- | ---: | ---: | ---: | :--- |
+| **C60** (60；UIEB) | Raw Input → **`WaveAxial-UIE v3.0`** | `23.2129 → 44.4157` (**`+21.2028`**) | `0.36074 →` **`0.38914`** (`+0.02840`) | `6.4275 → 7.3296` (`+0.9021`) | [C60 NR](reports/LAUD_UIE_3.0_v3_NR_C60_summary.json) |
+| **U45** (45；UIEB) | Raw Input → **`WaveAxial-UIE v3.0`** | `35.2016 → 43.0631` (**`+7.8615`**) | `0.36432 →` **`0.42470`** (`+0.06038`) | `6.7550 → 7.5813` (`+0.8264`) | [U45 NR](reports/LAUD_UIE_3.0_v3_NR_U45_summary.json) |
+| **EUVP** (330；EUVP-s) | Raw Input → `WaveAxial-UIE v3.0` | *待 EUVP-s 完成后评测* | *—* | *—* | — |
+
+### 关键实验发现与锁定 `v3.0` 的工程决策
+- **`v3.0` 画质与效率优势兼得**：`WaveAxial-UIE v3.0` 以 **`10.6472 GFLOPs`** 与 **`6.806 ms`** 推理延迟大幅领先 `2.2 / MambaCue`，在 UIEB 上 `SSIM`（`0.92222 / 0.92164`）已优于 `2.2 AFF`（`0.92089`），在 `C60 / U45` 上 `UCIQE` 分别达 **`0.38914`** 与 **`0.42470`**（优于 `2.2` 的 `0.38860 / 0.38638` 与 `0.41086 / 0.41123`）。
+- **`v3.1` 120 轮实测对照与机理收获**：`v3.1` 成功将独立物理分支 `j_phy PSNR` 从 `17.3379 dB` 大幅拉升至 **`22.7099 dB`（`+5.37 dB`）**、Haar 高频误差 `HF_MSE` 从 `0.000228` 降至 **`0.000216`**，并将验证后期过拟合回落从 `-0.6211 dB` 压至 **`-0.0290 dB`**；但因 712 张小样本上叠加 `CutMix + DropPath + 10× wd + 零直流 r_hf` 过重，引发 R 通道低频欠拟合（`E100` 测试 `23.9138 dB / 0.91806 / 0.12263`）。因此主实验表正式**锁定综合指标最佳的 `v3.0`**，并由 `run_v30_formal_suite.py` 推进其余四域全量实验。
 
 ---
 
@@ -101,22 +112,25 @@ LAUD-UIE/
 环境要求：Python `3.10+`、PyTorch `2.4+`（CUDA）、`lpips`、`scikit-image`、`thop`、`pytest`（**不再需要 `mamba_ssm`**）。
 
 ```bash
-# 1. 运行单元、向后兼容与 CUDAGraph / 效率基准测试（12 项）
+# 1. 运行单元、向后兼容、NR 指标与 CUDAGraph / 效率基准测试（14 项）
 pytest laud_v3/tests_v3.py -v -s
 
-# 2. 生成 SHA-256 跨划分防泄漏数据清单（数据集根目录需包含 UIEB, UFO-120, EUVP-Scene, LSUI, EUVP-Dark）
+# 2. 生成 SHA-256 跨划分防泄漏五域有参考 + 三域无参考数据清单
 python laud_v3/prepare_local_manifests.py --root Dataset --output manifests_v3
 
-# 3. 使用 v3.1 默认超参在单域独立训练 WA-Full（可选消融组：WA-Base, WA+Attn, WA+Attn+HVIWave, WA-Full）
-python laud_v3/train_v3.py --domain UIEB --arm WA-Full \
-  --manifest-dir manifests_v3 --output runs_v3/UIEB_v31/WA-Full \
-  --epochs 120 --batch-size 4 --grad-accum 2 --lr 2.5e-4 --weight-decay 1e-3 \
-  --eval-every 5 --drop-path 0.10 --cutmix-prob 0.25 --seed 42 --cudagraph
+# 3. 使用正式锁定的 v3.0 在单域独立训练 WA-Full（可选消融组：WA-Base, WA+Attn, WA+Attn+HVIWave, WA-Full）
+python laud_v3/train_v3.py --version v3.0 --domain UIEB --arm WA-Full \
+  --manifest-dir manifests_v3 --output runs_v3/UIEB_wa/WA-Full \
+  --epochs 150 --batch-size 4 --grad-accum 2 --eval-every 10 --seed 42 --cudagraph
 
-# 4. 独立 FP32 batch=1 正式测试评估与样张保存
-python laud_v3/eval_v3.py --checkpoint runs_v3/UIEB_v31/WA-Full/best.pt \
+# 4. 独立 FP32 batch=1 有参考 / 无参考评测（或直接运行 run_v30_formal_suite.py 串行断点续跑四域）
+python laud_v3/eval_v3.py --checkpoint runs_v3/UIEB_wa/WA-Full/best.pt \
   --manifest manifests_v3/UIEB/test.csv --domain UIEB \
-  --output runs_v3/UIEB_v31/eval_WA-Full --save-images 10
+  --output runs_v3/UIEB_wa/eval_WA-Full --save-images 10
+
+python laud_v3/eval_nr_v3.py --checkpoint runs_v3/UIEB_wa/WA-Full/best.pt \
+  --manifest manifests_v3/C60/test.csv --domain C60 \
+  --output runs_v3/formal_v30/eval_nr/C60 --save-images 10
 ```
 
 如需在 **Google Colab（T4 / L4 / A100）+ Google Drive** 上运行，请直接使用 [`laud_v3/LAUD_UIE_3_0_Colab.ipynb`](laud_v3/LAUD_UIE_3_0_Colab.ipynb)。
