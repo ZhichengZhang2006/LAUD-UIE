@@ -2,13 +2,13 @@
 
 1.0 使用给定的 MambaCue 编码器和解码器及其 UIEB EMA 初始化。原始发布见 [`1.0`](https://github.com/ZhichengZhang2006/LAUD-UIE/tree/1.0)。[`release/1.0`](https://github.com/ZhichengZhang2006/LAUD-UIE/tree/release/1.0) 收录同一版本后续的完整训练、恢复工具、评价入口和本说明。
 
-**首次接手：** [项目地图](docs/START_HERE.md) 解释与 0.1、2.2 的关系。主干适配位于 `luad_uie/models/mambacue_backbone/`，融合模型位于 `luad_uie/models/backbone_fusion.py`，训练入口为 `luad_uie/scripts/train_backbone_fusion.py`。这是从 MambaCue 特征主干出发的训练方案，不等于仓库中的历史 MambaCue 工作簿基线。
+**首次接手：** [项目地图](../START_HERE.md) 解释与 0.1、2.2 的关系。主干适配位于 `luad_uie/models/mambacue_backbone/`，融合模型位于 `luad_uie/models/backbone_fusion.py`，训练入口为 `luad_uie/scripts/train_backbone_fusion.py`。这是从 MambaCue 特征主干出发的训练方案，不等于仓库中的历史 MambaCue 工作簿基线。
 
 ## 候选创新点
 
 1. **整图偏移与空间残差**。场景头估计逐通道的 RGB 偏移，中心化版本将空间修正约束为零均值。Free 是同结构的自由残差对照。
 2. **共识亮度顺序约束**。仅在输入和配对参考的亮度顺序一致且对比足够的位置监督输出，覆盖 1、2、4 像素间距。
-3. **效用加权的分量蒸馏**。分别测量学生输出向冻结教师靠近时，整图均值和空间残差的参考误差下降量，再由正效用分配蒸馏权重。见 [机制与证据](reports/FUSION_CONTRIBUTION_EVIDENCE.md)。
+3. **效用加权的分量蒸馏**。分别测量学生输出向冻结教师靠近时，整图均值和空间残差的参考误差下降量，再由正效用分配蒸馏权重。见 [机制与证据](../../reports/archive_v01_v10/FUSION_CONTRIBUTION_EVIDENCE.md)。
 
 ## 实验结果
 
@@ -31,7 +31,7 @@ Free 在这五组的最终轮验证 PSNR、SSIM 上最高。使用更多 LSUI �
 | CH60 | 60 | 3.54376 | 0.38147 | 1.55151 | 7.30782 | 5.87629 |
 | U45 | 45 | 3.48581 | 0.41459 | 1.87880 | 7.59368 | 4.12670 |
 
-以上 UIEB 数据来自 Free 候选，三项新增机制的收益仍待进一步对照。历史完整 MambaCue 的对照值取自 [UIE-data.xlsx 的仓库快照](reports/mambacue_workbook_reference.json)，需核对数据划分和指标几何后才能比较。日志和结果源位于 `school-gpu2:/home/user/luad_fusion_1_0/{formal100,uieb_free_200_scores}`。见 [训练与运行说明](reports/BACKBONE_FUSION_1.0.md) 和 [UIEB 与效率记录](reports/FUSION_UIEB_AND_EFFICIENCY_2026-11-24.md)。
+以上 UIEB 数据来自 Free 候选，三项新增机制的收益仍待进一步对照。历史完整 MambaCue 的对照值取自 [UIE-data.xlsx 的仓库快照](../../reports/mambacue_workbook_reference.json)，需核对数据划分和指标几何后才能比较。日志和结果源位于 `school-gpu2:/home/user/luad_fusion_1_0/{formal100,uieb_free_200_scores}`。见 [训练与运行说明](../../reports/archive_v01_v10/BACKBONE_FUSION_1.0.md) 和 [UIEB 与效率记录](../../reports/archive_v01_v10/FUSION_UIEB_AND_EFFICIENCY_2026-11-24.md)。
 
 **结论范围：** 五组对照支持 Free 作为该设置下较强的参照，不能证明中心化头、亮度顺序或效用加权蒸馏带来稳定增益。UIEB Free 的 200 轮测试属于另一训练预算与划分，不应并入上述 LSUI 100 轮表。权重、原图和完整日志不在 Git 仓库。
 

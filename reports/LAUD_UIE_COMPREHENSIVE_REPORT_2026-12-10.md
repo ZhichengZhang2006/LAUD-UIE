@@ -12,13 +12,13 @@
    - 确立了严格的同划分、同种子、同指标评测基线（`2.2` 五域长训练与八项测试全部完备），明确证伪了 `2.2` 中未带来稳健独立增益的候选模块（`ASPR/COC/PICD` 独立稳健收益 0/3），并验证了普通局部仿射头 `AFF` 在 UIEB（`+0.244 dB`）与 EUVP-d 上的局部正向收益。
 
 2. **精准定位了 LAUD-UIE 2.2 落后第一梯队模型的三大结构性瓶颈**
-   - **主干空间建模与效率瓶颈**：`FourDirectionMamba`（[encoder.py](file:///e:/科研/LAUD-UIE-main/luad_uie/models/mambacue_backbone/encoder.py)）在 `256×256` 高分辨率上串行执行四向 1D 扫描，导致算力偏高（`18.33–164.49 GFLOPs`）、延迟高（A100 上 `28.86–58.86 ms/img`）、存在序列远程衰减，且强耦合 Linux 编译版 `mamba_ssm`；解码器仅由朴素 `ConvBlock` 构成，缺乏频域与全局上下文交互。
-   - **训练目标与合成扰动副作用**：`2.2` 对包含 `M0/AFF` 在内的所有组强制施加 50% 合成仿射色偏扰动（`sample_medium`，[losses_v22.py](file:///e:/科研/LAUD-UIE-main/laud_v22/losses_v22.py)），导致训练算力翻倍并模糊了目标域色彩标定（LSUI 较 MambaCue 低 `0.54 dB`，UFO-120 低 `0.50 dB`）；同时 `lpips_weight=0.0`、`mse_weight=0.0`、缺乏频域约束，导致在 UIEB（E130/500）与 EUVP-d（E80/350）早熟过拟合。
+   - **主干空间建模与效率瓶颈**：`FourDirectionMamba`（[encoder.py](../luad_uie/models/mambacue_backbone/encoder.py)）在 `256×256` 高分辨率上串行执行四向 1D 扫描，导致算力偏高（`18.33–164.49 GFLOPs`）、延迟高（A100 上 `28.86–58.86 ms/img`）、存在序列远程衰减，且强耦合 Linux 编译版 `mamba_ssm`；解码器仅由朴素 `ConvBlock` 构成，缺乏频域与全局上下文交互。
+   - **训练目标与合成扰动副作用**：`2.2` 对包含 `M0/AFF` 在内的所有组强制施加 50% 合成仿射色偏扰动（`sample_medium`，[losses_v22.py](../laud_v22/losses_v22.py)），导致训练算力翻倍并模糊了目标域色彩标定（LSUI 较 MambaCue 低 `0.54 dB`，UFO-120 低 `0.50 dB`）；同时 `lpips_weight=0.0`、`mse_weight=0.0`、缺乏频域约束，导致在 UIEB（E130/500）与 EUVP-d（E80/350）早熟过拟合。
    - **恢复头动态范围受限**：`AFF` 将通道增益硬限制在 $\exp(0.9)\approx 2.46\times$ 且缺乏无衰减高动态范围补偿，难以应对深水重度红光衰减。
 
 3. **构建了防泄漏五域本地基准与跨平台高效实验框架（`laud_v3/`）**
-   - 实现 [prepare_local_manifests.py](file:///e:/科研/LAUD-UIE-main/laud_v3/prepare_local_manifests.py)，基于 SHA-256 字节级哈希完成五个有参考数据集的严格去重（`manifests_v3/`），在完整保护全部测试集的前提下剔除跨划分重复样本：`UFO-120` 剔除 6 对（留 1,196/298/120）、`EUVP-s` 剔除 4 对（留 1,744/218/219）、`LSUI` 剔除 36 对（留 3,390/425/428）、`EUVP-d` 剔除 30 对（留 4,415/550/555）、`UIEB` 0 重复（712/89/89）。
-   - 构建纯 PyTorch 原生、无需 `mamba_ssm` 的 `CUDAGraph` 加速训练与推理管线（[train_v3.py](file:///e:/科研/LAUD-UIE-main/laud_v3/train_v3.py)、[metrics_v3.py](file:///e:/科研/LAUD-UIE-main/laud_v3/metrics_v3.py)），在本地消费级 RTX 4060 Laptop GPU（8 GB）上将单图 FP32 推理压至 **`6.81–7.57 ms`（132–147 FPS）**，训练显存降至 **`2.41 GB`**，且 10/10 单元测试全部通过（[tests_v3.py](file:///e:/科研/LAUD-UIE-main/laud_v3/tests_v3.py)）。
+   - 实现 [prepare_local_manifests.py](../laud_v3/prepare_local_manifests.py)，基于 SHA-256 字节级哈希完成五个有参考数据集的严格去重（`manifests_v3/`），在完整保护全部测试集的前提下剔除跨划分重复样本：`UFO-120` 剔除 6 对（留 1,196/298/120）、`EUVP-s` 剔除 4 对（留 1,744/218/219）、`LSUI` 剔除 36 对（留 3,390/425/428）、`EUVP-d` 剔除 30 对（留 4,415/550/555）、`UIEB` 0 重复（712/89/89）。
+   - 构建纯 PyTorch 原生、无需 `mamba_ssm` 的 `CUDAGraph` 加速训练与推理管线（[train_v3.py](../laud_v3/train_v3.py)、[metrics_v3.py](../laud_v3/metrics_v3.py)），在本地消费级 RTX 4060 Laptop GPU（8 GB）上将单图 FP32 推理压至 **`6.81–7.57 ms`（132–147 FPS）**，训练显存降至 **`2.41 GB`**，且单元测试全部通过（[tests_v3.py](../laud_v3/tests_v3.py)）。
 
 4. **完成了 LAUD-UIE 3.0 的三轮机理驱动迭代、UIEB 正式评测与 v3.1 针对性升级**
    - 经 `3.0 v1`（NAF+FFT，UIEB Test `23.8599 dB`）误差拆解（发现通道均值偏差高达 `0.0431` 且缺 2D 空间全局交互）→ `3.0 v2`（`PhyLUT-SpecNet`，验证并修复 3D-LUT 对称性塌缩后 Stage-1 达 `22.50 dB`、Test `23.9855 dB`）→ **`3.0 v3 (WaveAxial-UIE)`** 在 UIEB 完成 150 轮正式训练（`1.8727M` 参数、`10.6472 GFLOPs`、`6.806 ms`），`E70` 综合选模测试达 **`24.3113 dB / SSIM 0.92164 / LPIPS 0.11929 / MSE255 415.91`**，`E60` 验证最高 PSNR 轮次测试达 **`24.3665 dB / SSIM 0.92222 / LPIPS 0.12005 / MSE255 405.18`**（SSIM 已超越 `2.2 AFF` 的 `0.92089`）。
@@ -28,7 +28,7 @@
 
 ## 二、核心实验创新点（Key Methodological Innovations）
 
-结合 2025–2026 顶会顶刊前沿范式（CVPR 2025 *HVI-CIDNet* / *ACL* / *MaIR*、WACV 2025 *USWformer*、*WaMaIR*、*Phys-Mamba* / *PGMamba*），当前 **LAUD-UIE 3.0（`WaveAxial-UIE`）** 凝练为以下**三大核心创新点**（源码：[model_v3.py](file:///e:/科研/LAUD-UIE-main/laud_v3/model_v3.py)、[losses_v3.py](file:///e:/科研/LAUD-UIE-main/laud_v3/losses_v3.py)）：
+结合 2025–2026 顶会顶刊前沿范式（CVPR 2025 *HVI-CIDNet* / *ACL* / *MaIR*、WACV 2025 *USWformer*、*WaMaIR*、*Phys-Mamba* / *PGMamba*），当前 **LAUD-UIE 3.0（`WaveAxial-UIE`）** 凝练为以下**三大核心创新点**（源码：[model_v3.py](../laud_v3/model_v3.py)、[losses_v3.py](../laud_v3/losses_v3.py)）：
 
 ### 创新点 1：无奇点极坐标 HVI 色彩-亮度解耦编码与正交 Haar 小波门控跳连
 - **Polar HVI 前端编码（`rgb_to_hvi_features`）**：参考 CVPR 2025 *HVI-CIDNet*，零额外参数将输入 RGB 映射为连续无色相奇点的 6 通道 `[R, G, B, I, H, V]`，显式解耦光照强度 $I = \max(R,G,B)$ 与极坐标色度 $(H, V)$，消除传统 HSV 在色相边界处的梯度不连续问题。
@@ -49,7 +49,7 @@
 
 ### 表 1：五域有参考测试集正式对比（256×256 FP32 逐图均值）
 
-> 注：历史 `MambaCue` 取自 [mambacue_workbook_reference.json](file:///e:/科研/LAUD-UIE-main/reports/mambacue_workbook_reference.json)；`LAUD-UIE 2.2` 取自 [M0](file:///e:/科研/LAUD-UIE-main/reports/LAUD_UIE_2.2_formal_M0_s42_summary.json) 与 [AFF](file:///e:/科研/LAUD-UIE-main/reports/LAUD_UIE_2.2_formal_AFF_s42_summary.json)；`3.0` 系列为本地最新实测。
+> 注：历史 `MambaCue` 取自 [mambacue_workbook_reference.json](mambacue_workbook_reference.json)；`LAUD-UIE 2.2` 取自 [M0](LAUD_UIE_2.2_formal_M0_s42_summary.json) 与 [AFF](LAUD_UIE_2.2_formal_AFF_s42_summary.json)；`3.0` 系列为本地最新实测。
 
 | 数据集（测试张数） | 模型 / 版本 | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | MSE (0–255) ↓ | ΔE00 ↓ | 备注 / 选定轮次 |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | :--- |

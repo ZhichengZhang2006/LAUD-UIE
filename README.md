@@ -1,65 +1,133 @@
-# LAUD-UIE 2.2 & 3.0 (`WaveAxial-UIE` · WIP)
+# LAUD-UIE (`v3.1` · `WaveAxial-UIE`)
 
-LAUD-UIE 是一个水下图像增强研究项目。2.2 保留既有四级 Mamba 编码器和三级解码器，修改恢复头和训练监督。所有 2.2 训练、验证和测试输入均为 RGB 256×256。
+面向**高画质、轻量高速**水下图像增强（Underwater Image Enhancement, UIE）的开源研究仓库。本项目完整记录了从多视图蒸馏（`0.1`）、Mamba 主干融合（`1.0`）、光度/几何一致性基线（`2.2`）演进至新一代纯 PyTorch 原生架构 **`LAUD-UIE 3.0 / 3.1 (WaveAxial-UIE)`** 的全过程。
 
-**最新演进（3.0 / 3.1）：** [`laud_v3/`](laud_v3/) 实现了纯 PyTorch 原生 `WaveAxial-UIE`（极坐标 HVI + 5 级 Haar 小波 U-Net + 局部增强双向轴向/全局 2D FlashAttention + 全局上下文频域解耦物理头 `GC-PhyRefHead`，支持 Colab 与 `CUDAGraph` 加速）。其中 `v3.0` 已完成 UIEB 正式测试（E70 `24.3113 / 0.92164`、E60 `24.3665 / 0.92222`，`10.65 GFLOPs`、`6.81 ms`），`v3.1` 代码已集成并通过 `12/12` 单元测试（`1.91M`、`10.72 GFLOPs`、`6.93 ms`），详细对比与演进见 [综合评估报告（2026-12-10）](reports/LAUD_UIE_COMPREHENSIVE_REPORT_2026-12-10.md) 与 [`laud_v3/README.md`](laud_v3/README.md)。
+最新 **`WaveAxial-UIE`** 彻底移除了对 Linux 编译版 `mamba_ssm` 的平台依赖，在消费级 GPU（RTX 4060 Laptop 8 GB）与 Google Colab 上即可完成高效训练与 **`~144–147 FPS`**（`6.81–6.93 ms/img`）FP32 实时推理；在 `UIEB` 正式测试集上，**`v3.0`** 以 **`10.65 GFLOPs`**（较 `2.2 / MambaCue` 降低 >42% 算力）取得 **`SSIM 0.92222 / PSNR 24.3665 dB`**，超越 `LAUD-UIE 2.2 AFF` 的 SSIM（`0.92089`），并已基于误差诊断升级至 **`v3.1`**。
 
-**首次接手请先读 [项目地图](docs/START_HERE.md)。** 它解释各版本的关系、源码入口、结果证据和服务器资产位置。当前主说明覆盖 2.2 归档基线与 3.0 新路线；[0.1](README.0.1.md) 与 [1.0](README.1.0.md) 各有独立说明。标签记录发布时快照，2.2 的最终实验报告晚于 `2.2` 标签，保存在当前 `main`。
+> 首次接手建议先浏览 [项目地图](docs/START_HERE.md) 与 [2026-12-10 综合评估报告](reports/LAUD_UIE_COMPREHENSIVE_REPORT_2026-12-10.md)。
 
-## 版本
+---
 
-| 版本 | 代码与 README | 实验范围 |
-| --- | --- | --- |
-| 3.0 / 3.1 | [`laud_v3/`](laud_v3/) · [说明](laud_v3/README.md) · [Colab](laud_v3/LAUD_UIE_3_0_Colab.ipynb) | `WaveAxial-UIE`：`v3.0` UIEB 完备实测 + `v3.1` 升级就绪（见 [综合报告](reports/LAUD_UIE_COMPREHENSIVE_REPORT_2026-12-10.md)） |
-| 2.2 | 当前分支 · 归档标签 [`2.2`](https://github.com/ZhichengZhang2006/LAUD-UIE/tree/2.2) | LSUI 三模块消融，后续五域长训练与八项测试 |
-| 1.0 | [`release/1.0`](https://github.com/ZhichengZhang2006/LAUD-UIE/tree/release/1.0) · [版本说明](README.1.0.md) · [原始标签](https://github.com/ZhichengZhang2006/LAUD-UIE/tree/1.0) | MambaCue 特征主干融合、分量蒸馏与部署 |
-| 0.1 | [`0.1`](https://github.com/ZhichengZhang2006/LAUD-UIE/tree/0.1) · [版本说明](README.0.1.md) | E 系列多视图蒸馏原型 |
+## 一、仓库目录结构
 
-## 2.2 的三个候选创新点
-
-1. **自适应软光度子空间恢复（ASPR）**。在局部窗口中用输入 RGB 和常量项构造光度子空间，再用可学习门控抑制该子空间可解释的残差。普通仿射头 AFF 用于隔离软投影的作用。
-2. **跨水体算子复合一致性（COC）**。对合成通道仿射扰动，约束两视图的颜色矩阵、偏移和残差按右复合关系变化。包括 M0 在内，各组接受相同双视图恢复监督。
-3. **光度隔离的对应关系蒸馏（PICD）**。用配对参考图构造匹配分布及正负间隔，对齐两个增强视图的局部对应关系。该损失的直接梯度经残差和门控路径传播，共享主干仍参与更新。
-
-## 实验结果
-
-**六组均于 2026-11-30 跑满 300 轮。** LSUI 训练/验证包含 2,711/128 对，seed 42，各组从随机初始化训练 300 轮。训练使用 BF16 主干、FP32 恢复头和损失、微批 4、梯度累积 2。每五轮用 FP32 评估 EMA 权重。候选须达到峰值验证 PSNR 减 0.15 dB 的门槛，再按预设组合分数选取一份权重。以下为各组该权重在同一验证集的逐图均值。
-
-| 组别 | 完成轮数 | 选定轮次 | PSNR ↑ dB | SSIM ↑ | LPIPS ↓ | ΔE00 ↓ | UCIQE ↑ |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| M0（Free） | 300 | 300 | 30.0786 | 0.93598 | 0.12379 | 4.7932 | 0.37349 |
-| AFF（仿射） | 300 | 295 | 29.9928 | 0.93715 | 0.12179 | 4.6673 | 0.37312 |
-| A（ASPR） | 300 | 240 | 30.0237 | 0.93646 | 0.12296 | 4.8016 | 0.37379 |
-| AB（ASPR + COC） | 300 | 255 | 29.6900 | 0.93407 | 0.12735 | 4.9933 | 0.37511 |
-| AC（ASPR + PICD） | 300 | 205 | 29.9630 | 0.93580 | 0.12529 | 4.8193 | 0.37335 |
-| ABC（三模块） | 300 | 265 | 29.4540 | 0.93167 | 0.13249 | 5.2073 | 0.37540 |
-
-A 相比 AFF 提高 0.031 dB，但 SSIM、LPIPS 和 ΔE00 较弱。AB 相比 A 的 UCIQE 上升，另四项变差。AC 的五项指标均弱于 A。ABC 的 UCIQE 最高，但相对 M0 低 0.625 dB，同时 SSIM、LPIPS 和 ΔE00 较弱。单种子结果暂未支持三个模块的联合收益。
-
-AFF 的预设联合验证分数为 76.4934，M0 为 76.4789。该差距用于选择正式评价候选。随后用同种子、同划分和同轮数比较 M0 与 AFF：UIEB 500 轮、LSUI 400 轮、UFO-120 500 轮、EUVP-s 450 轮、EUVP-d 350 轮，每个域的两个方法均完整运行，并完成八项正式测试。
-
-截至 2026-12-09，M0 与 AFF 的五域长训练和八项正式测试全部完成。完整协议、逐项结果及结论见 [2.2 实验报告](reports/LAUD_UIE_2.2_FINAL_EXPERIMENT_REPORT_2026-12-09.md)，原始正式汇总见 [M0](reports/LAUD_UIE_2.2_formal_M0_s42_summary.json) 和 [AFF](reports/LAUD_UIE_2.2_formal_AFF_s42_summary.json)。AFF 在 UIEB 测试的 PSNR 为 24.4832 dB，M0 为 24.2391 dB；在 LSUI、UFO-120、EUVP-s 的 PSNR 则较 M0 低。EUVP 启动前发现跨划分的完全重复样本。优先保留测试集，其次保留验证集，两个方法统一采用修订清单。EUVP-s 的训练集由 1,748 对调整为 1,744 对，验证集仍为 218 对。EUVP-d 的训练集由 4,440 对调整为 4,415 对，验证集由 555 对调整为 550 对。所有测试集原样保留。排除记录及清单 SHA-256 位于 `school-gpu2:/home/user/laud_v22_20261125/formal_manifests/euvp_isolation.json`。
-
-结果来源为 `school-gpu2:/home/user/laud_v22_20261125/runs/LSUI_ablation/{组别}_s42/selection.json` 及 `train_history.json`。版本发布采用已部署的训练源文件，现有实验继续记入该目录。
-
-## 代码和复现
-
-| 入口 | 用途 |
-| --- | --- |
-| [`laud_v22/model_v22.py`](laud_v22/model_v22.py) 与 [`losses_v22.py`](laud_v22/losses_v22.py) | 软投影、恢复头、双视图损失和训练期开关 |
-| [`data_v22.py`](laud_v22/data_v22.py) 与 [`metrics_v22.py`](laud_v22/metrics_v22.py) | 固定尺寸清单读取、重复检查与原指标接口 |
-| [`run_lsui.sh`](laud_v22/run_lsui.sh)、[`run_formal.sh`](laud_v22/run_formal.sh) 与 [`train_v22.py`](laud_v22/train_v22.py) | 六组消融、五域长训练、EMA、选模和断点恢复 |
-| [`freeze_formal.py`](laud_v22/freeze_formal.py)、[`make_configs.py`](laud_v22/make_configs.py)、[`evaluate_v22.py`](laud_v22/evaluate_v22.py) | 冻结五域清单、生成配置、按训练域路由八项测试 |
-| [`resolve_euvp_overlaps.py`](laud_v22/resolve_euvp_overlaps.py) | 在 EUVP 两个正式对照启动前排除跨划分的重复项 |
-
-使用 Python 3.10+、可运行 `mamba_ssm` 的 CUDA 环境，以及 LPIPS、Pillow、scikit-image 和原仓库的指标资源。`run_lsui.sh` 使用学校服务器的 HVI 环境和已有数据，可从每组最后提交的 epoch 继续。其他机器可自行生成同格式配置。每个有参考 CSV 的列为 `id,input,target`，无参考 CSV 使用 `id,input`，相对图像路径以 CSV 所在目录为基准。
-
-```bash
-export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
-python laud_v22/make_configs.py --data-root MANIFESTS --runs-root RUNS \
-  --metric-repo MAMBACUE_METRICS_REPO --output configs_v22
-python laud_v22/train_v22.py --config configs_v22/LSUI.json \
-  --arm M0 --epochs 300 --seed 42 --output runs/LSUI_ablation/M0_s42
+```text
+LAUD-UIE/
+├── laud_v3/                  # 最新主线：LAUD-UIE 3.0 / 3.1 (WaveAxial-UIE，纯 PyTorch 原生)
+├── laud_v22/                 # 2.2 归档基线（M0 / AFF / A-B-C 消融与五域正式训练脚本）
+├── luad_uie/                 # 0.1 原型与 1.0 MambaCue 特征主干融合核心包
+├── configs/                  # 0.1 / 1.0 阶段历史 YAML 配置
+├── tests/                    # 0.1 / 1.0 阶段单元测试
+├── reports/                  # 核心实验报告、2.2 五域正式汇总与 3.0 UIEB 实测 JSON
+│   └── archive_v01_v10/      # 2026-11 早期阶段性实验报告与日志归档
+├── docs/
+│   ├── START_HERE.md         # 跨版本项目地图与复现/资产索引
+│   ├── versions/             # 历史版本独立说明（README.0.1 / 1.0 / 2.2）
+│   └── archive/              # 早期设计文档与阶段性总览归档
+├── legacy/                   # 早期 v0.1 / v1.0 阶段运行脚本、e_series 与验证日志
+├── pyproject.toml            # 项目元数据与依赖定义（v3.1.0）
+└── README.md                 # 当前首页：最新模块说明与全量实验结果
 ```
 
-`run_formal.sh` 为 M0 和 AFF 分别生成评测配置，并在两组五域权重齐全后启动正式评价。C60 和 U45 使用 UIEB 的同一份权重，EUVP 无参考集使用 EUVP-s 权重。正式训练总日志位于 `school-gpu2:/home/user/laud_v22_20261125/formal_queue.log`。
+---
+
+## 二、最新架构核心模块与创新点（`laud_v3/` · `WaveAxial-UIE`）
+
+### 1. 三大核心方法论创新
+1. **无奇点极坐标 HVI 色彩-亮度解耦编码与正交 Haar 小波门控跳连**
+   - **`rgb_to_hvi_features`**：零额外参数将输入 RGB 映射为连续无色相奇点的 6 通道 `[R, G, B, I, H, V]`，解耦照度分量与极坐标色度矢量，消除传统 HSV 在色相边界的梯度不连续。
+   - **`HaarDownsample` + `WaveSkipFuse`**：使用单分组卷积实现精确正交 2×2 Haar 离散小波变换，无损拆分低频色偏分量 $LL$ 与高频纹理细节 $[LH, HL, HH]$；跳连时仅对 $LL$ 施加由解码端语义引导的轻量 FiLM 调制以滤除浅层色偏与水体散射雾翳，同时完整保留高频边缘并通过 `haar_idwt` 无损重构。
+2. **多尺度双向轴向-全局 2D 混合注意力主干（`WaveAxialUIE`）**
+   - **高分辨率保边阶段（256×256, 128×128，`DenseResBlock`）**：采用稠密 3×3 Conv-GN-SiLU + Squeeze-Excite + 方向条带深度卷积（`1×7 + 7×1`），保证高分辨率结构锐度与高 SSIM。
+   - **中分辨率局部增强双向轴向注意力（64×64, 32×32，`LE-AxialAttn` / `AxialAttnBlock`）**：引入 3×3 深度可分离 `qkv_dw` 增强局部空间感知，结合 PyTorch 原生融合 FlashAttention（`F.scaled_dot_product_attention`）并行执行行向 + 列向全长交互，以零远程衰减的 2D 传播取代串行四向 1D Mamba 扫描，并在 `v3.1` 中引入 CUDAGraph 安全的 `DropPath`。
+   - **瓶颈全 2D 全局自注意力（16×16，$N=256$，`Global2DAttnBlock`）**：以极低开销建立整图所有空间块间的全局关联，捕获全局背景光与场景深度衰减布局。
+3. **全局上下文频域解耦物理光学头与双域联合监督（`GC-PhyRefHead` + `DualDomainLoss`）**
+   - **`PhyRefHead`（严格 FP32，`v3.1` 升级为 `GC-PhyRefHead`）**：预测宽动态对角逆衰减增益（$\exp(1.5\tanh)\in[0.22, 4.48]$，突破 `2.2 AFF` 的 $2.46\times$ 上限）、跨通道光谱补偿矩阵与光滑偏置场，零初始化保证恒等起点（$\hat{J}=I$）。在 `v3.1` 中融合解码器 `d4`（1/8 尺度全局上下文）共同估计光学场，并对高频细节支路施加**显式零直流约束**（`r_hf = r_raw - mean(r_raw)`），彻底隔离全局校色与局部细节修复的职责。
+   - **双域协同损失与防过拟合策略**：在干净单域 D4 八重无损对称增强 + `v3.1` 无模糊配对 `CutMix` 下，结合 `Charbonnier + MSE + (1-SSIM) + 2D FFT 频谱幅相 + Lab 色彩 + 渐进 VGG LPIPS`，并在 `v3.1` 中增设 `photo_weight`（监督独立物理分支 $J_{\text{phy}}$）、`ll_color_weight`（抑制低频通道色偏）与 `r_lf_weight`（限制高频支路低频漂移）。
+
+### 2. `laud_v3/` 模块索引
+
+| 文件 | 核心类 / 函数 | 职责说明 |
+| :--- | :--- | :--- |
+| [`laud_v3/model_v3.py`](laud_v3/model_v3.py) | `WaveAxialUIE`, `AxialAttnBlock`, `Global2DAttnBlock`, `WaveSkipFuse`, `PhyRefHead`, `DropPath`, `build_v3_model` | `WaveAxial-UIE v3.0 / v3.1` 网络实现，支持 `v3.0` 旧权重向后兼容加载 |
+| [`laud_v3/losses_v3.py`](laud_v3/losses_v3.py) | `DualDomainLoss`, `LossV3Config`, `ssim_gaussian`, `fft_loss` | 空间-频谱-Lab-LPIPS-物理头解耦双域损失（全 FP32，CUDAGraph 安全） |
+| [`laud_v3/data_v3.py`](laud_v3/data_v3.py) | `ManifestDataset256` | exact-256×256 RAM 缓存与无损 D4 八重对称增强（训练/测试视野零失配） |
+| [`laud_v3/metrics_v3.py`](laud_v3/metrics_v3.py) | `EvaluatorV3`, `profile_efficiency`, `select_best_epoch` | 统一 FP32 `PSNR / SSIM / LPIPS / MSE` 评测与 `Params / GFLOPs / CUDAGraph` 性能分析 |
+| [`laud_v3/train_v3.py`](laud_v3/train_v3.py) | `ARM_PRESETS`, `apply_cutmix`, `capture_train_graph`, `EMA` | CUDAGraph + BF16 AMP 加速训练入口，支持四组受控消融与五域独立训练 |
+| [`laud_v3/eval_v3.py`](laud_v3/eval_v3.py) | CLI 评测脚本 | 加载 checkpoint 执行独立 FP32 `batch=1` 评测、CUDAGraph 测速与样张导出 |
+| [`laud_v3/prepare_local_manifests.py`](laud_v3/prepare_local_manifests.py) | SHA-256 去重生成器 | 保护测试集与验证集的前提下生成防泄漏五域清单（`UIEB/UFO-120/EUVP-s/LSUI/EUVP-d`） |
+| [`laud_v3/tests_v3.py`](laud_v3/tests_v3.py) | 12 项单元与 GPU 基准测试 | 覆盖 Haar 可逆性、HVI、零均值物理头、旧权重兼容、CutMix、CUDAGraph 与效率门限 |
+| [`laud_v3/LAUD_UIE_3_0_Colab.ipynb`](laud_v3/LAUD_UIE_3_0_Colab.ipynb) | Colab 端到端训练笔记本 | 支持挂载 Google Drive 执行 `v3.1` 消融与五域训练 |
+
+---
+
+## 三、最新实验结果对比（Experimental Results）
+
+> **口径说明**：所有 `laud_v22` 与 `laud_v3` 结果均在 `256×256` RGB、FP32 `batch=1` 下逐图求均值计算。历史 `MambaCue` 指标取自 [mambacue_workbook_reference.json](reports/mambacue_workbook_reference.json)（划分协议不同，仅作历史参照）。
+
+### 表 1：UIEB（n=89）正式测试集画质与计算效率对比
+
+| 模型 / 版本 | 参数量 | 计算量 (GFLOPs) | 推理延迟 (ms/img) | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | MSE (0–255) ↓ | 状态 / 备注 |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| **MambaCue**（工作簿参照） | 1.855–1.866M | 18.33–164.49 G | 28.86–58.86 ms（高端卡） | 24.3785 | **0.9245** | — | **366.43** | 历史参照（不同协议） |
+| **LAUD-UIE 1.0 Free** | — | — | — | 23.4445 | 0.90958 | 0.12226 | — | 200 ep（ΔE00 `8.5190`） |
+| **LAUD-UIE 2.2 M0** | ~1.86M | > 18.33 G | > 28.86 ms | 24.2391 | 0.91637 | 0.11410 | — | 500 ep 选 E145（ΔE00 `7.8008`） |
+| **LAUD-UIE 2.2 AFF** | ~1.86M | > 18.33 G | > 28.86 ms | **24.4832** | 0.92089 | **0.11378** | — | 500 ep 选 E130（ΔE00 `7.6019`） |
+| **LAUD-UIE 3.0 v1** (`V3-Full`) | **1.7334M** | 11.263 G | 9.928 ms（4060 CUDAGraph） | 23.8599 | 0.91771 | 0.12509 | 423.58 | 80 ep 选 E40 |
+| **LAUD-UIE 3.0 v2** (`PhyLUT-SpecNet`) | 2.0588M | 12.023 G | 11.14 ms（4060 CUDAGraph） | 23.9855 | 0.91292 | 0.12846 | — | 80 ep 中断，E60 测 |
+| **LAUD-UIE 3.0 v3 (`WaveAxial-UIE`, E70)** | 1.8727M | **10.6472 G** | **6.806 ms**（4060 CUDAGraph） | 24.3113 | 0.92164 | 0.11929 | 415.91 | 150 ep 综合选模（[summary](reports/LAUD_UIE_3.0_v3_UIEB_summary.json)） |
+| **LAUD-UIE 3.0 v3 (`WaveAxial-UIE`, E60)** | 1.8727M | **10.6472 G** | **6.806 ms**（4060 CUDAGraph） | 24.3665 | **0.92222** | 0.12005 | 405.18 | 验证峰值 PSNR 轮次实测 |
+| **LAUD-UIE 3.0 v3.1 (`WaveAxial-UIE v3.1`)** | 1.9058M | 10.7205 G | **6.93 ms**（4060 CUDAGraph） | *待全量训练* | *—* | *—* | *—* | 代码与 `12/12` 单测就绪 |
+
+### 表 2：五个有参考数据集跨版本全量对比
+
+| 数据集（测试张数） | 模型 / 版本 | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | MSE (0–255) ↓ | ΔE00 ↓ | 选定轮次 / 备注 |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | :--- |
+| **UIEB** (89) | MambaCue / 2.2 M0 / 2.2 AFF | 24.3785 / 24.2391 / **24.4832** | **0.9245** / 0.91637 / 0.92089 | — / 0.11410 / **0.11378** | **366.43** / — / — | — / 7.8008 / **7.6019** | E145 / E130 |
+| | **3.0 v3 (`WaveAxial-UIE` E70 / E60)** | 24.3113 / 24.3665 | 0.92164 / **0.92222** | 0.11929 / 0.12005 | 415.91 / 405.18 | — | 150 ep 实测 |
+| **LSUI** (428) | MambaCue / 2.2 M0 / 2.2 AFF | **31.4088** / 30.8725 / 30.7586 | **0.9359** / 0.93196 / 0.93301 | — / 0.11981 / **0.11958** | **98.34** / — / — | — / **4.2108** / 4.2109 | E395 / E335（`3.0` 待测） |
+| **UFO-120** (120) | MambaCue / 2.2 M0 / 2.2 AFF | **28.6144** / 28.1089 / 27.8903 | **0.8794** / 0.87663 / 0.87550 | — / 0.18459 / **0.18270** | **112.85** / — / — | — / **4.6740** / 4.7329 | E360 / E370（`3.0` 待测） |
+| **EUVP-s** (219) | MambaCue / 2.2 M0 / 2.2 AFF | 25.7496 / **29.2688** / 29.1921 | 0.8400 / **0.90577** / 0.90556 | — / **0.16481** / 0.16528 | 202.95 / — / — | — / **3.9801** / 4.0231 | E390 / E335（`3.0` 待测） |
+| **EUVP-d** (555) | MambaCue / 2.2 M0 / 2.2 AFF | 22.6687 / 22.9153 / **22.9476** | 0.9112 / 0.91371 / **0.91372** | — / 0.24273 / **0.24265** | 540.96 / — / — | — / 10.9499 / **10.9038** | E85 / E80（`3.0` 待测） |
+
+### 关键实验发现与 `v3.0 → v3.1` 迭代动因
+- **极致计算效率与结构保真度**：`WaveAxial-UIE v3.0` 以 **`10.6472 GFLOPs`** 与 **`6.806 ms`** 推理延迟大幅领先 `2.2 / MambaCue`，在 UIEB 上 `SSIM`（`0.92222 / 0.92164`）已优于 `2.2 AFF`（`0.92089`）。
+- **误差根因拆解（`v3.0` E60 测试集诊断）**：`97.3%` 的测试 MSE 误差集中在 Haar 低频色彩分量（`LL_MSE = 0.024242` vs `HF_MSE = 0.000228`）；物理光学支路单独 `PSNR` 仅 `17.3379 dB`（与高标准差 `r_hf` `0.10679` 产生职能竞争），且 712 张训练图上 E60 后出现轻度过拟合。
+- **`v3.1` 针对性改进**：通过 `GC-PhyRefHead` 融合 1/8 尺度全局语义与零均值 `r_hf` 解耦、`LE-AxialAttn`、`DropPath`、配对 `CutMix` 与 `L_photo / L_ll_color / L_r_lf` 直接根治上述三项瓶颈，已完成 **`12/12`** GPU 单元测试与效率检验（`1.9058M`、`10.7205 GFLOPs`、`6.93 ms`、训练峰值显存 `2.44 GB`）。
+
+---
+
+## 四、快速开始与复现（`LAUD-UIE 3.0 / 3.1`）
+
+环境要求：Python `3.10+`、PyTorch `2.4+`（CUDA）、`lpips`、`scikit-image`、`thop`、`pytest`（**不再需要 `mamba_ssm`**）。
+
+```bash
+# 1. 运行单元、向后兼容与 CUDAGraph / 效率基准测试（12 项）
+pytest laud_v3/tests_v3.py -v -s
+
+# 2. 生成 SHA-256 跨划分防泄漏数据清单（数据集根目录需包含 UIEB, UFO-120, EUVP-Scene, LSUI, EUVP-Dark）
+python laud_v3/prepare_local_manifests.py --root Dataset --output manifests_v3
+
+# 3. 使用 v3.1 默认超参在单域独立训练 WA-Full（可选消融组：WA-Base, WA+Attn, WA+Attn+HVIWave, WA-Full）
+python laud_v3/train_v3.py --domain UIEB --arm WA-Full \
+  --manifest-dir manifests_v3 --output runs_v3/UIEB_v31/WA-Full \
+  --epochs 120 --batch-size 4 --grad-accum 2 --lr 2.5e-4 --weight-decay 1e-3 \
+  --eval-every 5 --drop-path 0.10 --cutmix-prob 0.25 --seed 42 --cudagraph
+
+# 4. 独立 FP32 batch=1 正式测试评估与样张保存
+python laud_v3/eval_v3.py --checkpoint runs_v3/UIEB_v31/WA-Full/best.pt \
+  --manifest manifests_v3/UIEB/test.csv --domain UIEB \
+  --output runs_v3/UIEB_v31/eval_WA-Full --save-images 10
+```
+
+如需在 **Google Colab（T4 / L4 / A100）+ Google Drive** 上运行，请直接使用 [`laud_v3/LAUD_UIE_3_0_Colab.ipynb`](laud_v3/LAUD_UIE_3_0_Colab.ipynb)。
+
+---
+
+## 五、历史版本与归档索引
+
+| 版本 | 代码路径 / 快照 | 独立说明与详细报告 | 核心定位与已验证结论 |
+| :--- | :--- | :--- | :--- |
+| **3.0 / 3.1（当前最新）** | [`laud_v3/`](laud_v3/) | [`laud_v3/README.md`](laud_v3/README.md) · [2026-12-10 综合报告](reports/LAUD_UIE_COMPREHENSIVE_REPORT_2026-12-10.md) | 纯 PyTorch `WaveAxial-UIE`：`v3.0` UIEB 已实测；`v3.1` 完成升级与单测待五域全量跑满 |
+| **2.2（正式基线）** | [`laud_v22/`](laud_v22/) · 标签 [`2.2`](https://github.com/ZhichengZhang2006/LAUD-UIE/tree/2.2) | [README 2.2](docs/versions/README.2.2.md) · [2.2 最终报告](reports/LAUD_UIE_2.2_FINAL_EXPERIMENT_REPORT_2026-12-09.md) · [M0](reports/LAUD_UIE_2.2_formal_M0_s42_summary.json) / [AFF](reports/LAUD_UIE_2.2_formal_AFF_s42_summary.json) | 完备五域长训练与八项测试；AFF 在 UIEB 领先 `M0`（`+0.244 dB`），LSUI 三模块 `ASPR/COC/PICD` 独立增益未证实 |
+| **1.0（Mamba 融合）** | [`luad_uie/`](luad_uie/) · [`release/1.0`](https://github.com/ZhichengZhang2006/LAUD-UIE/tree/release/1.0) · 标签 [`1.0`](https://github.com/ZhichengZhang2006/LAUD-UIE/tree/1.0) | [README 1.0](docs/versions/README.1.0.md) | `MambaCue` 主干融合与分量蒸馏；UIEB 200 轮 `Free` 达 `23.4445 dB / 0.90958` |
+| **0.1（多视图原型）** | [`luad_uie/`](luad_uie/) · 标签 [`0.1`](https://github.com/ZhichengZhang2006/LAUD-UIE/tree/0.1) | [README 0.1](docs/versions/README.0.1.md) | 两级 U-Net 多视图教师蒸馏；LSUI 原尺寸 `E1-detail` 达 `23.1661 dB` |

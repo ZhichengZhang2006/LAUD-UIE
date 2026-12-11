@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "luad-uie"
-version = "1.0"
-description = "Research prototype for learning-utility-aware underwater enhancement"
+version = "3.1.0"
+description = "LAUD-UIE: Efficient & High-Quality Underwater Image Enhancement (WaveAxial-UIE 3.0/3.1 & archived 0.1-2.2)"
 requires-python = ">=3.8"
 dependencies = ["torch>=2.1", "numpy>=1.24", "Pillow>=9", "PyYAML>=6"]
 
@@ -13,7 +13,7 @@ dependencies = ["torch>=2.1", "numpy>=1.24", "Pillow>=9", "PyYAML>=6"]
 test = ["pytest>=7"]
 
 [tool.setuptools.packages.find]
-include = ["luad_uie*"]
+include = ["laud_v3*", "luad_uie*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
