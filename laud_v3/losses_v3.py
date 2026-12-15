@@ -56,12 +56,19 @@ class LossV3Config:
     r_lf_weight: float = 0.05
     tv_weight: float = 5e-4
     range_weight: float = 0.01
+    charb_on_raw: bool = False
 
 
 class DualDomainLoss(nn.Module):
-    def __init__(self, cfg: LossV3Config):
+    def __init__(self, cfg: LossV3Config, adaptive: bool = False):
         super().__init__()
         self.cfg = cfg
+        self.adaptive = adaptive
+        if adaptive:
+            from adaptive_v3 import TERMS
+            self.term_names = [k for k,attr in TERMS.items() if getattr(cfg,attr)>0]
+            self.register_buffer('coefficients', torch.zeros(len(self.term_names)), persistent=False)
+
         self.perceptual = None
         if cfg.lpips_weight > 0:
             import lpips
@@ -75,6 +82,12 @@ class DualDomainLoss(nn.Module):
         ], dtype=torch.float32)
         self.register_buffer('rgb2xyz', rgb2xyz)
         self.register_buffer('d65_white', torch.tensor([0.95047, 1.0, 1.08883], dtype=torch.float32).view(1, 3, 1, 1))
+
+    def set_weights(self, weights):
+        # CUDA graph replays must read from the same storage every epoch.
+        if set(weights) != set(self.term_names):
+            raise ValueError('Mismatch in adaptive loss terms')
+        self.coefficients.copy_(self.coefficients.new_tensor([weights[k] for k in self.term_names]))
 
     def _normalized_lab(self, x: Tensor) -> Tensor:
         x = x.float().clamp(0.0, 1.0)
@@ -101,35 +114,47 @@ class DualDomainLoss(nn.Module):
             raw = out['raw'].float()
             y = target.float()
 
-            charb = torch.sqrt((pred - y).square() + 1e-6).mean()
-            ssim_l = (1.0 - ssim_gaussian(pred, y, self.ssim_kernel)).mean()
-            loss = cfg.charb_weight * charb + cfg.ssim_weight * ssim_l
-            stats = {'charb': charb.detach(), 'ssim_l': ssim_l.detach()}
+            # Before clipping, saturated pixels still receive a corrective gradient.
+            pixels = raw if cfg.charb_on_raw else pred
+            charb = torch.sqrt((pixels - y).square() + 1e-6).mean()
+            if self.adaptive:
+                coeff = dict(zip(self.term_names, self.coefficients.unbind()))
+            else:
+                coeff = {}
+            loss = coeff.get('charb', cfg.charb_weight) * charb
+            stats = {'charb': charb.detach()}
+            if cfg.ssim_weight > 0:
+                ssim_l = (1.0 - ssim_gaussian(pred, y, self.ssim_kernel)).mean()
+                loss = loss + coeff.get('ssim_l', cfg.ssim_weight) * ssim_l
+                stats['ssim_l'] = ssim_l.detach()
 
             if cfg.mse_weight > 0:
                 mse = (pred - y).square().mean()
-                loss = loss + cfg.mse_weight * mse
+                loss = loss + coeff.get('mse', cfg.mse_weight) * mse
                 stats['mse'] = mse.detach()
 
             if cfg.fft_weight > 0:
                 fl = fft_loss(pred, y)
-                loss = loss + cfg.fft_weight * fl
+                loss = loss + coeff.get('fft', cfg.fft_weight) * fl
                 stats['fft'] = fl.detach()
 
             if cfg.lab_weight > 0:
                 ll = (self._normalized_lab(pred) - self._normalized_lab(y)).abs().mean()
-                loss = loss + cfg.lab_weight * ll
+                loss = loss + coeff.get('lab', cfg.lab_weight) * ll
                 stats['lab'] = ll.detach()
 
             if self.perceptual is not None and cfg.lpips_weight > 0:
                 self.perceptual.eval()
                 lp = self.perceptual(pred, y, normalize=True).mean()
-                loss = loss + (cfg.lpips_weight * lpips_scale) * lp
+                lp_weight = coeff['lpips_l'] if self.adaptive else cfg.lpips_weight * lpips_scale
+                loss = loss + lp_weight * lp
                 stats['lpips_l'] = lp.detach()
+                stats['lpips_weighted'] = (lp_weight * lp).detach()
 
             if cfg.range_weight > 0:
                 rang = (F.relu(-raw) + F.relu(raw - 1.0)).mean()
-                loss = loss + cfg.range_weight * rang
+                loss = loss + coeff.get('range_l', cfg.range_weight) * rang
+                stats['range_l'] = rang.detach()
 
             if cfg.photo_weight > 0 and 'photo' in out:
                 ph = out['photo'].float().clamp(0.0, 1.0)
@@ -151,6 +176,7 @@ class DualDomainLoss(nn.Module):
 
             if cfg.tv_weight > 0 and 'field_tv' in out:
                 loss = loss + cfg.tv_weight * out['field_tv'].float()
+                stats['tv_l'] = out['field_tv'].detach()
 
             stats['loss'] = loss.detach()
             return loss, stats

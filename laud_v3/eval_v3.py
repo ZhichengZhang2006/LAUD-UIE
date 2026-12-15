@@ -43,6 +43,9 @@ def main():
     )
     loader = DataLoader(ds, batch_size=1, shuffle=False, num_workers=0)
     evaluator = EvaluatorV3('cuda')
+    extra_quality = args.domain in ('EUVP-s', 'EUVP-d')
+    if extra_quality:
+        from underwater_metrics_v3 import score_underwater
 
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -53,6 +56,8 @@ def main():
         pred = model(x, aux=False).float().clamp(0.0, 1.0)
         sc = evaluator.score_batch(pred, y)
         row = {'id': batch['id'][0], **{k: float(v[0]) for k, v in sc.items()}}
+        if extra_quality:
+            row.update(score_underwater(pred[0].permute(1, 2, 0).cpu().numpy()))
         records.append(row)
         if idx < args.save_images:
             img_dir = out / 'images'

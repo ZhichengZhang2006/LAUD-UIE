@@ -20,6 +20,7 @@ from torch.utils.data import DataLoader
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from data_v3 import ManifestDataset256, sha256
 from losses_v3 import DualDomainLoss, LossV3Config
+from adaptive_v3 import relative_weights
 from metrics_v3 import EvaluatorV3, profile_efficiency, select_best_epoch
 from model_v3 import ModelV3Config, build_v3_model
 
@@ -48,6 +49,94 @@ ARM_PRESETS = {
         'loss': {},
     },
 }
+
+
+VERSION_DEFAULTS = {
+    'v3.0': {
+        'model': {'use_qkv_dw': False, 'use_d4_phy': False, 'drop_path': 0.0},
+        'loss_full': {
+            'charb_weight': 1.0,
+            'mse_weight': 0.15,
+            'ssim_weight': 0.25,
+            'fft_weight': 0.05,
+            'lab_weight': 0.02,
+            'lpips_weight': 0.025,
+            'lpips_start_epoch': 20,
+            'lpips_ramp_epochs': 20,
+            'photo_weight': 0.0,
+            'll_color_weight': 0.0,
+            'r_lf_weight': 0.0,
+            'tv_weight': 5e-4,
+            'range_weight': 0.01,
+        },
+        'lr': 3e-4,
+        'weight_decay': 1e-4,
+        'drop_path': 0.0,
+        'cutmix_prob': 0.0,
+        'ema_decay': 0.998,
+        'betas': (0.9, 0.99),
+    },
+    'v3.1': {
+        'model': {'use_qkv_dw': True, 'use_d4_phy': True, 'drop_path': 0.10},
+        'loss_full': {},
+        'lr': 2.5e-4,
+        'weight_decay': 1e-3,
+        'drop_path': 0.10,
+        'cutmix_prob': 0.25,
+        'ema_decay': 0.999,
+        'betas': (0.9, 0.999),
+    },
+}
+
+
+# WA-Full ladder: no-tv -> six -> five -> trio-lab -> trio -> pair -> pixel.
+REDUCED_TERMS = {
+    'six': ('tv', 'range'),
+    'five': ('tv', 'range', 'fft'),
+    'pair': ('tv', 'range', 'fft', 'mse', 'lab', 'lpips'),
+    'pixel': ('tv', 'range', 'fft', 'mse', 'lab', 'lpips', 'ssim'),
+}
+LOSS_PRESETS = ('original', 'no-tv', 'compact', 'trio', 'trio-strong', 'trio-lab', *REDUCED_TERMS)
+
+
+def default_loss(version: str, arm: str) -> str:
+    return 'no-tv' if version == 'v3.0' and arm == 'WA-Full' else 'original'
+
+
+def resolve_version_preset(
+    version: str,
+    arm: str,
+    drop_path: float | None = None,
+    loss: str | None = None,
+) -> tuple[ModelV3Config, LossV3Config, dict]:
+    if loss is None:
+        loss = default_loss(version, arm)
+    vcfg = VERSION_DEFAULTS[version]
+    preset = ARM_PRESETS[arm]
+    model_kw = {**vcfg['model'], **preset['model']}
+    dp = vcfg['drop_path'] if drop_path is None else float(drop_path)
+    model_kw['drop_path'] = dp if model_kw.get('use_axial_attn', False) else 0.0
+    loss_kw = dict(vcfg['loss_full']) if arm == 'WA-Full' else dict(preset['loss'])
+    if loss != 'original':
+        if version != 'v3.0' or (arm != 'WA-Full' and loss != 'no-tv'):
+            raise ValueError('Only the shared no-tv objective supports non-Full v3.0 arms')
+        if loss == 'no-tv':
+            loss_kw = dict(vcfg['loss_full'], tv_weight=0.0)
+        elif loss in REDUCED_TERMS:
+            for term in REDUCED_TERMS[loss]:
+                loss_kw[term + '_weight'] = 0.
+        elif loss in ('compact', 'trio', 'trio-strong', 'trio-lab'):
+            # 'compact' is the older raw-output experiment. The new variants
+            # supervise the same bounded RGB image that is used at inference.
+            loss_kw.update(mse_weight=0., fft_weight=0., lab_weight=0.,
+                           tv_weight=0., range_weight=0., charb_on_raw=loss == 'compact')
+            if loss == 'trio-strong':
+                loss_kw.update(ssim_weight=0.4, lpips_weight=0.04)
+            elif loss == 'trio-lab':
+                loss_kw.update(lab_weight=0.02)
+        else:
+            raise ValueError(f'Unknown loss preset: {loss}')
+    return ModelV3Config(**model_kw), LossV3Config(**loss_kw), vcfg
 
 
 def apply_cutmix(
@@ -177,6 +266,13 @@ def capture_train_graph(
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--version', default='v3.1', choices=list(VERSION_DEFAULTS.keys()))
+    p.add_argument('--loss', choices=LOSS_PRESETS,
+                   help='New v3.0 WA-Full runs default to no-tv. Set no-tv explicitly for matched ablations.')
+    p.add_argument('--defer-test', action='store_true',
+                   help='Skip test inference until the loss is selected. Then run eval_v3.py.')
+    p.add_argument('--weighting', choices=['fixed', 'adaptive'],
+                   help='Adjust the v3.0 loss coefficients from past training losses.')
     p.add_argument('--domain', required=True, choices=['UIEB', 'UFO-120', 'EUVP-s', 'LSUI', 'EUVP-d'])
     p.add_argument('--arm', default='WA-Full', choices=list(ARM_PRESETS.keys()))
     p.add_argument('--manifest-dir', type=Path, default=Path(__file__).resolve().parent.parent / 'manifests_v3')
@@ -184,11 +280,11 @@ def main():
     p.add_argument('--epochs', type=int, default=120)
     p.add_argument('--batch-size', type=int, default=4)
     p.add_argument('--grad-accum', type=int, default=2)
-    p.add_argument('--lr', type=float, default=2.5e-4)
-    p.add_argument('--weight-decay', type=float, default=1e-3)
-    p.add_argument('--eval-every', type=int, default=5)
-    p.add_argument('--drop-path', type=float, default=0.10)
-    p.add_argument('--cutmix-prob', type=float, default=0.25)
+    p.add_argument('--lr', type=float, default=None)
+    p.add_argument('--weight-decay', type=float, default=None)
+    p.add_argument('--eval-every', type=int, default=None)
+    p.add_argument('--drop-path', type=float, default=None)
+    p.add_argument('--cutmix-prob', type=float, default=None)
     p.add_argument('--cutmix-stop-ratio', type=float, default=0.75)
     p.add_argument('--seed', type=int, default=42)
     p.add_argument('--amp', action=argparse.BooleanOptionalAction, default=True)
@@ -196,6 +292,29 @@ def main():
     p.add_argument('--resume', action='store_true')
     args = p.parse_args()
 
+    if args.eval_every is None:
+        args.eval_every = 10 if args.version == 'v3.0' else 5
+    config_path = args.output / 'config.json'
+    if config_path.is_file():
+        prior = json.loads(config_path.read_bytes())
+        if args.resume and args.loss is None:
+            args.loss = prior.get('loss_preset', 'original')
+    if args.loss is None:
+        args.loss = default_loss(args.version, args.arm)
+    if args.weighting is None:
+        args.weighting = prior.get('weighting','fixed') if config_path.is_file() and args.resume else 'fixed'
+    adaptive = args.weighting == 'adaptive'
+    if adaptive and (args.version!='v3.0' or args.arm!='WA-Full' or
+                     args.loss not in ('no-tv','six','five','trio-lab','trio','pair')):
+        p.error('Adaptive weighting requires a supported v3.0 WA-Full loss with 2 to 7 terms.')
+    if config_path.is_file():
+        if prior.get('weighting','fixed') != args.weighting:
+            raise ValueError('Output belongs to a different weighting policy')
+        if (prior.get('version', 'v3.1'), prior['arm'], prior.get('loss_preset', 'original')) != (
+                args.version, args.arm, args.loss):
+            raise ValueError('Output belongs to a different version, arm or loss. Choose a new --output.')
+    elif args.resume and (args.output / 'last.pt').exists():
+        raise ValueError('Missing config.json for resume')
     if not torch.cuda.is_available():
         raise RuntimeError('CUDA GPU required')
 
@@ -205,20 +324,18 @@ def main():
     torch.cuda.manual_seed_all(args.seed)
     torch.backends.cudnn.benchmark = True
 
-    preset = ARM_PRESETS[args.arm]
-    model_kw = dict(preset['model'])
-    if model_kw.get('use_axial_attn', False):
-        model_kw['drop_path'] = args.drop_path
-    else:
-        model_kw['drop_path'] = 0.0
-    mcfg = ModelV3Config(**model_kw)
-    lcfg = LossV3Config(**preset['loss'])
+    mcfg, lcfg, vcfg = resolve_version_preset(args.version, args.arm, args.drop_path, args.loss)
+    lr = vcfg['lr'] if args.lr is None else float(args.lr)
+    weight_decay = vcfg['weight_decay'] if args.weight_decay is None else float(args.weight_decay)
+    cutmix_prob = vcfg['cutmix_prob'] if args.cutmix_prob is None else float(args.cutmix_prob)
+    drop_path = mcfg.drop_path
 
     domain_dir = args.manifest_dir / args.domain
     scaled = args.domain == 'UFO-120'
     train_ds = ManifestDataset256(domain_dir / 'train.csv', augment=True, allow_scaled_pair=scaled, seed=args.seed)
     val_ds = ManifestDataset256(domain_dir / 'val.csv', augment=False, allow_scaled_pair=scaled, seed=args.seed)
-    test_ds = ManifestDataset256(domain_dir / 'test.csv', augment=False, allow_scaled_pair=scaled, seed=args.seed)
+    test_ds = ManifestDataset256(domain_dir / 'test.csv', augment=False, allow_scaled_pair=scaled,
+                                 seed=args.seed, cache_in_ram=not args.defer_test)
 
     train_loader = DataLoader(
         train_ds,
@@ -233,27 +350,39 @@ def main():
 
     model = build_v3_model(mcfg).cuda()
     eff = profile_efficiency(model, 'cuda', 256)
-    ema = EMA(model, decay=0.999)
+    ema = EMA(model, decay=vcfg['ema_decay'])
     optimizer = torch.optim.AdamW(
-        [{'params': model.parameters(), 'lr': args.lr, 'base_lr': args.lr}],
-        weight_decay=args.weight_decay,
-        betas=(0.9, 0.999),
+        [{'params': model.parameters(), 'lr': lr, 'base_lr': lr}],
+        weight_decay=weight_decay,
+        betas=vcfg['betas'],
         fused=True,
     )
-    criterion = DualDomainLoss(lcfg).cuda()
+    if args.loss in ('pair', 'pixel'):
+        # Match the CPU RNG state before train-loader shuffling. The larger
+        # objectives also initialize VGG here. Never use it in the reduced loss.
+        from dataclasses import replace
+        placeholder = DualDomainLoss(replace(lcfg, lpips_weight=.025))
+        del placeholder
+    criterion = DualDomainLoss(lcfg, adaptive=adaptive).cuda()
+    if adaptive:
+        criterion.set_weights(relative_weights(asdict(lcfg), [], 0.))
     evaluator = EvaluatorV3('cuda')
 
     out = args.output.resolve()
     cfg_record = {
+        'version': args.version,
+        'loss_preset': args.loss,
+        'weighting': args.weighting,
+        'eval_every': args.eval_every,
         'domain': args.domain,
         'arm': args.arm,
         'epochs': args.epochs,
         'batch_size': args.batch_size,
         'grad_accum': args.grad_accum,
-        'lr': args.lr,
-        'weight_decay': args.weight_decay,
-        'drop_path': args.drop_path,
-        'cutmix_prob': args.cutmix_prob,
+        'lr': lr,
+        'weight_decay': weight_decay,
+        'drop_path': drop_path,
+        'cutmix_prob': cutmix_prob,
         'cutmix_stop_ratio': args.cutmix_stop_ratio,
         'seed': args.seed,
         'amp': args.amp,
@@ -303,6 +432,9 @@ def main():
     for epoch in range(start_epoch, args.epochs + 1):
         model.train()
         lp_scale = criterion.lpips_scale_for_epoch(epoch)
+        if adaptive:
+            weights = relative_weights(asdict(lcfg), train_log, lp_scale)
+            criterion.set_weights(weights)
         gpu_totals: dict[str, torch.Tensor] = {}
         seen = 0
         torch.cuda.reset_peak_memory_stats()
@@ -310,7 +442,7 @@ def main():
         t0 = time.perf_counter()
         optimizer.zero_grad(set_to_none=False)
 
-        use_cutmix = args.cutmix_prob > 0.0 and epoch <= int(args.epochs * args.cutmix_stop_ratio)
+        use_cutmix = cutmix_prob > 0.0 and epoch <= int(args.epochs * args.cutmix_stop_ratio)
         if cg_bundle is not None:
             graph, static_x, static_y, static_lpips, static_stats = cg_bundle
             static_lpips.fill_(lp_scale)
@@ -318,7 +450,7 @@ def main():
                 x = batch['input'].cuda(non_blocking=True)
                 y = batch['target'].cuda(non_blocking=True)
                 if use_cutmix:
-                    x, y = apply_cutmix(x, y, args.cutmix_prob)
+                    x, y = apply_cutmix(x, y, cutmix_prob)
                 static_x.copy_(x)
                 static_y.copy_(y)
                 graph.replay()
@@ -342,7 +474,7 @@ def main():
                 x = batch['input'].cuda(non_blocking=True)
                 y = batch['target'].cuda(non_blocking=True)
                 if use_cutmix:
-                    x, y = apply_cutmix(x, y, args.cutmix_prob)
+                    x, y = apply_cutmix(x, y, cutmix_prob)
                 with torch.autocast(device_type='cuda', dtype=torch.bfloat16, enabled=args.amp):
                     out_dict = model(x, aux=True)
                 loss, stats = criterion(out_dict, y, lp_scale)
@@ -375,6 +507,11 @@ def main():
             'sec': round(dt, 2),
             'vram_MB': round(torch.cuda.max_memory_allocated() / (1024 ** 2), 1),
         }
+        if adaptive:
+            row['weights'] = weights
+            check = sum(v*row[k] for k,v in weights.items())
+            if abs(check - row['loss']) > 1e-5:
+                raise RuntimeError(f'Adaptive coefficients did not take effect at epoch {epoch}')
         train_log.append(row)
 
         if epoch % args.eval_every == 0 or epoch == args.epochs:
@@ -383,6 +520,8 @@ def main():
             atomic_torch(
                 {
                     'epoch': epoch,
+                    'loss_preset': args.loss,
+                    'weighting': args.weighting,
                     'domain': args.domain,
                     'arm': args.arm,
                     'model_config': asdict(mcfg),
@@ -415,7 +554,8 @@ def main():
         atomic_json(train_log, out / 'train_history.json')
         atomic_json(val_history, out / 'val_history.json')
 
-    min_ep = lcfg.lpips_start_epoch + lcfg.lpips_ramp_epochs if lcfg.lpips_weight > 0 else 1
+    min_ep = (lcfg.lpips_start_epoch + lcfg.lpips_ramp_epochs
+              if lcfg.lpips_weight > 0 or args.loss in ('pair', 'pixel') else 1)
     eligible = [r for r in val_history if r['epoch'] >= min_ep] or val_history
     chosen = select_best_epoch(eligible, psnr_tolerance=0.15)
     best_psnr_row = max(eligible, key=lambda r: r['val']['PSNR'])
@@ -423,10 +563,12 @@ def main():
     shutil.copyfile(out / chosen['path'], out / 'best.pt')
     shutil.copyfile(out / best_psnr_row['path'], out / 'best_psnr.pt')
 
-    best_ckpt = torch.load(out / 'best.pt', map_location='cpu', weights_only=False)
-    eval_model = build_v3_model(best_ckpt['model_config']).cuda().eval().requires_grad_(False)
-    eval_model.load_state_dict(best_ckpt['weights'], strict=True)
-    test_scores = evaluate_loader(eval_model, test_loader, evaluator)
+    test_scores = None
+    if not args.defer_test:
+        best_ckpt = torch.load(out / 'best.pt', map_location='cpu', weights_only=False)
+        eval_model = build_v3_model(best_ckpt['model_config']).cuda().eval().requires_grad_(False)
+        eval_model.load_state_dict(best_ckpt['weights'], strict=True)
+        test_scores = evaluate_loader(eval_model, test_loader, evaluator)
 
     summary = {
         'domain': args.domain,
@@ -440,6 +582,9 @@ def main():
     }
     atomic_json(summary, out / 'summary.json')
     (out / 'COMPLETE').write_text(str(args.epochs), encoding='utf-8')
+    if args.defer_test:
+        print(f'DONE [{args.domain} | {args.arm}] sel@E{chosen["epoch"]}, test deferred')
+        return
     print(
         f'DONE [{args.domain} | {args.arm}] sel@E{chosen["epoch"]} -> '
         f'TEST PSNR={test_scores["PSNR"]:.4f} SSIM={test_scores["SSIM"]:.5f} '
