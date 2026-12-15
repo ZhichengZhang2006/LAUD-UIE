@@ -266,7 +266,7 @@ def capture_train_graph(
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--version', default='v3.1', choices=list(VERSION_DEFAULTS.keys()))
+    p.add_argument('--version', default='v3.0', choices=list(VERSION_DEFAULTS.keys()))
     p.add_argument('--loss', choices=LOSS_PRESETS,
                    help='New v3.0 WA-Full runs default to no-tv. Set no-tv explicitly for matched ablations.')
     p.add_argument('--defer-test', action='store_true',

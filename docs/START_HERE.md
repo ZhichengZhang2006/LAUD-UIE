@@ -7,7 +7,7 @@
 | 0.1 | 标签 [`0.1`](https://github.com/ZhichengZhang2006/LAUD-UIE/tree/0.1) | [README 0.1](versions/README.0.1.md) | [`luad_uie/`](../luad_uie/) 基础模型、训练器与 `scripts/train.py` | CDF_FFT；无需 `mamba_ssm` | LSUI 单种子 E2 比同宽 E0 高 0.094 dB，但弱于三种 E1 单视图 |
 | 1.0 | 标签 [`1.0`](https://github.com/ZhichengZhang2006/LAUD-UIE/tree/1.0)；维护分支 [`release/1.0`](https://github.com/ZhichengZhang2006/LAUD-UIE/tree/release/1.0) | [README 1.0](versions/README.1.0.md) | `luad_uie/models/backbone_fusion.py`、`luad_uie/scripts/train_backbone_fusion.py` | HVI；需 `mamba_ssm` 和主干权重 | 五个 100 轮 LSUI 对照中 Free 的验证 PSNR/SSIM 最高 |
 | 2.2 | 标签 [`2.2`](https://github.com/ZhichengZhang2006/LAUD-UIE/tree/2.2) 为发布时快照；当前完成版在 `main` | [README 2.2](versions/README.2.2.md)、[最终实验报告](../reports/LAUD_UIE_2.2_FINAL_EXPERIMENT_REPORT_2026-12-09.md) | [`laud_v22/`](../laud_v22/) | HVI；需 `mamba_ssm` 与原指标资源 | AFF 只在部分域优于 M0；三个候选研究模块未证实独立稳定收益 |
-| 3.0 / 3.1 | 当前分支 `main`（[仓库首页](../README.md)） | [`laud_v3/README.md`](../laud_v3/README.md)、[2026-12-10 综合报告](../reports/LAUD_UIE_COMPREHENSIVE_REPORT_2026-12-10.md) | [`laud_v3/`](../laud_v3/) | 纯 PyTorch 2.6+ CUDA（无需 `mamba_ssm`） | `v3.0` UIEB 测试 `24.3113 / 0.92164`（E70）、`24.3665 / 0.92222`（E60），`10.65 GFLOPs` / `6.81 ms`；`v3.1` 升级 `GC-PhyRefHead` 与 `LE-AxialAttn`（`1.9058M`, `10.72 GFLOPs`, `6.93 ms`），已过 `12/12` 单测 |
+| 3.0 / 3.1 | 当前分支 `main`（[仓库首页](../README.md)） | [`laud_v3/README.md`](../laud_v3/README.md)、[2026-12-10 综合报告](../reports/LAUD_UIE_COMPREHENSIVE_REPORT_2026-12-10.md) | [`laud_v3/`](../laud_v3/) | 纯 PyTorch 2.6+ CUDA（无需 `mamba_ssm`） | `v3.0` UIEB 测试 `24.3113 / 0.92164`（E70）、`24.3665 / 0.92222`（E60），`C60/U45` UCIQE `0.38914/0.42470`；`v3.1` UIEB 120 轮 `23.9138 / 0.91806`（验证物理头解耦与防过拟合）；正式锁定 `v3.0` 跑满剩余四域 |
 
 ## 版本与文件的关系
 

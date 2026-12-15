@@ -18,6 +18,12 @@ DATASET_DIRS = {
     'EUVP-d': 'EUVP-Dark',
 }
 
+NR_DATASET_DIRS = {
+    'C60': 'Challenging-60',
+    'U45': 'U45',
+    'EUVP': 'EUVP',
+}
+
 
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
@@ -123,6 +129,41 @@ def build_manifests(root: Path, out_dir: Path) -> dict:
             print(f'{domain:8s} {split:5s}: {len(kept_rows):4d}/{len(raw_rows):4d} kept (excluded {len(excluded)})')
 
         inventory[domain] = domain_report
+
+    for nr_name, folder_name in NR_DATASET_DIRS.items():
+        test_folder = root / folder_name / 'test'
+        if not test_folder.is_dir():
+            continue
+        files = sorted(
+            [p for p in test_folder.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_SUFFIXES],
+            key=lambda p: p.stem,
+        )
+        if not files:
+            continue
+        nr_out = out_dir / nr_name
+        nr_out.mkdir(parents=True, exist_ok=True)
+        csv_path = nr_out / 'test.csv'
+        rows = [
+            {
+                'id': p.stem,
+                'input': os.path.relpath(p.resolve(), csv_path.parent).replace('\\', '/'),
+            }
+            for p in files
+        ]
+        with csv_path.open('w', encoding='utf-8', newline='') as f:
+            writer = csv.DictWriter(f, fieldnames=['id', 'input'])
+            writer.writeheader()
+            writer.writerows(rows)
+        inventory[nr_name] = {
+            'test': {
+                'original': len(rows),
+                'kept': len(rows),
+                'excluded_count': 0,
+                'csv': str(csv_path),
+                'csv_sha256': sha256_file(csv_path),
+            }
+        }
+        print(f'{nr_name:8s} test : {len(rows):4d}/{len(rows):4d} kept (NR)')
 
     inv_path = out_dir / 'inventory.json'
     inv_path.write_text(json.dumps(inventory, indent=2, ensure_ascii=False), encoding='utf-8')
