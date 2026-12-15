@@ -1,0 +1,8 @@
+{
+  "fft_cpu": 0.2648063004016876,
+  "dft_gpu": 0.26480633020401,
+  "spectrum_max_error": 6.103515625e-05,
+  "gradient_max_error": 2.0236257114447653e-11,
+  "gradient_relative_error": 2.2187020931596635e-06,
+  "graph_replay": 0.26480633020401
+}

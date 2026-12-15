@@ -67,6 +67,8 @@ def main():
                 PYTHON,
                 str(train_script),
                 '--version', 'v3.0',
+                '--loss', 'original',
+                '--weighting', 'fixed',
                 '--domain', domain,
                 '--arm', 'WA-Full',
                 '--manifest-dir', str(MANIFEST_DIR),

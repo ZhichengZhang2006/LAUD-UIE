@@ -1,0 +1,61 @@
+{
+  "WA-Base": {
+    "epochs": 150,
+    "validation_count": 15,
+    "selected_epoch": 60,
+    "checkpoint_sha256": "c522b15a594e96b4310028662c887db68367fcbcb025191d3bb6e97c7dc608b9",
+    "verified_images": 89,
+    "independent_minus_training": {
+      "PSNR": -4.108300369765061e-05,
+      "SSIM": 1.9890538760503063e-07,
+      "LPIPS": -2.2815938076348186e-06,
+      "MSE_255": 0.024613884057885116,
+      "MSE_01": 3.7864606639188836e-07
+    }
+  },
+  "WA+Attn": {
+    "epochs": 150,
+    "validation_count": 15,
+    "selected_epoch": 50,
+    "checkpoint_sha256": "d0d252445f086932285e49f37d2c9de33a3100a68270fcd550fd0ab23e9269ba",
+    "verified_images": 89,
+    "independent_minus_training": {
+      "PSNR": -8.27124949260849e-05,
+      "SSIM": 3.0605980516629216e-07,
+      "LPIPS": -3.603946292007887e-06,
+      "MSE_255": 0.009256127175319762,
+      "MSE_01": 1.423281952321262e-07
+    },
+    "archive_sha256": "13a2d7f56eb39c89a7b603112ec5083f5ea8ba41a1bdcbd527362bb15b223118"
+  },
+  "WA+Attn+HVIWave": {
+    "epochs": 150,
+    "validation_count": 15,
+    "selected_epoch": 60,
+    "checkpoint_sha256": "5a69433bb5154ebf2dd18e908393859fd1297fb7c81dac6a79f9aa1145caa783",
+    "verified_images": 89,
+    "independent_minus_training": {
+      "PSNR": -1.666251193555013e-05,
+      "SSIM": 4.085262169661874e-07,
+      "LPIPS": 1.2347035193704947e-06,
+      "MSE_255": -0.000779569818746495,
+      "MSE_01": -1.1927338337477944e-08
+    },
+    "archive_sha256": "94967929d438d9d9a0981da38617b1f128c9f8c3d6b6747cbdea91b5d303803a"
+  },
+  "WA-Full": {
+    "epochs": 150,
+    "validation_count": 15,
+    "selected_epoch": 60,
+    "checkpoint_sha256": "b947d24e6a009c277e4741113b30c30358169b3190618b7978f7a993507670d8",
+    "verified_images": 89,
+    "independent_minus_training": {
+      "PSNR": 2.4366914555429275e-05,
+      "SSIM": -1.252367255455411e-07,
+      "LPIPS": 2.559358149425983e-06,
+      "MSE_255": 0.0044481941823732996,
+      "MSE_01": 6.842016231963649e-08
+    },
+    "archive_sha256": "bd77aad1cde2f959fd2cdc47b430ab12e3a24f9a415b42baa33fbe8f34c3ec64"
+  }
+}

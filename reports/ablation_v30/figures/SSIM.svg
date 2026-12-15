@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="440" font-family="Arial" font-size="14" fill="#233b50">
+<rect width="900" height="440" fill="white"/>
+<text x="80" y="28" font-size="20">Validation SSIM</text>
+<path d="M80 370H860" stroke="#dae3e8"/><text x="70" y="375" text-anchor="end">0.8909</text>
+<text x="80" y="391" text-anchor="middle">0</text>
+<path d="M80 312H860" stroke="#dae3e8"/><text x="70" y="317" text-anchor="end">0.8958</text>
+<text x="236" y="391" text-anchor="middle">30</text>
+<path d="M80 254H860" stroke="#dae3e8"/><text x="70" y="259" text-anchor="end">0.9008</text>
+<text x="392" y="391" text-anchor="middle">60</text>
+<path d="M80 196H860" stroke="#dae3e8"/><text x="70" y="201" text-anchor="end">0.9057</text>
+<text x="548" y="391" text-anchor="middle">90</text>
+<path d="M80 138H860" stroke="#dae3e8"/><text x="70" y="143" text-anchor="end">0.9107</text>
+<text x="704" y="391" text-anchor="middle">120</text>
+<path d="M80 80H860" stroke="#dae3e8"/><text x="70" y="85" text-anchor="end">0.9157</text>
+<text x="860" y="391" text-anchor="middle">150</text>
+<polyline points="132.00,336.05 184.00,217.57 236.00,168.66 288.00,137.36 340.00,126.82 392.00,118.25 444.00,120.87 496.00,128.16 548.00,130.22 600.00,130.67 652.00,130.50 704.00,131.71 756.00,131.19 808.00,132.27 860.00,133.58" stroke="#456485" fill="none" stroke-width="2"/><text x="80" y="55" fill="#456485">WA-Base</text>
+<polyline points="132.00,352.19 184.00,239.07 236.00,182.86 288.00,164.11 340.00,158.79 392.00,171.16 444.00,180.32 496.00,195.13 548.00,224.83 600.00,240.15 652.00,268.42 704.00,277.97 756.00,285.19 808.00,295.26 860.00,297.35" stroke="#aa582e" fill="none" stroke-width="2"/><text x="275" y="55" fill="#aa582e">WA+Attn</text>
+<polyline points="132.00,326.64 184.00,191.40 236.00,148.58 288.00,132.41 340.00,119.67 392.00,117.99 444.00,139.73 496.00,156.56 548.00,175.44 600.00,194.39 652.00,203.88 704.00,219.93 756.00,230.52 808.00,243.16 860.00,248.40" stroke="#7e5899" fill="none" stroke-width="2"/><text x="470" y="55" fill="#7e5899">WA+Attn+HVIWave</text>
+<polyline points="132.00,298.81 184.00,176.73 236.00,124.94 288.00,99.74 340.00,97.81 392.00,99.92 444.00,109.38 496.00,130.97 548.00,154.42 600.00,169.64 652.00,181.63 704.00,197.74 756.00,208.74 808.00,212.16 860.00,213.93" stroke="#008578" fill="none" stroke-width="2"/><text x="665" y="55" fill="#008578">WA-Full</text>
+<text x="470" y="421" text-anchor="middle">Epoch</text></svg>

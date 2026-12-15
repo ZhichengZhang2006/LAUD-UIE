@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>固定四项 · 五组有参考测试</title>
+<style>
+body{max-width:1160px;margin:auto;padding:4vw 3vw;font:15px/1.75 'Microsoft YaHei',sans-serif;color:#163348;background:#f5f8fa}
+main{background:white;border:1px solid #d3e1e8;padding:2.5vw;border-radius:12px}
+b,a{color:#006d62}a{margin-right:18px}p{color:#41586b}h1{font-size:26px;margin:6px 0}h2{font-size:19px;margin:23px 0 8px}
+div{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid #dfe7ec}th{background:#eaf1f5}td:first-child,th:first-child{text-align:left;font-weight:bold}
+div:first-of-type tbody tr:last-child{background:#e4f6f2}tbody tr:hover{background:#eff8fa}
+@media print{body,main{padding:0;border:0}table{font-size:11px}td,th{padding:5px}a{display:none}}
+</style><main><b>WaveAxial-UIE v3.0　/　WA-Full　/　2026.12.15</b>
+<h1>固定四项损失的有参考测试结果</h1>
+<p>使用各数据集原先由验证集选出的权重重新推理，共 1,411 对。所有指标按图像分别计算后取算术平均。末行对五个数据集等权平均，破折号表示未评测或不适用。</p>
+<div><table><thead><tr><th>测试集</th><th>数量</th><th>选中轮次</th><th>PSNR ↑</th><th>SSIM ↑</th><th>LPIPS ↓</th><th>MSE₂₅₅ ↓</th><th>MSE₀₋₁ ↓</th><th>UIQM ↑</th><th>UCIQE ↑</th></tr></thead><tbody><tr><td>UIEB</td><td>89</td><td>60</td><td>24.6292</td><td>0.92380</td><td>0.12041</td><td>388.89</td><td>0.0059806</td><td>—</td><td>—</td></tr><tr><td>UFO-120</td><td>120</td><td>100</td><td>28.4013</td><td>0.88319</td><td>0.17746</td><td>120.61</td><td>0.0018548</td><td>—</td><td>—</td></tr><tr><td>EUVP-s</td><td>219</td><td>80</td><td>29.2823</td><td>0.91031</td><td>0.16399</td><td>90.58</td><td>0.0013930</td><td>43.2621</td><td>0.40031</td></tr><tr><td>EUVP-d</td><td>555</td><td>40</td><td>22.8197</td><td>0.91442</td><td>0.24316</td><td>530.32</td><td>0.0081556</td><td>45.0557</td><td>0.34105</td></tr><tr><td>LSUI</td><td>428</td><td>60</td><td>29.4883</td><td>0.93118</td><td>0.13676</td><td>120.23</td><td>0.0018490</td><td>—</td><td>—</td></tr><tr><td>五组等权平均</td><td>1411</td><td>—</td><td>26.9242</td><td>0.91258</td><td>0.16836</td><td>250.12</td><td>0.0038466</td><td>—</td><td>—</td></tr></tbody></table></div>
+<p>PSNR 单位为 dB。MSE₂₅₅ 采用 0–255 的像素尺度，约等于归一化 MSE 的 65,025 倍。两列表示同一误差。计算时保留浮点值，无整数舍入。</p>
+<a href="fixed4.csv">下载汇总表</a><a href="per_image.csv">下载逐图结果</a>
+<h2>EUVP-s 和 EUVP-d 的水下图像质量</h2>
+<p>UIQM 和 UCIQE 均无需参考图。下表比较同一测试集的原始输入和增强输出，差值为增强均值减输入均值。它们反映的属性不同，不能单独说明与参考图的接近程度。</p>
+<div><table><thead><tr><th>测试集</th><th>指标</th><th>输入均值</th><th>增强均值</th><th>差值</th><th>分数升高的图像</th></tr></thead><tbody><tr><td>EUVP-s</td><td>UIQM</td><td>35.0064</td><td>43.2621</td><td>+8.25567</td><td>218 / 219</td></tr><tr><td>EUVP-s</td><td>UCIQE</td><td>0.41917</td><td>0.40031</td><td>-0.01887</td><td>74 / 219</td></tr><tr><td>EUVP-d</td><td>UIQM</td><td>37.3256</td><td>45.0557</td><td>+7.73006</td><td>550 / 555</td></tr><tr><td>EUVP-d</td><td>UCIQE</td><td>0.40745</td><td>0.34105</td><td>-0.06640</td><td>34 / 555</td></tr></tbody></table></div>
+<p>UIQM 沿用项目的 8 × 8 分块和自然对数实现，UCIQE 沿用原有 Lab 归一化方式。与其他论文比较前应核对实现和图像预处理。</p>
+<a href="EUVP.csv">下载输入与增强对照</a><a href="EUVP-d_dedup.csv">下载去重对照</a>
+<h2>复核记录</h2>
+<p>本轮在 RTX 4060 Laptop GPU 上以 FP32 单张推理，RGB 双线性缩放至 256 × 256。测试清单和权重的 SHA-256 均与上轮固定四项记录一致。此次未更新训练参数或重新选择权重。五组与上次评测的 PSNR 最大绝对偏差为 0.000074 dB。</p>
+<p>EUVP-d 按正式清单保留 555 对。按输入与参考文件的内容哈希去重后为 554 对，此时 MSE₂₅₅ 为 530.91，UIQM 为 45.0608，UCIQE 为 0.34115。</p>
+<a href="recheck_delta.csv">下载与上次固定四项评测的差值</a></main></html>

@@ -1,0 +1,250 @@
+{
+  "WA-Base": {
+    "training_summary": {
+      "domain": "UIEB",
+      "arm": "WA-Base",
+      "selected_epoch": 60,
+      "val": {
+        "PSNR": 23.681854440924827,
+        "SSIM": 0.9123828421148021,
+        "LPIPS": 0.13627607115868773,
+        "MSE_255": 470.58825938621266,
+        "MSE_01": 0.007237036255962645
+      },
+      "test": {
+        "PSNR": 23.923516552100022,
+        "SSIM": 0.918152276049839,
+        "LPIPS": 0.1368559141423595,
+        "MSE_255": 432.65230963203345,
+        "MSE_01": 0.006653630136109344
+      },
+      "best_psnr_epoch": 50,
+      "best_psnr_val": {
+        "PSNR": 23.692877351567986,
+        "SSIM": 0.9116501108314214,
+        "LPIPS": 0.13959401923367817,
+        "MSE_255": 475.0462386313449,
+        "MSE_01": 0.007305593973449483
+      },
+      "efficiency": {
+        "params": 3051251,
+        "params_M": 3.0513,
+        "gflops_256": 12.9141,
+        "latency_ms_fp32_b1": 7.294,
+        "cudagraph_ms_fp32_b1": 3.689,
+        "peak_vram_MB_b1": 59.27
+      }
+    },
+    "independent_eval": {
+      "domain": "UIEB",
+      "arm": "WA-Base",
+      "selected_epoch": 60,
+      "n": 89,
+      "metrics": {
+        "PSNR": 23.923475469096324,
+        "SSIM": 0.9181524749552266,
+        "LPIPS": 0.13685363254855187,
+        "MSE_255": 432.67692351609134,
+        "MSE_01": 0.006654008782175736
+      },
+      "efficiency": {
+        "params": 3051251,
+        "params_M": 3.0513,
+        "gflops_256": 12.9141,
+        "latency_ms_fp32_b1": 7.997,
+        "cudagraph_ms_fp32_b1": 4.385,
+        "peak_vram_MB_b1": 52.75
+      },
+      "checkpoint_sha256": "c522b15a594e96b4310028662c887db68367fcbcb025191d3bb6e97c7dc608b9",
+      "manifest_sha256": "05795ac1c79a1eea2ed98f48827e1ca2a92447c197acb0faa466e20102da6279",
+      "precision": "FP32",
+      "batch_size": 1
+    }
+  },
+  "WA+Attn": {
+    "training_summary": {
+      "domain": "UIEB",
+      "arm": "WA+Attn",
+      "selected_epoch": 50,
+      "val": {
+        "PSNR": 23.620331957099143,
+        "SSIM": 0.9089177957411563,
+        "LPIPS": 0.14501581307542458,
+        "MSE_255": 494.49843584553577,
+        "MSE_01": 0.007604743411576145
+      },
+      "test": {
+        "PSNR": 23.913892220915034,
+        "SSIM": 0.915776685382543,
+        "LPIPS": 0.14074474594063974,
+        "MSE_255": 434.94954017039095,
+        "MSE_01": 0.006688958601607533
+      },
+      "best_psnr_epoch": 50,
+      "best_psnr_val": {
+        "PSNR": 23.620331957099143,
+        "SSIM": 0.9089177957411563,
+        "LPIPS": 0.14501581307542458,
+        "MSE_255": 494.49843584553577,
+        "MSE_01": 0.007604743411576145
+      },
+      "efficiency": {
+        "params": 1737563,
+        "params_M": 1.7376,
+        "gflops_256": 10.2889,
+        "latency_ms_fp32_b1": 16.377,
+        "cudagraph_ms_fp32_b1": 13.945,
+        "peak_vram_MB_b1": 56.25
+      }
+    },
+    "independent_eval": {
+      "domain": "UIEB",
+      "arm": "WA+Attn",
+      "selected_epoch": 50,
+      "n": 89,
+      "metrics": {
+        "PSNR": 23.91380950842011,
+        "SSIM": 0.9157769914423481,
+        "LPIPS": 0.14074114199434773,
+        "MSE_255": 434.95879629756627,
+        "MSE_01": 0.006689100929802765
+      },
+      "efficiency": {
+        "params": 1737563,
+        "params_M": 1.7376,
+        "gflops_256": 10.2889,
+        "latency_ms_fp32_b1": 12.693,
+        "cudagraph_ms_fp32_b1": 10.61,
+        "peak_vram_MB_b1": 56.25
+      },
+      "checkpoint_sha256": "d0d252445f086932285e49f37d2c9de33a3100a68270fcd550fd0ab23e9269ba",
+      "manifest_sha256": "05795ac1c79a1eea2ed98f48827e1ca2a92447c197acb0faa466e20102da6279",
+      "precision": "FP32",
+      "batch_size": 1
+    }
+  },
+  "WA+Attn+HVIWave": {
+    "training_summary": {
+      "domain": "UIEB",
+      "arm": "WA+Attn+HVIWave",
+      "selected_epoch": 60,
+      "val": {
+        "PSNR": 23.794605255126953,
+        "SSIM": 0.9124052712086881,
+        "LPIPS": 0.13793928498465025,
+        "MSE_255": 469.17605042189695,
+        "MSE_01": 0.007215318052239423
+      },
+      "test": {
+        "PSNR": 24.32967172044047,
+        "SSIM": 0.9204052592931169,
+        "LPIPS": 0.13398126343244246,
+        "MSE_255": 399.9589678517888,
+        "MSE_01": 0.006150849167783378
+      },
+      "best_psnr_epoch": 60,
+      "best_psnr_val": {
+        "PSNR": 23.794605255126953,
+        "SSIM": 0.9124052712086881,
+        "LPIPS": 0.13793928498465025,
+        "MSE_255": 469.17605042189695,
+        "MSE_01": 0.007215318052239423
+      },
+      "efficiency": {
+        "params": 1870475,
+        "params_M": 1.8705,
+        "gflops_256": 10.6428,
+        "latency_ms_fp32_b1": 19.363,
+        "cudagraph_ms_fp32_b1": 16.012,
+        "peak_vram_MB_b1": 82.76
+      }
+    },
+    "independent_eval": {
+      "domain": "UIEB",
+      "arm": "WA+Attn+HVIWave",
+      "selected_epoch": 60,
+      "n": 89,
+      "metrics": {
+        "PSNR": 24.329655057928534,
+        "SSIM": 0.9204056678193339,
+        "LPIPS": 0.13398249813596183,
+        "MSE_255": 399.9581882819701,
+        "MSE_01": 0.006150837240445041
+      },
+      "efficiency": {
+        "params": 1870475,
+        "params_M": 1.8705,
+        "gflops_256": 10.6428,
+        "latency_ms_fp32_b1": 13.155,
+        "cudagraph_ms_fp32_b1": 9.078,
+        "peak_vram_MB_b1": 82.76
+      },
+      "checkpoint_sha256": "5a69433bb5154ebf2dd18e908393859fd1297fb7c81dac6a79f9aa1145caa783",
+      "manifest_sha256": "05795ac1c79a1eea2ed98f48827e1ca2a92447c197acb0faa466e20102da6279",
+      "precision": "FP32",
+      "batch_size": 1
+    }
+  },
+  "WA-Full": {
+    "training_summary": {
+      "domain": "UIEB",
+      "arm": "WA-Full",
+      "selected_epoch": 60,
+      "val": {
+        "PSNR": 23.93762755661868,
+        "SSIM": 0.9139495712987492,
+        "LPIPS": 0.12291559327937913,
+        "MSE_255": 455.18999476914996,
+        "MSE_01": 0.007000230645807983
+      },
+      "test": {
+        "PSNR": 24.314667948176353,
+        "SSIM": 0.9222809464743967,
+        "LPIPS": 0.12059131846501586,
+        "MSE_255": 400.72953903541134,
+        "MSE_01": 0.006162699609550156
+      },
+      "best_psnr_epoch": 60,
+      "best_psnr_val": {
+        "PSNR": 23.93762755661868,
+        "SSIM": 0.9139495712987492,
+        "LPIPS": 0.12291559327937913,
+        "MSE_255": 455.18999476914996,
+        "MSE_01": 0.007000230645807983
+      },
+      "efficiency": {
+        "params": 1872743,
+        "params_M": 1.8727,
+        "gflops_256": 10.6472,
+        "latency_ms_fp32_b1": 25.486,
+        "cudagraph_ms_fp32_b1": 20.516,
+        "peak_vram_MB_b1": 84.27
+      }
+    },
+    "independent_eval": {
+      "domain": "UIEB",
+      "arm": "WA-Full",
+      "selected_epoch": 60,
+      "n": 89,
+      "metrics": {
+        "PSNR": 24.31469231509091,
+        "SSIM": 0.9222808212376712,
+        "LPIPS": 0.12059387782316529,
+        "MSE_255": 400.7339872295937,
+        "MSE_01": 0.006162768029712475
+      },
+      "efficiency": {
+        "params": 1872743,
+        "params_M": 1.8727,
+        "gflops_256": 10.6472,
+        "latency_ms_fp32_b1": 13.129,
+        "cudagraph_ms_fp32_b1": 4.211,
+        "peak_vram_MB_b1": 82.77
+      },
+      "checkpoint_sha256": "b947d24e6a009c277e4741113b30c30358169b3190618b7978f7a993507670d8",
+      "manifest_sha256": "05795ac1c79a1eea2ed98f48827e1ca2a92447c197acb0faa466e20102da6279",
+      "precision": "FP32",
+      "batch_size": 1
+    }
+  }
+}

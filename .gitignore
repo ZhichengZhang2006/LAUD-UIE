@@ -10,4 +10,11 @@ data/
 .venv/
 Dataset/
 runs_v3/
-manifests_v3/
+manifests_v3/inventory.json
+!weights/fixed4/*.pt
+/tmp/
+/outputs/
+/paper/
+*.tmp
+*.tar
+*.log

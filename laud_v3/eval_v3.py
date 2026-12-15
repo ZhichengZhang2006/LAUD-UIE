@@ -58,6 +58,8 @@ def main():
         row = {'id': batch['id'][0], **{k: float(v[0]) for k, v in sc.items()}}
         if extra_quality:
             row.update(score_underwater(pred[0].permute(1, 2, 0).cpu().numpy()))
+            raw = score_underwater(batch['input'][0].permute(1, 2, 0).numpy())
+            row.update({'input_' + key: value for key, value in raw.items()})
         records.append(row)
         if idx < args.save_images:
             img_dir = out / 'images'

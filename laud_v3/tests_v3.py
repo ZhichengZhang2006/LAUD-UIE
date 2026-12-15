@@ -221,6 +221,8 @@ def test_nr_metrics_finite_and_bounded():
     uiqm = compute_uiqm(img)
     uciqe = compute_uciqe(img)
     ent = compute_entropy(img)
+    from underwater_metrics_v3 import score_underwater
+    assert score_underwater(img) == pytest.approx({'UIQM': uiqm, 'UCIQE': uciqe}, abs=1e-10)
     assert all(math.isfinite(v) for v in (uiqm, uciqe, ent))
     assert 0.0 < uciqe < 1.0
     assert 0.0 < ent <= 8.0

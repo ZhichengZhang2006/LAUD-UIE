@@ -1,12 +1,50 @@
-# LAUD-UIE (`v3.1` · `WaveAxial-UIE`)
+# LAUD-UIE · WaveAxial-UIE
 
-面向**高画质、轻量高速**水下图像增强（Underwater Image Enhancement, UIE）的开源研究仓库。本项目完整记录了从多视图蒸馏（`0.1`）、Mamba 主干融合（`1.0`）、光度/几何一致性基线（`2.2`）演进至新一代纯 PyTorch 原生架构 **`LAUD-UIE 3.0 / 3.1 (WaveAxial-UIE)`** 的全过程。
+水下图像增强研究项目。当前主实验使用 **v3.0 WA-Full 固定四项损失**。本次发布包含五份独立训练的 EMA 权重、18 份划分清单、训练曲线、逐图指标与消融记录。v3.1 和早期模型保留用于对照。
 
-最新 **`WaveAxial-UIE`** 彻底移除了对 Linux 编译版 `mamba_ssm` 的平台依赖，在消费级 GPU（RTX 4060 Laptop 8 GB）与 Google Colab 上即可完成高效训练与 **`~144–147 FPS`**（`6.81–6.93 ms/img`）FP32 实时推理；在 `UIEB` 正式测试集上，**`v3.0`** 以 **`10.65 GFLOPs`**（较 `2.2 / MambaCue` 降低 >42% 算力）取得 **`SSIM 0.92222 / PSNR 24.3665 dB`**，超越 `LAUD-UIE 2.2 AFF` 的 SSIM（`0.92089`），并完成了 `v3.1` 机理验证对照与 `C60 / U45` 无参考评测。经对比验证后正式**锁定 `v3.0`** 作为五域有参考 + 三域无参考主实验基准。
+[复现指南](experiments/v30_fixed4/README.md) · [模型权重](weights/fixed4) · [逐图指标](reports/fixed4_v30/paired_metrics/per_image.csv) · [实验索引](experiments/README.md) · [项目地图](docs/START_HERE.md)
 
-> 首次接手建议先浏览 [项目地图](docs/START_HERE.md) 与 [2026-12-10 综合评估报告](reports/LAUD_UIE_COMPREHENSIVE_REPORT_2026-12-10.md)。
+## 有参考测试
+
+各数据集分别训练，以验证集确定轮次。在 256 × 256 RGB 图像上以 FP32 单张推理，共 1,411 对。下表为 2026-12-15 的固定四项复测结果。MSE 采用 0–255 尺度，破折号表示该项未测。
+
+| 测试集 | 图像对 | 权重 | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | MSE ↓ | UIQM ↑ | UCIQE ↑ |
+|---|---:|---|---:|---:|---:|---:|---:|---:|
+| UIEB | 89 | [E60](weights/fixed4/UIEB.pt) | 24.6292 | 0.92380 | 0.12041 | 388.89 | — | — |
+| UFO-120 | 120 | [E100](weights/fixed4/UFO-120.pt) | 28.4013 | 0.88319 | 0.17746 | 120.61 | — | — |
+| EUVP-s | 219 | [E80](weights/fixed4/EUVP-s.pt) | 29.2823 | 0.91031 | 0.16399 | 90.58 | 43.2621 | 0.40031 |
+| EUVP-d | 555 | [E40](weights/fixed4/EUVP-d.pt) | 22.8197 | 0.91442 | 0.24316 | 530.32 | 45.0557 | 0.34105 |
+| LSUI | 428 | [E60](weights/fixed4/LSUI.pt) | 29.4883 | 0.93118 | 0.13676 | 120.23 | — | — |
+
+[完整结果表](reports/fixed4_v30/paired_metrics/fixed4.csv)含归一化 MSE 和五组等权均值。EUVP-s 与 EUVP-d 增强后的 UIQM 上升、UCIQE 下降，详见[输入与输出对照](reports/fixed4_v30/paired_metrics/EUVP.csv)。EUVP-d 主表保留原清单中的重复样本，另附[554 对去重结果](reports/fixed4_v30/paired_metrics/EUVP-d_dedup.csv)。
+
+## 无参考测试
+
+| 测试集 | 数量 | 权重来源 | UIQM ↑ | UCIQE ↑ | 信息熵 |
+|---|---:|---|---:|---:|---:|
+| C60 | 60 | UIEB E60 | 44.4828 | 0.38755 | 7.34682 |
+| U45 | 45 | UIEB E60 | 42.9895 | 0.42423 | 7.57301 |
+| EUVP | 330 | EUVP-s E80 | 41.4923 | 0.31635 | 6.50647 |
+
+[逐图记录](reports/fixed4_v30/nr)与[跨数据集直测](reports/fixed4_v30/transfer_UIEB.csv)分别归档。
+
+## 快速验证
+
+使用 Python 3.10–3.12 和与设备匹配的 PyTorch。第一条命令安装评测依赖，第二条只在 CPU 上检查权重和划分文件，无需下载图像。准备好数据后，第三条命令可在 CUDA 上复评 UIEB。
+
+```bash
+python -m pip install -e ".[v3]"
+python experiments/v30_fixed4/reproduce.py --verify-only
+python experiments/v30_fixed4/reproduce.py --domain UIEB
+```
+
+完整数据集和训练断点未随仓库分发。使用已发布权重时，请保持 [CSV 清单](manifests_v3) 与相应数据目录一致。
 
 ---
+
+## 历史版本与早期实验
+
+以下内容记录早期架构、训练和评测配置。原版八项损失、无 TV 消融和 v3.1 的数值均有各自的实验条件。复现本文顶部固定四项结果请使用[本轮命令](experiments/v30_fixed4/README.md)。
 
 ## 一、仓库目录结构
 
@@ -119,7 +157,7 @@ pytest laud_v3/tests_v3.py -v -s
 python laud_v3/prepare_local_manifests.py --root Dataset --output manifests_v3
 
 # 3. 使用正式锁定的 v3.0 在单域独立训练 WA-Full（可选消融组：WA-Base, WA+Attn, WA+Attn+HVIWave, WA-Full）
-python laud_v3/train_v3.py --version v3.0 --domain UIEB --arm WA-Full \
+python laud_v3/train_v3.py --version v3.0 --loss original --domain UIEB --arm WA-Full \
   --manifest-dir manifests_v3 --output runs_v3/UIEB_wa/WA-Full \
   --epochs 150 --batch-size 4 --grad-accum 2 --eval-every 10 --seed 42 --cudagraph
 

@@ -1,0 +1,112 @@
+{
+  "UIEB": {
+    "source": "UIEB",
+    "epoch": 60,
+    "epochs": 150,
+    "sha256": "5878ebc306e567640c99b07a8c53e1f90c8016bd6fd02c84c7e8feb17e4775cb",
+    "counts": {
+      "train": 712,
+      "val": 89,
+      "test": 89
+    },
+    "splits": {
+      "train": "bbabffc12cf7528e281b1b076b7d9c9b7efa0b8e6bf7fb1db20f6ac9a3c8c9f5",
+      "val": "cb5e3b011b90b97550282b5c83a6eaddbff378f5ec06f30c72a443f91909554a",
+      "test": "05795ac1c79a1eea2ed98f48827e1ca2a92447c197acb0faa466e20102da6279"
+    }
+  },
+  "UFO-120": {
+    "source": "UFO-120",
+    "epoch": 100,
+    "epochs": 100,
+    "sha256": "37020971cd21344d5b9b277ecb6b44f4ef4730ed3c73eebe120cf64dc30eab8a",
+    "counts": {
+      "train": 1196,
+      "val": 298,
+      "test": 120
+    },
+    "splits": {
+      "train": "ab1dd4e5e3f53f9a8fd65c07f4d85b33be8ce1c34cfaf4deb025612bcb571fa0",
+      "val": "59e2d05286822dac6af837e18d5b9961015dff5aae9d7bff0a7d2f1b418d52e0",
+      "test": "02ede7f297af6bd7d77360012cc3c40bdd1ee628eacf12b7cb98827ca4c4969b"
+    }
+  },
+  "EUVP-s": {
+    "source": "EUVP-s",
+    "epoch": 80,
+    "epochs": 80,
+    "sha256": "c02e0605141c9e3fef31ad222e56bd2acf56f56c7d14b191b56a252dd82af35c",
+    "counts": {
+      "train": 1744,
+      "val": 218,
+      "test": 219
+    },
+    "splits": {
+      "train": "ebad17f22cbebb81dbf32035b7a5eaf8721bd64cc27f3bf6be5942d046b2fe54",
+      "val": "eaaf8fa6273ccc1c5e690f96b61b97d488eec118b2269dc1f057d6aaf29ac111",
+      "test": "33b774af9a45231f275a859642377bb4b0c9c677b68bd618ff6550a5b3a517d0"
+    }
+  },
+  "EUVP-d": {
+    "source": "EUVP-d",
+    "epoch": 40,
+    "epochs": 45,
+    "sha256": "a2d3580393fec44188724d1874544b6498758522ac94126051242eccaafefa4a",
+    "counts": {
+      "train": 4415,
+      "val": 550,
+      "test": 555
+    },
+    "splits": {
+      "train": "c6fed45ed184e628ef70cfa736ca552cf2cf2e6de6ef2a60c6ca29f24fb7a498",
+      "val": "aa16c2a7f2368d3720290141b46971d5e45f247284dcc929ecca2d0b4baf4fe9",
+      "test": "24bb9e22130665c537df28c1f892aa9711e4dc76cff5f26edf577b096fa9eb04"
+    }
+  },
+  "LSUI": {
+    "source": "LSUI",
+    "epoch": 60,
+    "epochs": 60,
+    "sha256": "aca671b896217d9ce95071224691fc26e847012443b9d4aa7f711090c7e4b14e",
+    "counts": {
+      "train": 3390,
+      "val": 425,
+      "test": 428
+    },
+    "splits": {
+      "train": "9638ec6756202b42a9a1add0cb50d8386621edc661853339d5f3a334929ea0af",
+      "val": "c0074fb1ceb99b9aa277adc3142c51cad9782d22b6a56e6942b860fe90a80006",
+      "test": "22d350c975449d882c089e9e8542213085d4468607fcfc81738a88d6c1f803a2"
+    }
+  },
+  "C60": {
+    "source": "UIEB",
+    "epoch": 60,
+    "counts": {
+      "test": 60
+    },
+    "splits": {
+      "test": "1c179bcf33df6e0ac62c4423adce92d29c9fc558b06af9741334570c9f88ed88"
+    }
+  },
+  "U45": {
+    "source": "UIEB",
+    "epoch": 60,
+    "counts": {
+      "test": 45
+    },
+    "splits": {
+      "test": "b2bf6137423cec11c4e3a84efd5c07bf4d7a477be08afe8a49d8e2836106dd33"
+    }
+  },
+  "EUVP": {
+    "source": "EUVP-s",
+    "epoch": 80,
+    "counts": {
+      "test": 330
+    },
+    "splits": {
+      "test": "f66ca6bca3a03ea018356a4f11b3c90dc290c87c9640a71cf376f665673ff8fc"
+    }
+  }
+}

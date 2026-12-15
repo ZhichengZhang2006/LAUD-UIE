@@ -1,0 +1,46 @@
+{
+  "commit": "2965aaf6857484f12e5556d476d20600f2c12997",
+  "version": "v3.0",
+  "domain": "UIEB",
+  "arms": [
+    "WA-Base",
+    "WA+Attn",
+    "WA+Attn+HVIWave",
+    "WA-Full"
+  ],
+  "epochs": 150,
+  "seed": 42,
+  "batch_size": 4,
+  "grad_accum": 2,
+  "eval_every": 10,
+  "manifest_sha256": {
+    "train": "bbabffc12cf7528e281b1b076b7d9c9b7efa0b8e6bf7fb1db20f6ac9a3c8c9f5",
+    "val": "cb5e3b011b90b97550282b5c83a6eaddbff378f5ec06f30c72a443f91909554a",
+    "test": "05795ac1c79a1eea2ed98f48827e1ca2a92447c197acb0faa466e20102da6279"
+  },
+  "counts": {
+    "train": 712,
+    "val": 89,
+    "test": 89
+  },
+  "manifest_dir": "manifests_v3",
+  "source_sha256": {
+    "data_v3.py": "e1faa6eb25c367a402cb130065402fd917d73f5ba19fea727c8967b8da958749",
+    "eval_v3.py": "c027490d57817dbf9b669a6d174d55253a0dbb9e211d7d4e871899d2bc19305f",
+    "losses_v3.py": "e31bea21f12a5ebae449d35fe3468ed8a5e768b102cbff5067d3e97f6ed9c29b",
+    "metrics_v3.py": "6079e9089a3ea58359381d2e925fae915d0986cb21972ace0ffb825a90924a6d",
+    "model_v3.py": "8f85199d5ffda09f3ff1062dcc5ffca0b2cc06430c5414e23e1513bf71f68694",
+    "train_v3.py": "258796455262a0c33431d13c7730819bedf5551707f3e948dadae1766db9e932"
+  },
+  "python": "3.12.13 (main, Aug  7 2026, 02:26:41) [MSC v.1944 64 bit (AMD64)]",
+  "packages": {
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "numpy": "2.5.4",
+    "Pillow": "13.0.0",
+    "lpips": "0.1.4",
+    "thop": "0.1.1-2209072238",
+    "scikit-image": "0.26.0",
+    "scipy": "1.18.1"
+  }
+}

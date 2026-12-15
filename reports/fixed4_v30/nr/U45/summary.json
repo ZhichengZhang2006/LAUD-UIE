@@ -1,0 +1,35 @@
+{
+  "domain": "U45",
+  "arm": "WA-Full",
+  "selected_epoch": 60,
+  "source_domain": "UIEB",
+  "n": 45,
+  "input_metrics": {
+    "UIQM": 35.20158548495228,
+    "UCIQE": 0.36431914126825593,
+    "Entropy": 6.754971057389088
+  },
+  "metrics": {
+    "UIQM": 42.98952201923567,
+    "UCIQE": 0.4242339688178901,
+    "Entropy": 7.573014306034617
+  },
+  "delta": {
+    "UIQM": 7.787936534283389,
+    "UCIQE": 0.059914827549634175,
+    "Entropy": 0.8180432486455285
+  },
+  "efficiency": {
+    "params": 1872743,
+    "params_M": 1.8727,
+    "gflops_256": 10.6472,
+    "latency_ms_fp32_b1": 46.123,
+    "cudagraph_ms_fp32_b1": 6.163,
+    "peak_vram_MB_b1": 82.77
+  },
+  "checkpoint_sha256": "5878ebc306e567640c99b07a8c53e1f90c8016bd6fd02c84c7e8feb17e4775cb",
+  "manifest_sha256": "b2bf6137423cec11c4e3a84efd5c07bf4d7a477be08afe8a49d8e2836106dd33",
+  "precision": "FP32",
+  "batch_size": 1,
+  "protocol_note": "Standalone local FP32 256x256 PIL bilinear UIQM (Panetta 2016) / UCIQE (Yang 2015) / 8-bit Entropy implementation; external server URanker/NIQE weights are not present locally."
+}

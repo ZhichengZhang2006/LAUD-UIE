@@ -1,5 +1,7 @@
 # LAUD-UIE 3.0 / 3.1 (`WaveAxial-UIE`)
 
+> 2026-12-15 更新　[固定四项复现说明](../experiments/v30_fixed4/README.md) · [五组最新结果](../reports/fixed4_v30/paired_metrics/fixed4.csv) · [模型权重](../weights/fixed4)
+
 `laud_v3/` 是面向高效与高画质水下图像增强（UIE）的新一代纯 PyTorch 原生实现，彻底移除 `mamba_ssm` 平台依赖，在消费级 GPU 与 Colab 上即可训练与高速推理：
 - **v3.0（正式锁定主版本）**：`1.8727M` 参数、`10.65 GFLOPs`、RTX 4060 CUDAGraph 单图 FP32 延迟 **`6.81–7.57 ms`（132–147 FPS）**；UIEB 正式测试 `E70` 达 **`PSNR 24.3113 / SSIM 0.92164 / LPIPS 0.11929 / MSE255 415.91`**，`E60` 达 **`24.3665 / 0.92222 / 0.12005 / 405.18`**；在无参考 `C60 / U45` 上 `UCIQE` 分别达 **`0.38914`** / **`0.42470`**。
 - **v3.1（机理对照版）**：新增 **`GC-PhyRefHead`**、**`LE-AxialAttn`**、`DropPath`、配对 `CutMix` 与 `L_photo / L_ll_color / L_r_lf`；UIEB 120 轮实测已将独立物理分支 `j_phy` 抬升至 **`22.71 dB`**（`+5.37 dB`）、`HF_MSE` 降至 **`0.000216`** 且几乎无后期过拟合，但因 712 张小样本上正则过重导致低频欠拟合（`E100` `23.9138 dB / 0.91806 / 0.12263`），故五域主实验正式锁定 **`--version v3.0`**。
@@ -27,7 +29,7 @@ pytest laud_v3/tests_v3.py -v -s
 python laud_v3/prepare_local_manifests.py --root Dataset --output manifests_v3
 
 # 3. 锁定 v3.0 执行 UIEB 四组消融 / 单域训练（WA-Base, WA+Attn, WA+Attn+HVIWave, WA-Full）
-python laud_v3/train_v3.py --version v3.0 --domain UIEB --arm WA-Full \
+python laud_v3/train_v3.py --version v3.0 --loss original --domain UIEB --arm WA-Full \
   --manifest-dir manifests_v3 --output runs_v3/UIEB_wa/WA-Full \
   --epochs 150 --batch-size 4 --grad-accum 2 --eval-every 10 --seed 42 --cudagraph
 

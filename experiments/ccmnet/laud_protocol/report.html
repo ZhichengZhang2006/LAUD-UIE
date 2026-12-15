@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCM-Net 与 WaveAxial-UIE · 同协议测试</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f6f6;color:#163746;font:15px/1.65 "Microsoft YaHei",sans-serif;margin:0}main{max-width:1160px;margin:auto;padding:36px 22px}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(25px,3vw,35px);letter-spacing:-1px}h2{font-size:21px}header{border-top:4px solid #08776e;padding:20px 0 8px}small{color:#426573;letter-spacing:1px}section{margin:18px 0;padding:22px;background:white;border:1px solid #dae3e6;border-radius:10px}a{color:#006b66}aside{border-left:4px solid #c78030;background:#fff5df;padding:12px 16px;color:#663c13}table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse;white-space:nowrap}td,th{padding:9px 12px;text-align:right;border-bottom:1px solid #e5edef}td:first-child,th:first-child{text-align:left}th{background:#eaf1f2;font-size:13px}tbody tr:hover{background:#f5fafb}.strong{background:#edf8f5;color:#08665a;font-weight:700}.scroll{overflow-x:auto;margin:12px 0}button,select{font:inherit;border:1px solid #a7bcc4;background:white;padding:5px 10px;border-radius:5px;color:#163746;max-width:100%;cursor:pointer}.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}.imgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}figure{margin:0}img{width:100%;aspect-ratio:1;display:block;object-fit:fill}figcaption{font-size:14px;text-align:center;padding:5px}#caption{color:#006c61;font-weight:bold}#headline{font-size:17px;color:#075f5d}footer{font-size:14px;padding-bottom:18px}.hint{font-size:13px;color:#4f6873}button:hover{background:#e0f5ef}
+</style>
+<main>
+<header><small>2026.12.15　/　LAUD-UIE v3.0　/　A100</small>
+<h1>CCM-Net 与 WaveAxial-UIE 同协议测试</h1>
+<p id="headline"></p><p>共 8 组、1,846 条记录。两种模型各固定一份权重，CCM-Net 使用 UIEB 与合成数据混合训练 20,000 步的权重，WaveAxial-UIE 使用 UIEB 上验证选出的第 60 轮权重。训练数据和训练方法不同。</p>
+</header>
+<aside><b>UIEB 存在训练重叠。</b> 测试集 89 张中有 79 张用于 CCM-Net 训练。仅余 10 张可作小样本参考，UIEB 不参与下方四组均值。</aside>
+<section><h2>有参考测试</h2><p>各指标逐图计算。四组等权平均给予各数据集相同权重。WA 指本次同机复测的 WaveAxial-UIE。表中 PSNR 单位为 dB。</p><div id="paired" class="scroll"></div>
+<p class="hint">PSNR、SSIM 越高越好，LPIPS、MSE 越低越好。EUVP-d 按正式清单保留 555 对，去除一对完全重复样本后的结果见汇总 CSV。</p>
+<div class="scroll" id="ci"></div><p class="hint">差值为 CCM-Net 减 WA。按图像对重采样 10,000 次计算 95% 区间，反映样本波动，未覆盖训练种子差异。</p></section>
+<section><h2>逐图查看</h2>
+<div class="bar"><select aria-label="数据集" id="dataset"></select><select aria-label="图像" id="choice"></select>
+<button id="prev">上一张</button><button id="next">下一张</button><label><input type="checkbox" checked id="only">排除训练重叠</label></div>
+<p id="caption"></p><div class="imgs" id="images"></div>
+<p class="hint">输入和参考图按方形显示，指标按 PIL 双线性缩放到 256 × 256 后计算。WA 图片来自项目已有归档。EUVP 无参考组展示归档的 EUVP-s 权重结果，其余为 UIEB 权重。点击图片查看文件。</p></section>
+<section><h2>水下图像质量指标</h2><p>每格依次列出原始输入、CCM-Net 和 WA 的均值。EUVP-s 与 EUVP-d 同时有配对参考，其余三组无参考。单项数值不能代替参考图质量判断。</p>
+<div class="scroll" id="under"></div></section>
+<section><h2>同机推理开销</h2><div class="scroll" id="speed"></div>
+<p class="hint">FP32，batch 1，单次测速。时延受服务器并行负载影响。GFLOPs 沿用项目 THOP 统计，可能漏计函数式算子。</p></section>
+<footer>下载数据　<a href="summary.csv">汇总及分域权重对照</a>　<a href="per_image.csv">逐图结果</a>　<a href="bootstrap.csv">配对区间</a>　<a href="checks.csv">清单与复测核对</a>　<a href="efficiency.csv">效率</a>
+<p>CCM 为本次复现，WA_UIEB 为固定 UIEB 权重，WA_domain 为项目原有各域独立权重归档。C60、U45 归档用 UIEB 权重，EUVP 归档用 EUVP-s 权重。全部结果使用 FP32 浮点输出，保存 PNG 前计算。原图与增强图链接依赖本地仓库目录。</p></footer>
+</main>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id),get=(d,k='CCM')=>data.summary.find(r=>r.dataset===d&&r.model===k),f=(v,n=4)=>v==null?'—':v.toFixed(n);
+const domains=['UFO-120','EUVP-s','EUVP-d','LSUI'],mean='transfer4_macro';
+function table(id,heads,rows){
+ el(id).innerHTML='<table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr class="'+(r[0]==='四组等权'?'strong':'')+'">'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+const a=get(mean),b=get(mean,'WA_UIEB');
+el('headline').textContent='四组跨库测试共 1,322 对。CCM-Net 平均 PSNR 为 '+f(a.PSNR,2)+' dB，WaveAxial-UIE 为 '+f(b.PSNR,2)+' dB。';
+table('paired',['数据集','数量','CCM PSNR ↑','WA PSNR ↑','CCM SSIM ↑','WA SSIM ↑','CCM LPIPS ↓','WA LPIPS ↓','CCM MSE₂₅₅ ↓'],[...domains,mean,'UIEB_unseen','UIEB'].map(d=>{
+ const x=get(d),y=get(d,'WA_UIEB');return [({transfer4_macro:'四组等权',UIEB_unseen:'UIEB 未重叠',UIEB:'UIEB 含重叠'})[d]||d,x.n,...['PSNR','SSIM','LPIPS'].flatMap(k=>[f(x[k]),f(y[k])]),f(x.MSE_255,2)]
+}));
+table('ci',['数据集','PSNR 差值','95% 区间 (dB)','CCM 的 PSNR 更高'],data.bootstrap.filter(r=>r.metric==='PSNR'&&domains.includes(r.dataset)).map(r=>[r.dataset,f(r.CCM_minus_WA,3),f(r.lo,3)+' 至 '+f(r.hi,3),r.ccm_wins+' / '+r.n]));
+table('under',['数据集','数量','UIQM','UCIQE','信息熵'],['EUVP-s','EUVP-d','C60','U45','EUVP'].map(d=>{
+ const x=get(d),y=get(d,'WA_UIEB');return [d,x.n,...['UIQM','UCIQE','Entropy'].map(k=>x[k]===undefined?'—':[x['input_'+k],x[k],y[k]].map(v=>f(v)).join(' / '))]
+}));
+table('speed',['模型','参数量','GFLOPs','常规时延 (ms)','CUDA Graph (ms)','峰值显存 (MiB)'],Object.entries(data.run.efficiency).map(([k,v])=>[k,v.params.toLocaleString(),v.gflops_256,v.latency_ms_fp32_b1,v.cudagraph_ms_fp32_b1,v.peak_vram_MB_b1]));
+let list=[],ds=el('dataset'),sel=el('choice');
+for(const d of [...domains,'UIEB','C60','U45','EUVP']) ds.add(new Option(d,d));
+function display(){
+ const [id,seen,paths,values]=list[sel.selectedIndex],paired=paths.length===4;
+ el('caption').textContent=(seen?'训练重叠 · ':'')+'CCM-Net　'+(paired?['PSNR','SSIM','LPIPS']:['UIQM','UCIQE','信息熵']).map((k,i)=>k+' '+f(values[i])).join('　');
+ el('images').replaceChildren();
+ paths.forEach((p,i)=>{const fig=document.createElement('figure'),cap=document.createElement('figcaption'),link=document.createElement('a'),img=new Image();cap.textContent=['输入','CCM-Net',ds.value==='EUVP'?'WA · EUVP-s 权重':'WA · UIEB 权重','参考图'][i];img.alt=cap.textContent;img.src=link.href=p;link.target='_blank';link.append(img);fig.append(link,cap);el('images').append(fig)})
+}
+function populate(){
+ el('only').disabled=ds.value!=='UIEB';list=data.gallery[ds.value].filter(r=>!r[1]||!el('only').checked);sel.replaceChildren();
+ list.forEach((r,i)=>sel.add(new Option((i+1)+' / '+list.length+' · '+r[0],i)));display()
+}
+ds.onchange=el('only').onchange=populate;sel.onchange=display;
+for(const [key,dir] of [['next',1],['prev',-1]]) el(key).onclick=()=>{sel.selectedIndex=(sel.selectedIndex+dir+list.length)%list.length;display()};
+populate()
+</script></html>
