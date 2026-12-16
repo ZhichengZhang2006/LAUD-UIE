@@ -58,29 +58,151 @@ def haar_idwt(ll: Tensor, hf: Tensor) -> Tensor:
     return F.conv_transpose2d(y, weight, stride=2, groups=c)
 
 
+def _polar_from_rgb_like(
+    q: Tensor,
+    intensity: Tensor,
+    alpha: Tensor | float = 1.0,
+    beta: Tensor | float = 1.0,
+) -> tuple[Tensor, Tensor]:
+    """Compute singularity-free polar chrominance (H, V) from positive RGB-like tensor q."""
+    r, g, b = q[:, 0:1], q[:, 1:2], q[:, 2:3]
+    q_max = q.amax(dim=1, keepdim=True)
+    q_min = q.amin(dim=1, keepdim=True)
+    delta = (q_max - q_min).clamp_min(0.0)
+    sat = delta / (q_max + 1e-6)
+    denom = delta.clamp_min(1e-6)
+
+    h_r = ((g - b) / denom) % 6.0
+    h_g = (b - r) / denom + 2.0
+    h_b = (r - g) / denom + 4.0
+    is_r = q_max == r
+    is_g = (~is_r) & (q_max == g)
+    hue = torch.where(is_r, h_r, torch.where(is_g, h_g, h_b)) / 6.0
+
+    sin_i = torch.sin(0.5 * math.pi * intensity.clamp(0.0, 1.0))
+    if isinstance(alpha, (int, float)) and alpha == 1.0:
+        env = sin_i
+    else:
+        env = sin_i.clamp_min(1e-6).pow(alpha)
+    rho = sat * env * beta
+    ang = (2.0 * math.pi) * hue
+    return rho * torch.cos(ang), rho * torch.sin(ang)
+
+
 def rgb_to_hvi_features(x: Tensor) -> Tensor:
     """Convert RGB in [0,1] to 6-channel [R, G, B, I, H, V] in FP32 (zero NaN/Inf)."""
     with torch.autocast(device_type=x.device.type, enabled=False):
         xf = x.float().clamp(0.0, 1.0)
-        r, g, b = xf[:, 0:1], xf[:, 1:2], xf[:, 2:3]
         c_max = xf.amax(dim=1, keepdim=True)
-        c_min = xf.amin(dim=1, keepdim=True)
-        delta = (c_max - c_min).clamp_min(0.0)
-        sat = delta / (c_max + 1e-6)
-        denom = delta.clamp_min(1e-6)
-
-        h_r = ((g - b) / denom) % 6.0
-        h_g = (b - r) / denom + 2.0
-        h_b = (r - g) / denom + 4.0
-        is_r = c_max == r
-        is_g = (~is_r) & (c_max == g)
-        hue = torch.where(is_r, h_r, torch.where(is_g, h_g, h_b)) / 6.0
-
-        k_hvi = torch.sin(0.5 * math.pi * c_max) * sat
-        ang = (2.0 * math.pi) * hue
-        h_pol = k_hvi * torch.cos(ang)
-        v_pol = k_hvi * torch.sin(ang)
+        h_pol, v_pol = _polar_from_rgb_like(xf, c_max, alpha=1.0, beta=1.0)
         return torch.cat((xf, c_max, h_pol, v_pol), dim=1).to(x.dtype)
+
+
+class LearnableHVI(nn.Module):
+    """CVPR 2025 HVI baseline with a global learnable compression exponent alpha."""
+
+    def __init__(self, alpha_init: float = 0.2):
+        super().__init__()
+        init_val = max(0.01, float(alpha_init) - 0.05)
+        raw = math.log(math.expm1(init_val))
+        self.raw_alpha = nn.Parameter(torch.tensor(raw, dtype=torch.float32))
+
+    @property
+    def alpha(self) -> Tensor:
+        return F.softplus(self.raw_alpha) + 0.05
+
+    def forward(self, x: Tensor) -> tuple[Tensor, Tensor | None]:
+        with torch.autocast(device_type=x.device.type, enabled=False):
+            xf = x.float().clamp(0.0, 1.0)
+            c_max = xf.amax(dim=1, keepdim=True)
+            h_pol, v_pol = _polar_from_rgb_like(xf, c_max, alpha=self.alpha, beta=1.0)
+            hvi3 = torch.cat((c_max, h_pol, v_pol), dim=1).to(x.dtype)
+            return hvi3, None
+
+
+class BackscatterAnchoredHVI(nn.Module):
+    """Scheme A (BA-HVI): Backscatter-Anchored & Attenuation-Aware Polar HVI.
+
+    Properties (strictly FP32):
+    - Zero-initialized veil logits -> b_hat = (1/3, 1/3, 1/3) at init (reduces to standard HVI).
+    - Exact zero-chroma veiling fixed point: x = kappa * b_hat => (H_ba, V_ba) = (0, 0).
+    - Pixel-wise dual-factor envelope: alpha(p) (dark noise) and beta(p) (attenuation/veil).
+    """
+
+    def __init__(self, veil_stride: int = 16):
+        super().__init__()
+        self.veil_stride = veil_stride
+        self.veil_spatial = nn.Sequential(
+            nn.Conv2d(3, 16, 1, bias=True),
+            nn.SiLU(inplace=True),
+            nn.Conv2d(16, 16, 3, padding=1, groups=16, bias=True),
+            nn.SiLU(inplace=True),
+            nn.Conv2d(16, 3, 1, bias=True),
+        )
+        nn.init.zeros_(self.veil_spatial[-1].weight)
+        nn.init.zeros_(self.veil_spatial[-1].bias)
+
+        self.veil_global = nn.Sequential(
+            nn.AdaptiveAvgPool2d(1),
+            nn.Conv2d(3, 16, 1, bias=True),
+            nn.SiLU(inplace=True),
+            nn.Conv2d(16, 3, 1, bias=True),
+        )
+        nn.init.zeros_(self.veil_global[-1].weight)
+        nn.init.zeros_(self.veil_global[-1].bias)
+
+        self.env_net = nn.Sequential(
+            nn.Conv2d(7, 12, 1, bias=True),
+            nn.SiLU(inplace=True),
+            nn.Conv2d(12, 12, 3, padding=1, groups=12, bias=True),
+            nn.SiLU(inplace=True),
+            nn.Conv2d(12, 2, 1, bias=True),
+        )
+        nn.init.zeros_(self.env_net[-1].weight)
+        nn.init.zeros_(self.env_net[-1].bias)
+
+    def forward(self, x: Tensor) -> tuple[Tensor, Tensor]:
+        with torch.autocast(device_type=x.device.type, enabled=False):
+            xf = x.float().clamp(0.0, 1.0)
+            _, _, h, w = xf.shape
+            size = (max(1, math.ceil(h / self.veil_stride)), max(1, math.ceil(w / self.veil_stride)))
+            v_low = self.veil_spatial(F.adaptive_avg_pool2d(xf, size))
+            v_up = F.interpolate(v_low, size=(h, w), mode='bilinear', align_corners=False)
+            b_logits = v_up + self.veil_global(xf)
+            b_hat = F.softmax(b_logits, dim=1).clamp(0.05, 0.90)
+
+            # Scale-invariant backscatter-normalized ratios (zero clipping!)
+            q = (xf + 1e-4) / (b_hat + 1e-4)
+            c_max = xf.amax(dim=1, keepdim=True)
+            c_min = xf.amin(dim=1, keepdim=True)
+            min_ratio = c_min / (c_max + 1e-4)
+
+            env = self.env_net(torch.cat((xf, b_hat, min_ratio), dim=1))
+            # softplus(0.4328) + 0.1 ~= 1.0 at initialization
+            alpha = F.softplus(env[:, 0:1] + 0.4328) + 0.1
+            beta = torch.sigmoid(env[:, 1:2] + 3.0)
+
+            h_ba, v_ba = _polar_from_rgb_like(q, c_max, alpha=alpha, beta=beta)
+            hvi3 = torch.cat((c_max, h_ba, v_ba), dim=1).to(x.dtype)
+            return hvi3, b_hat.to(x.dtype)
+
+
+class GatedRGBHVIStem(nn.Module):
+    """Scheme B.1: Dual-branch spatial gated fusion of RGB and Polar HVI features."""
+
+    def __init__(self, c_out: int):
+        super().__init__()
+        self.rgb_proj = nn.Conv2d(3, c_out, 3, padding=1, bias=True)
+        self.hvi_proj = nn.Conv2d(3, c_out, 3, padding=1, bias=True)
+        self.gate = nn.Conv2d(c_out * 2, c_out, 1, bias=True)
+        nn.init.zeros_(self.gate.weight)
+        nn.init.zeros_(self.gate.bias)
+
+    def forward(self, x: Tensor, hvi3: Tensor) -> Tensor:
+        f_rgb = self.rgb_proj(x)
+        f_hvi = self.hvi_proj(hvi3)
+        g = torch.sigmoid(self.gate(torch.cat((f_rgb, f_hvi), dim=1)))
+        return f_rgb + g * f_hvi
 
 
 class DropPath(nn.Module):
@@ -269,28 +391,57 @@ class PixelShuffleUp(nn.Module):
 
 
 class WaveSkipFuse(nn.Module):
-    """Lightweight Wavelet-Gated Skip Fusion:
+    """Lightweight Wavelet-Gated Skip Fusion (with optional Scheme B HVI-WaveSkip):
     Splits encoder skip via Haar DWT into LL (color cast) & HF (edges),
-    applies decoder-conditioned FiLM to LL, reconstructs via Haar IDWT, and fuses.
+    applies decoder (+ optional multi-scale HVI LL) conditioned FiLM to LL,
+    optionally applies sign-preserving intensity-gated calibration to HF,
+    reconstructs via Haar IDWT, and fuses.
     """
 
-    def __init__(self, ch: int):
+    def __init__(self, ch: int, hvi_cond: bool = False, use_hf_gate: bool = False):
         super().__init__()
+        self.hvi_cond = hvi_cond
+        film_in = ch * 2 + (3 if hvi_cond else 0)
         self.film = nn.Sequential(
-            nn.Conv2d(ch * 2, ch, 1, bias=True),
+            nn.Conv2d(film_in, ch, 1, bias=True),
             nn.SiLU(inplace=True),
             nn.Conv2d(ch, ch * 2, 1, bias=True),
         )
         nn.init.zeros_(self.film[-1].weight)
         nn.init.zeros_(self.film[-1].bias)
+        self.hf_gate = None
+        if use_hf_gate:
+            self.hf_gate = nn.Sequential(
+                nn.Conv2d(3, 8, 1, bias=True),
+                nn.SiLU(inplace=True),
+                nn.Conv2d(8, 3, 1, bias=True),
+            )
+            nn.init.zeros_(self.hf_gate[-1].weight)
+            nn.init.zeros_(self.hf_gate[-1].bias)
         self.fuse = nn.Conv2d(ch * 2, ch, 1, bias=False)
 
-    def forward(self, d: Tensor, skip: Tensor) -> Tensor:
+    def forward(
+        self,
+        d: Tensor,
+        skip: Tensor,
+        hvi_ll: Tensor | None = None,
+        hvi_i_hf: Tensor | None = None,
+    ) -> Tensor:
         ll, hf = haar_dwt(skip)
         d_half = F.avg_pool2d(d, kernel_size=2, stride=2)
-        s, b = self.film(torch.cat((ll, d_half), dim=1)).chunk(2, dim=1)
+        if self.hvi_cond and hvi_ll is not None:
+            film_in = torch.cat((ll, d_half, hvi_ll.to(ll.dtype)), dim=1)
+        else:
+            film_in = torch.cat((ll, d_half), dim=1)
+        s, b = self.film(film_in).chunk(2, dim=1)
         ll_clean = (1.0 + torch.tanh(s)) * ll + b
-        e_clean = haar_idwt(ll_clean, hf)
+        if self.hf_gate is not None and hvi_i_hf is not None:
+            g = 1.0 + 0.5 * torch.tanh(self.hf_gate(hvi_i_hf.to(hf.dtype)))
+            hf_lh, hf_hl, hf_hh = hf.chunk(3, dim=1)
+            hf_clean = torch.cat((hf_lh * g[:, 0:1], hf_hl * g[:, 1:2], hf_hh * g[:, 2:3]), dim=1)
+        else:
+            hf_clean = hf
+        e_clean = haar_idwt(ll_clean, hf_clean)
         return self.fuse(torch.cat((d, e_clean), dim=1))
 
 
@@ -312,10 +463,12 @@ class PhyRefHead(nn.Module):
         field_stride: int = 8,
         hidden: int = 48,
         ctx_channels: int = 0,
+        hvi_ctx_channels: int = 0,
     ):
         super().__init__()
         self.use_phy = use_phy
         self.field_stride = field_stride
+        self.hvi_ctx_channels = hvi_ctx_channels
         self.spatial = nn.Sequential(
             nn.Conv2d(channels, channels, 3, padding=1, bias=True),
             nn.SiLU(inplace=True),
@@ -331,8 +484,10 @@ class PhyRefHead(nn.Module):
                 nn.Conv2d(ctx_channels, 32, 1, bias=True),
                 nn.SiLU(inplace=True),
             )
-            field_in = channels + 32
+            field_in = field_in + 32
             scene_mid = 24
+        if use_phy and hvi_ctx_channels > 0:
+            field_in = field_in + hvi_ctx_channels
 
         self.scene = nn.Sequential(
             nn.AdaptiveAvgPool2d(1),
@@ -355,7 +510,13 @@ class PhyRefHead(nn.Module):
             nn.init.zeros_(self.field[-1].weight)
             nn.init.zeros_(self.field[-1].bias)
 
-    def forward(self, x: Tensor, features: Tensor, ctx: Tensor | None = None) -> dict[str, Tensor]:
+    def forward(
+        self,
+        x: Tensor,
+        features: Tensor,
+        ctx: Tensor | None = None,
+        hvi_ctx: Tensor | None = None,
+    ) -> dict[str, Tensor]:
         with torch.autocast(device_type=x.device.type, enabled=False):
             xf = x.float()
             ff = features.float()
@@ -373,17 +534,26 @@ class PhyRefHead(nn.Module):
                 }
 
             size = (math.ceil(h / self.field_stride), math.ceil(w / self.field_stride))
-            if self.ctx_proj is not None and ctx is not None:
+            parts = [F.adaptive_avg_pool2d(ff, size)]
+            has_d4 = self.ctx_proj is not None and ctx is not None
+            if has_d4:
                 cf = self.ctx_proj(ctx.float())
                 if cf.shape[-2:] != size:
                     cf = F.adaptive_avg_pool2d(cf, size)
-                fused_low = torch.cat((F.adaptive_avg_pool2d(ff, size), cf), dim=1)
+                parts.append(cf)
+            has_hvi = self.hvi_ctx_channels > 0 and hvi_ctx is not None
+            if has_hvi:
+                hf_low = F.adaptive_avg_pool2d(hvi_ctx.float(), size)
+                parts.append(hf_low)
+
+            if has_d4 or has_hvi:
+                fused_low = torch.cat(parts, dim=1)
                 b0 = self.scene(fused_low).expand_as(xf)
                 low = self.field(fused_low)
-                r_hf = r_raw - r_raw.mean(dim=(-2, -1), keepdim=True)
+                r_hf = r_raw - r_raw.mean(dim=(-2, -1), keepdim=True) if has_d4 else r_raw
             else:
                 b0 = self.scene(ff).expand_as(xf)
-                low = self.field(F.adaptive_avg_pool2d(ff, size))
+                low = self.field(parts[0])
                 r_hf = r_raw
 
             tv = total_variation(low) if self.training else xf.new_zeros(())
@@ -422,6 +592,11 @@ class ModelV3Config:
     use_qkv_dw: bool = True
     use_d4_phy: bool = True
     drop_path: float = 0.10
+    hvi_mode: str = 'fixed'  # none | fixed | learnable | ba
+    use_gated_stem: bool = False
+    use_hvi_wave_skip: bool = False
+    use_hvi_hf_gate: bool = False
+    use_hvi_phy_head: bool = False
 
 
 class WaveAxialUIE(nn.Module):
@@ -431,10 +606,23 @@ class WaveAxialUIE(nn.Module):
         super().__init__()
         self.cfg = cfg
         c1, c2, c3, c4, c5 = cfg.channels
-        in_ch = 6 if cfg.use_hvi_stem else 3
+        eff_hvi_mode = cfg.hvi_mode if cfg.use_hvi_stem else 'none'
+        self.eff_hvi_mode = eff_hvi_mode
+
+        self.hvi_encoder: nn.Module | None = None
+        if eff_hvi_mode == 'learnable':
+            self.hvi_encoder = LearnableHVI(alpha_init=0.2)
+        elif eff_hvi_mode == 'ba':
+            self.hvi_encoder = BackscatterAnchoredHVI(veil_stride=16)
+
+        if eff_hvi_mode != 'none' and cfg.use_gated_stem:
+            self.stem: nn.Module = GatedRGBHVIStem(c1)
+        else:
+            in_ch = 6 if eff_hvi_mode != 'none' else 3
+            self.stem = nn.Conv2d(in_ch, c1, 3, padding=1, bias=True)
+
         dp = [cfg.drop_path * i / 5.0 for i in range(6)] if cfg.drop_path > 0 else [0.0] * 6
 
-        self.stem = nn.Conv2d(in_ch, c1, 3, padding=1, bias=True)
         self.enc1 = DenseResBlock(c1, strip=False)
         self.down1 = HaarDownsample(c1, c2)
 
@@ -463,8 +651,11 @@ class WaveAxialUIE(nn.Module):
         else:
             self.bottleneck = nn.Sequential(DenseResBlock(c5), DenseResBlock(c5))
 
+        hvi_skip = cfg.use_hvi_wave_skip and eff_hvi_mode != 'none'
+        hvi_hf = cfg.use_hvi_hf_gate and hvi_skip
+
         self.up4 = PixelShuffleUp(c5, c4)
-        self.skip4 = WaveSkipFuse(c4) if cfg.use_wave_skip else nn.Conv2d(c4 * 2, c4, 1, bias=False)
+        self.skip4 = WaveSkipFuse(c4, hvi_cond=hvi_skip, use_hf_gate=hvi_hf) if cfg.use_wave_skip else nn.Conv2d(c4 * 2, c4, 1, bias=False)
         self.dec4 = (
             AxialAttnBlock(c4, cfg.axial_heads, use_qkv_dw=cfg.use_qkv_dw, drop_path=dp[4])
             if cfg.use_axial_attn
@@ -472,7 +663,7 @@ class WaveAxialUIE(nn.Module):
         )
 
         self.up3 = PixelShuffleUp(c4, c3)
-        self.skip3 = WaveSkipFuse(c3) if cfg.use_wave_skip else nn.Conv2d(c3 * 2, c3, 1, bias=False)
+        self.skip3 = WaveSkipFuse(c3, hvi_cond=hvi_skip, use_hf_gate=hvi_hf) if cfg.use_wave_skip else nn.Conv2d(c3 * 2, c3, 1, bias=False)
         self.dec3 = (
             AxialAttnBlock(c3, cfg.axial_heads, use_qkv_dw=cfg.use_qkv_dw, drop_path=dp[5])
             if cfg.use_axial_attn
@@ -480,36 +671,90 @@ class WaveAxialUIE(nn.Module):
         )
 
         self.up2 = PixelShuffleUp(c3, c2)
-        self.skip2 = WaveSkipFuse(c2) if cfg.use_wave_skip else nn.Conv2d(c2 * 2, c2, 1, bias=False)
+        self.skip2 = WaveSkipFuse(c2, hvi_cond=hvi_skip, use_hf_gate=hvi_hf) if cfg.use_wave_skip else nn.Conv2d(c2 * 2, c2, 1, bias=False)
         self.dec2 = DenseResBlock(c2, strip=True)
 
         self.up1 = PixelShuffleUp(c2, c1)
-        self.skip1 = WaveSkipFuse(c1) if cfg.use_wave_skip else nn.Conv2d(c1 * 2, c1, 1, bias=False)
+        self.skip1 = WaveSkipFuse(c1, hvi_cond=hvi_skip, use_hf_gate=hvi_hf) if cfg.use_wave_skip else nn.Conv2d(c1 * 2, c1, 1, bias=False)
         self.dec1 = DenseResBlock(c1, strip=False)
 
         ctx_ch = c4 if (cfg.use_phy_head and cfg.use_d4_phy) else 0
-        self.head = PhyRefHead(c1, use_phy=cfg.use_phy_head, field_stride=cfg.field_stride, ctx_channels=ctx_ch)
+        hvi_ctx_ch = 6 if (cfg.use_phy_head and cfg.use_hvi_phy_head and eff_hvi_mode != 'none') else 0
+        self.head = PhyRefHead(
+            c1,
+            use_phy=cfg.use_phy_head,
+            field_stride=cfg.field_stride,
+            ctx_channels=ctx_ch,
+            hvi_ctx_channels=hvi_ctx_ch,
+        )
 
-    def _fuse(self, mod: nn.Module, d: Tensor, skip: Tensor) -> Tensor:
+    def _compute_hvi(self, x: Tensor) -> tuple[Tensor | None, Tensor | None]:
+        if self.eff_hvi_mode == 'none':
+            return None, None
+        if self.eff_hvi_mode == 'fixed':
+            return rgb_to_hvi_features(x)[:, 3:6], None
+        assert self.hvi_encoder is not None
+        return self.hvi_encoder(x)
+
+    def _fuse(
+        self,
+        mod: nn.Module,
+        d: Tensor,
+        skip: Tensor,
+        hvi_ll: Tensor | None = None,
+        hvi_i_hf: Tensor | None = None,
+    ) -> Tensor:
         if isinstance(mod, WaveSkipFuse):
-            return mod(d, skip)
+            return mod(d, skip, hvi_ll=hvi_ll, hvi_i_hf=hvi_i_hf)
         return mod(torch.cat((d, skip), dim=1))
 
     def forward(self, x: Tensor, aux: bool = False):
-        stem_in = rgb_to_hvi_features(x) if self.cfg.use_hvi_stem else x
-        e1 = self.enc1(self.stem(stem_in))
+        hvi3, b_hat = self._compute_hvi(x)
+        if isinstance(self.stem, GatedRGBHVIStem):
+            assert hvi3 is not None
+            s0 = self.stem(x, hvi3)
+        elif hvi3 is not None:
+            s0 = self.stem(torch.cat((x, hvi3), dim=1))
+        else:
+            s0 = self.stem(x)
+
+        e1 = self.enc1(s0)
         e2 = self.enc2(self.down1(e1))
         e3 = self.enc3(self.down2(e2))
         e4 = self.enc4(self.down3(e3))
         z = self.bottleneck(self.down4(e4))
 
-        d4 = self.dec4(self._fuse(self.skip4, self.up4(z), e4))
-        d3 = self.dec3(self._fuse(self.skip3, self.up3(d4), e3))
-        d2 = self.dec2(self._fuse(self.skip2, self.up2(d3), e2))
-        d1 = self.dec1(self._fuse(self.skip1, self.up1(d2), e1))
+        hvi_lls: tuple[Tensor | None, ...] = (None, None, None, None)
+        hvi_ihfs: tuple[Tensor | None, ...] = (None, None, None, None)
+        if self.cfg.use_hvi_wave_skip and hvi3 is not None:
+            p1_ll, p1_hf = haar_dwt(hvi3)
+            p2_ll, p2_hf = haar_dwt(p1_ll)
+            p3_ll, p3_hf = haar_dwt(p2_ll)
+            p4_ll, p4_hf = haar_dwt(p3_ll)
+            hvi_lls = (p1_ll * 0.5, p2_ll * 0.25, p3_ll * 0.125, p4_ll * 0.0625)
+            if self.cfg.use_hvi_hf_gate:
+                hvi_ihfs = (
+                    p1_hf[:, 0::3].abs(),
+                    p2_hf[:, 0::3].abs() * 0.5,
+                    p3_hf[:, 0::3].abs() * 0.25,
+                    p4_hf[:, 0::3].abs() * 0.125,
+                )
+
+        d4 = self.dec4(self._fuse(self.skip4, self.up4(z), e4, hvi_lls[3], hvi_ihfs[3]))
+        d3 = self.dec3(self._fuse(self.skip3, self.up3(d4), e3, hvi_lls[2], hvi_ihfs[2]))
+        d2 = self.dec2(self._fuse(self.skip2, self.up2(d3), e2, hvi_lls[1], hvi_ihfs[1]))
+        d1 = self.dec1(self._fuse(self.skip1, self.up1(d2), e1, hvi_lls[0], hvi_ihfs[0]))
 
         ctx = d4 if (self.cfg.use_phy_head and self.cfg.use_d4_phy) else None
-        out = self.head(x, d1, ctx=ctx)
+        hvi_ctx = None
+        if self.cfg.use_phy_head and self.cfg.use_hvi_phy_head and hvi3 is not None:
+            b_ctx = b_hat if b_hat is not None else torch.full_like(x, 1.0 / 3.0)
+            hvi_ctx = torch.cat((hvi3, b_ctx), dim=1)
+        out = self.head(x, d1, ctx=ctx, hvi_ctx=hvi_ctx)
+        if aux and b_hat is not None:
+            out['b_hat'] = b_hat
+        if aux and hvi3 is not None:
+            out['hvi'] = hvi3
         return out if aux else out['image']
 
 
@@ -525,5 +770,10 @@ def build_v3_model(cfg: dict | ModelV3Config | None = None) -> WaveAxialUIE:
         norm.setdefault('use_qkv_dw', False)
         norm.setdefault('use_d4_phy', False)
         norm.setdefault('drop_path', 0.0)
+        norm.setdefault('hvi_mode', 'fixed')
+        norm.setdefault('use_gated_stem', False)
+        norm.setdefault('use_hvi_wave_skip', False)
+        norm.setdefault('use_hvi_hf_gate', False)
+        norm.setdefault('use_hvi_phy_head', False)
         mcfg = ModelV3Config(**norm)
     return WaveAxialUIE(mcfg)

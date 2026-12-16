@@ -9,9 +9,17 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from eval_nr_v3 import compute_entropy, compute_uciqe, compute_uiqm
-from losses_v3 import DualDomainLoss, LossV3Config, ssim_gaussian
+from losses_v3 import DualDomainLoss, LossV3Config, polar_hvi_loss, ssim_gaussian
 from metrics_v3 import profile_efficiency
-from model_v3 import ModelV3Config, build_v3_model, haar_dwt, haar_idwt, rgb_to_hvi_features
+from model_v3 import (
+    BackscatterAnchoredHVI,
+    LearnableHVI,
+    ModelV3Config,
+    build_v3_model,
+    haar_dwt,
+    haar_idwt,
+    rgb_to_hvi_features,
+)
 from train_v3 import apply_cutmix, resolve_version_preset
 
 
@@ -211,6 +219,108 @@ def test_v30_locked_preset_exact_params():
     assert lcfg.photo_weight == 0.0 and vcfg['cutmix_prob'] == 0.0
     m = build_v3_model(mcfg)
     assert sum(p.numel() for p in m.parameters()) == 1872743
+
+
+def test_bahvi_propositions_and_identity_init():
+    # Proposition 2: Pure backscatter scalar multiple x = kappa * b_hat -> (H_ba, V_ba) == (0, 0)
+    ba = BackscatterAnchoredHVI(veil_stride=16).eval()
+    with torch.no_grad():
+        # Set non-neutral green-cyan water veil b_hat = softmax([0, 1.5, 1.2])
+        ba.veil_global[-1].bias.copy_(torch.tensor([0.0, 1.5, 1.2]))
+        b_target = torch.softmax(torch.tensor([0.0, 1.5, 1.2]), dim=0).clamp(0.05, 0.90)
+        x_veil = (0.9 * b_target).view(1, 3, 1, 1).expand(1, 3, 32, 32).contiguous()
+        hvi3, b_hat = ba(x_veil)
+        torch.testing.assert_close(b_hat[:, :, 0, 0], b_target.view(1, 3), atol=1e-5, rtol=1e-5)
+        assert hvi3[:, 1:3].abs().max().item() < 1e-4, f'Expected zero chroma on veil, got {hvi3[:, 1:3].abs().max()}'
+
+    # Proposition 3: At init, b_hat == (1/3, 1/3, 1/3) and all schemes keep exact identity output
+    torch.manual_seed(7)
+    x = 0.1 + 0.8 * torch.rand(2, 3, 64, 64)
+    for ver in ('v3.0-rgb', 'v3.0-stdhvi', 'v3.0-bahvi', 'v3.0-bahvi-skip', 'v3.0-bahvi-skip-strict', 'v3.0-bahvi-full'):
+        mcfg, _, _ = resolve_version_preset(ver, 'WA-Full', loss='trio-lab')
+        m = build_v3_model(mcfg).eval()
+        out = m(x, aux=True)
+        torch.testing.assert_close(out['image'], x, atol=1e-6, rtol=1e-6)
+        if ver.startswith('v3.0-bahvi'):
+            assert 'b_hat' in out
+            torch.testing.assert_close(out['b_hat'], torch.full_like(x, 1.0 / 3.0), atol=1e-6, rtol=1e-6)
+
+
+def test_fixed4_published_checkpoint_compat():
+    ckpt_path = Path(__file__).resolve().parent.parent / 'weights' / 'fixed4' / 'UIEB.pt'
+    if ckpt_path.is_file():
+        ck = torch.load(ckpt_path, map_location='cpu', weights_only=False)
+        m = build_v3_model(ck['model_config']).eval()
+        m.load_state_dict(ck['weights'], strict=True)
+        x = torch.rand(1, 3, 64, 64)
+        with torch.inference_mode():
+            y = m(x)
+        assert y.shape == x.shape and torch.isfinite(y).all()
+
+
+def test_polar_hvi_loss_singularity_free():
+    # Zero / gray / random tensors must produce finite loss & finite gradients
+    for x0 in (torch.zeros(1, 3, 32, 32), torch.full((1, 3, 32, 32), 0.5), torch.rand(2, 3, 32, 32)):
+        x = x0.clone().requires_grad_(True)
+        y = torch.rand_like(x0)
+        l = polar_hvi_loss(x, y)
+        assert torch.isfinite(l)
+        l.backward()
+        assert torch.isfinite(x.grad).all()
+    same = torch.rand(2, 3, 32, 32)
+    assert polar_hvi_loss(same, same).item() < 1e-5
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason='CUDA required')
+@pytest.mark.parametrize('ver,loss_name', [
+    ('v3.0-stdhvi', 'trio-lab'),
+    ('v3.0-bahvi', 'trio-lab'),
+    ('v3.0-bahvi-skip', 'trio-lab'),
+    ('v3.0-bahvi-full', 'trio-lab'),
+    ('v3.0-bahvi-full', 'trio-phvi'),
+])
+def test_bahvi_cuda_bf16_cudagraph_and_efficiency(ver, loss_name):
+    mcfg, lcfg, _ = resolve_version_preset(ver, 'WA-Full', loss=loss_name)
+    m = build_v3_model(mcfg).cuda().train()
+    crit = DualDomainLoss(lcfg).cuda()
+    opt = torch.optim.AdamW(m.parameters(), lr=3e-4, fused=True)
+    sx = torch.rand(4, 3, 256, 256, device='cuda')
+    sy = torch.rand(4, 3, 256, 256, device='cuda')
+    s_lp = torch.tensor(1.0, device='cuda', dtype=torch.float32)
+
+    s = torch.cuda.Stream()
+    s.wait_stream(torch.cuda.current_stream())
+    with torch.cuda.stream(s):
+        for _ in range(3):
+            opt.zero_grad(set_to_none=False)
+            with torch.autocast('cuda', dtype=torch.bfloat16):
+                out = m(sx, aux=True)
+            loss, stats = crit(out, sy, s_lp)
+            (loss * 0.5).backward()
+            opt.step()
+    torch.cuda.current_stream().wait_stream(s)
+
+    opt.zero_grad(set_to_none=False)
+    g = torch.cuda.CUDAGraph()
+    with torch.cuda.graph(g):
+        with torch.autocast('cuda', dtype=torch.bfloat16):
+            out = m(sx, aux=True)
+        loss, stats = crit(out, sy, s_lp)
+        (loss * 0.5).backward()
+    g.replay()
+    torch.cuda.synchronize()
+    assert torch.isfinite(stats['loss'])
+    for name, p in m.named_parameters():
+        if p.requires_grad:
+            assert p.grad is not None and torch.isfinite(p.grad).all(), f'{ver}: bad grad on {name}'
+
+    if ver == 'v3.0-bahvi-full' and loss_name == 'trio-lab':
+        eff = profile_efficiency(m.eval(), 'cuda', 256)
+        print(f'\n[{ver} Efficiency] {eff}')
+        assert eff['params_M'] <= 2.0, f'Too many params: {eff}'
+        if eff['gflops_256'] is not None:
+            assert eff['gflops_256'] <= 11.2, f'Too many GFLOPs: {eff}'
+        assert eff['cudagraph_ms_fp32_b1'] is not None and eff['cudagraph_ms_fp32_b1'] <= 9.0, f'Too slow: {eff}'
 
 
 def test_nr_metrics_finite_and_bounded():

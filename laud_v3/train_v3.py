@@ -51,33 +51,94 @@ ARM_PRESETS = {
 }
 
 
+_V30_LOSS_FULL = {
+    'charb_weight': 1.0,
+    'mse_weight': 0.15,
+    'ssim_weight': 0.25,
+    'fft_weight': 0.05,
+    'lab_weight': 0.02,
+    'lpips_weight': 0.025,
+    'lpips_start_epoch': 20,
+    'lpips_ramp_epochs': 20,
+    'photo_weight': 0.0,
+    'll_color_weight': 0.0,
+    'r_lf_weight': 0.0,
+    'tv_weight': 5e-4,
+    'range_weight': 0.01,
+    'phvi_weight': 0.0,
+}
+
+_V30_TRAIN = {
+    'loss_full': _V30_LOSS_FULL,
+    'lr': 3e-4,
+    'weight_decay': 1e-4,
+    'drop_path': 0.0,
+    'cutmix_prob': 0.0,
+    'ema_decay': 0.998,
+    'betas': (0.9, 0.99),
+}
+
+_V30_BASE_MODEL = {
+    'use_qkv_dw': False,
+    'use_d4_phy': False,
+    'drop_path': 0.0,
+    'hvi_mode': 'fixed',
+    'use_gated_stem': False,
+    'use_hvi_wave_skip': False,
+    'use_hvi_hf_gate': False,
+    'use_hvi_phy_head': False,
+}
+
 VERSION_DEFAULTS = {
     'v3.0': {
-        'model': {'use_qkv_dw': False, 'use_d4_phy': False, 'drop_path': 0.0},
-        'loss_full': {
-            'charb_weight': 1.0,
-            'mse_weight': 0.15,
-            'ssim_weight': 0.25,
-            'fft_weight': 0.05,
-            'lab_weight': 0.02,
-            'lpips_weight': 0.025,
-            'lpips_start_epoch': 20,
-            'lpips_ramp_epochs': 20,
-            'photo_weight': 0.0,
-            'll_color_weight': 0.0,
-            'r_lf_weight': 0.0,
-            'tv_weight': 5e-4,
-            'range_weight': 0.01,
+        'model': dict(_V30_BASE_MODEL),
+        **_V30_TRAIN,
+    },
+    'v3.0-rgb': {
+        'model': {**_V30_BASE_MODEL, 'hvi_mode': 'none'},
+        **_V30_TRAIN,
+    },
+    'v3.0-stdhvi': {
+        'model': {**_V30_BASE_MODEL, 'hvi_mode': 'learnable'},
+        **_V30_TRAIN,
+    },
+    'v3.0-bahvi': {
+        'model': {**_V30_BASE_MODEL, 'hvi_mode': 'ba'},
+        **_V30_TRAIN,
+    },
+    'v3.0-bahvi-skip': {
+        'model': {
+            **_V30_BASE_MODEL,
+            'hvi_mode': 'ba',
+            'use_gated_stem': True,
+            'use_hvi_wave_skip': True,
+            'use_hvi_hf_gate': True,
         },
-        'lr': 3e-4,
-        'weight_decay': 1e-4,
-        'drop_path': 0.0,
-        'cutmix_prob': 0.0,
-        'ema_decay': 0.998,
-        'betas': (0.9, 0.99),
+        **_V30_TRAIN,
+    },
+    'v3.0-bahvi-skip-strict': {
+        'model': {
+            **_V30_BASE_MODEL,
+            'hvi_mode': 'ba',
+            'use_gated_stem': True,
+            'use_hvi_wave_skip': True,
+            'use_hvi_hf_gate': False,
+        },
+        **_V30_TRAIN,
+    },
+    'v3.0-bahvi-full': {
+        'model': {
+            **_V30_BASE_MODEL,
+            'hvi_mode': 'ba',
+            'use_gated_stem': True,
+            'use_hvi_wave_skip': True,
+            'use_hvi_hf_gate': True,
+            'use_hvi_phy_head': True,
+        },
+        **_V30_TRAIN,
     },
     'v3.1': {
-        'model': {'use_qkv_dw': True, 'use_d4_phy': True, 'drop_path': 0.10},
+        'model': {**_V30_BASE_MODEL, 'use_qkv_dw': True, 'use_d4_phy': True, 'drop_path': 0.10},
         'loss_full': {},
         'lr': 2.5e-4,
         'weight_decay': 1e-3,
@@ -96,11 +157,14 @@ REDUCED_TERMS = {
     'pair': ('tv', 'range', 'fft', 'mse', 'lab', 'lpips'),
     'pixel': ('tv', 'range', 'fft', 'mse', 'lab', 'lpips', 'ssim'),
 }
-LOSS_PRESETS = ('original', 'no-tv', 'compact', 'trio', 'trio-strong', 'trio-lab', *REDUCED_TERMS)
+LOSS_PRESETS = (
+    'original', 'no-tv', 'compact', 'trio', 'trio-strong',
+    'trio-lab', 'trio-phvi', 'trio-lab-phvi', *REDUCED_TERMS,
+)
 
 
 def default_loss(version: str, arm: str) -> str:
-    return 'no-tv' if version == 'v3.0' and arm == 'WA-Full' else 'original'
+    return 'no-tv' if version.startswith('v3.0') and arm == 'WA-Full' else 'original'
 
 
 def resolve_version_preset(
@@ -118,22 +182,26 @@ def resolve_version_preset(
     model_kw['drop_path'] = dp if model_kw.get('use_axial_attn', False) else 0.0
     loss_kw = dict(vcfg['loss_full']) if arm == 'WA-Full' else dict(preset['loss'])
     if loss != 'original':
-        if version != 'v3.0' or (arm != 'WA-Full' and loss != 'no-tv'):
+        if not version.startswith('v3.0') or (arm != 'WA-Full' and loss != 'no-tv'):
             raise ValueError('Only the shared no-tv objective supports non-Full v3.0 arms')
         if loss == 'no-tv':
             loss_kw = dict(vcfg['loss_full'], tv_weight=0.0)
         elif loss in REDUCED_TERMS:
             for term in REDUCED_TERMS[loss]:
                 loss_kw[term + '_weight'] = 0.
-        elif loss in ('compact', 'trio', 'trio-strong', 'trio-lab'):
+        elif loss in ('compact', 'trio', 'trio-strong', 'trio-lab', 'trio-phvi', 'trio-lab-phvi'):
             # 'compact' is the older raw-output experiment. The new variants
             # supervise the same bounded RGB image that is used at inference.
-            loss_kw.update(mse_weight=0., fft_weight=0., lab_weight=0.,
+            loss_kw.update(mse_weight=0., fft_weight=0., lab_weight=0., phvi_weight=0.,
                            tv_weight=0., range_weight=0., charb_on_raw=loss == 'compact')
             if loss == 'trio-strong':
                 loss_kw.update(ssim_weight=0.4, lpips_weight=0.04)
             elif loss == 'trio-lab':
                 loss_kw.update(lab_weight=0.02)
+            elif loss == 'trio-phvi':
+                loss_kw.update(phvi_weight=0.02)
+            elif loss == 'trio-lab-phvi':
+                loss_kw.update(lab_weight=0.02, phvi_weight=0.02)
         else:
             raise ValueError(f'Unknown loss preset: {loss}')
     return ModelV3Config(**model_kw), LossV3Config(**loss_kw), vcfg
@@ -293,7 +361,7 @@ def main():
     args = p.parse_args()
 
     if args.eval_every is None:
-        args.eval_every = 10 if args.version == 'v3.0' else 5
+        args.eval_every = 10 if args.version.startswith('v3.0') else 5
     config_path = args.output / 'config.json'
     if config_path.is_file():
         prior = json.loads(config_path.read_bytes())
