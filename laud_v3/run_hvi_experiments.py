@@ -46,6 +46,8 @@ EXTRA_ARMS = {
     'R3_BA2-HVI+Full-Lab': ('v3.0-ba2hvi-full', 'trio-lab', 'R3: Stabilized BA-HVI (delta=1e-3) + Full + DP0.05 (Lab)'),
     'R3_BA2-HVI+LCA-Lab': ('v3.0-ba2hvi-lca', 'trio-lab', 'R3: BA-HVI v2 + Bidirectional HVI-LCA + WaveSkip + PhyHead (Lab)'),
     'R3_BA2-HVI+LCA-LabSPHVI': ('v3.0-ba2hvi-lca', 'trio-lab-sphvi', 'R3: BA-HVI v2 + Bidirectional HVI-LCA + Lab + Smooth Polar HVI Loss'),
+    'R3_BA-HVI+LCA-Lab': ('v3.0-bahvi-lca', 'trio-lab', 'R3+: G5 BA-HVI (DP0.0) + Bidirectional HVI-LCA + WaveSkip + PhyHead (Lab)'),
+    'R3_BA-HVI+LCA-LabSPHVI': ('v3.0-bahvi-lca', 'trio-lab-sphvi', 'R3+: G5 BA-HVI (DP0.0) + Bidirectional HVI-LCA + Lab + SPHVI'),
 }
 
 UIEB_R2_ARMS = [
@@ -60,6 +62,7 @@ UIEB_R3_ARMS = [
     ('R3_BA2-HVI+Full-Lab', *EXTRA_ARMS['R3_BA2-HVI+Full-Lab']),
     ('R3_BA2-HVI+LCA-Lab', *EXTRA_ARMS['R3_BA2-HVI+LCA-Lab']),
     ('R3_BA2-HVI+LCA-LabSPHVI', *EXTRA_ARMS['R3_BA2-HVI+LCA-LabSPHVI']),
+    ('R3_BA-HVI+LCA-Lab', *EXTRA_ARMS['R3_BA-HVI+LCA-Lab']),
 ]
 
 DOMAIN_BUDGETS = {
