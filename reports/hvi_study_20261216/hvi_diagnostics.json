@@ -1,0 +1,133 @@
+{
+  "metadata": {
+    "date": "2026-12-16",
+    "hardware": "Google Colab NVIDIA A100-SXM4-40GB (PyTorch 2.14.1+cu130, BF16, CUDAGraph)",
+    "dataset": "UIEB (712 train / 89 val / 89 test, SHA-256 verified 1780/1780 exact match)",
+    "protocol": "256x256 PIL bilinear, D4 aug, seed=42, bs=4, grad_accum=2, AdamW lr=3e-4, EMA=0.998, 150 epochs, eval_every=10",
+    "drive_root": "/content/drive/MyDrive/LAUD-UIE/hvi_study"
+  },
+  "overall": {
+    "R3_Control_v30_A100": {"PSNR": 24.25803, "SSIM": 0.91811, "LPIPS": 0.11998, "MSE_255": 420.35314},
+    "G1_StdHVI": {"PSNR": 24.05783, "SSIM": 0.92002, "LPIPS": 0.12652, "MSE_255": 422.30142},
+    "G4_BA-HVI+WaveSkip": {"PSNR": 24.39635, "SSIM": 0.92091, "LPIPS": 0.12051, "MSE_255": 402.18717},
+    "G5_BA-HVI+Full-Lab": {"PSNR": 24.43773, "SSIM": 0.9224, "LPIPS": 0.11888, "MSE_255": 402.83113},
+    "R3_BA2-HVI+LCA-Lab": {"PSNR": 24.43079, "SSIM": 0.92221, "LPIPS": 0.11833, "MSE_255": 413.43225},
+    "R3_BA-HVI+LCA-Lab": {"PSNR": 24.21186, "SSIM": 0.92207, "LPIPS": 0.12161, "MSE_255": 406.48869}
+  },
+  "buckets": {
+    "R3_Control_v30_A100": {
+      "dark_22": {"PSNR": 23.8923, "SSIM": 0.9134, "LPIPS": 0.1338},
+      "red_att_22": {"PSNR": 24.451, "SSIM": 0.9106, "LPIPS": 0.1154},
+      "low_contrast_22": {"PSNR": 24.5331, "SSIM": 0.9291, "LPIPS": 0.1208}
+    },
+    "G1_StdHVI": {
+      "dark_22": {"PSNR": 23.611, "SSIM": 0.9137, "LPIPS": 0.1433},
+      "red_att_22": {"PSNR": 24.8019, "SSIM": 0.9204, "LPIPS": 0.1186},
+      "low_contrast_22": {"PSNR": 24.1585, "SSIM": 0.9298, "LPIPS": 0.1375}
+    },
+    "G4_BA-HVI+WaveSkip": {
+      "dark_22": {"PSNR": 24.2252, "SSIM": 0.9162, "LPIPS": 0.1428},
+      "red_att_22": {"PSNR": 24.6844, "SSIM": 0.9107, "LPIPS": 0.111},
+      "low_contrast_22": {"PSNR": 24.5188, "SSIM": 0.932, "LPIPS": 0.1303}
+    },
+    "G5_BA-HVI+Full-Lab": {
+      "dark_22": {"PSNR": 24.8104, "SSIM": 0.9218, "LPIPS": 0.1377},
+      "red_att_22": {"PSNR": 24.336, "SSIM": 0.9134, "LPIPS": 0.1122},
+      "low_contrast_22": {"PSNR": 24.9264, "SSIM": 0.9394, "LPIPS": 0.1266}
+    },
+    "R3_BA2-HVI+LCA-Lab": {
+      "dark_22": {"PSNR": 24.5455, "SSIM": 0.9202, "LPIPS": 0.1324},
+      "red_att_22": {"PSNR": 24.407, "SSIM": 0.9119, "LPIPS": 0.1106},
+      "low_contrast_22": {"PSNR": 24.8901, "SSIM": 0.936, "LPIPS": 0.1255}
+    },
+    "R3_BA-HVI+LCA-Lab": {
+      "dark_22": {"PSNR": 24.3224, "SSIM": 0.9185, "LPIPS": 0.1414},
+      "red_att_22": {"PSNR": 24.2584, "SSIM": 0.9167, "LPIPS": 0.1139},
+      "low_contrast_22": {"PSNR": 24.4555, "SSIM": 0.9329, "LPIPS": 0.1342}
+    }
+  },
+  "paired_vs_v30_a100": {
+    "G1_StdHVI": {
+      "PSNR": {"mean_diff": -0.2002, "ci95": [-0.74823, 0.32335], "win_pct": 46.1},
+      "SSIM": {"mean_diff": 0.00192, "ci95": [-0.00334, 0.00783], "win_pct": 47.2},
+      "LPIPS": {"mean_diff": 0.00654, "ci95": [0.00215, 0.01075], "win_pct": 38.2}
+    },
+    "G4_BA-HVI+WaveSkip": {
+      "PSNR": {"mean_diff": 0.13832, "ci95": [-0.34817, 0.61138], "win_pct": 62.9},
+      "SSIM": {"mean_diff": 0.0028, "ci95": [-0.00166, 0.00701], "win_pct": 61.8},
+      "LPIPS": {"mean_diff": 0.00053, "ci95": [-0.00383, 0.00475], "win_pct": 43.8}
+    },
+    "G5_BA-HVI+Full-Lab": {
+      "PSNR": {"mean_diff": 0.1797, "ci95": [-0.36708, 0.7007], "win_pct": 55.1},
+      "SSIM": {"mean_diff": 0.0043, "ci95": [-0.00046, 0.00888], "win_pct": 57.3},
+      "LPIPS": {"mean_diff": -0.0011, "ci95": [-0.00616, 0.00368], "win_pct": 51.7}
+    },
+    "R3_BA2-HVI+LCA-Lab": {
+      "PSNR": {"mean_diff": 0.17276, "ci95": [-0.33852, 0.65062], "win_pct": 59.6},
+      "SSIM": {"mean_diff": 0.0041, "ci95": [-0.00062, 0.0089], "win_pct": 65.2},
+      "LPIPS": {"mean_diff": -0.00165, "ci95": [-0.00599, 0.00276], "win_pct": 49.4}
+    },
+    "R3_BA-HVI+LCA-Lab": {
+      "PSNR": {"mean_diff": -0.04618, "ci95": [-0.53611, 0.42042], "win_pct": 49.4},
+      "SSIM": {"mean_diff": 0.00396, "ci95": [-0.00063, 0.00826], "win_pct": 59.6},
+      "LPIPS": {"mean_diff": 0.00163, "ci95": [-0.0029, 0.00609], "win_pct": 51.7}
+    }
+  },
+  "paired_vs_stdhvi": {
+    "R3_Control_v30_A100": {
+      "PSNR": {"mean_diff": 0.2002, "ci95": [-0.32335, 0.74823], "win_pct": 53.9},
+      "SSIM": {"mean_diff": -0.00192, "ci95": [-0.00783, 0.00334], "win_pct": 52.8},
+      "LPIPS": {"mean_diff": -0.00654, "ci95": [-0.01075, -0.00215], "win_pct": 61.8}
+    },
+    "G4_BA-HVI+WaveSkip": {
+      "PSNR": {"mean_diff": 0.33852, "ci95": [-0.08352, 0.73489], "win_pct": 57.3},
+      "SSIM": {"mean_diff": 0.00088, "ci95": [-0.00469, 0.00584], "win_pct": 57.3},
+      "LPIPS": {"mean_diff": -0.006, "ci95": [-0.01005, -0.00223], "win_pct": 60.7}
+    },
+    "G5_BA-HVI+Full-Lab": {
+      "PSNR": {"mean_diff": 0.3799, "ci95": [-0.07744, 0.84392], "win_pct": 58.4},
+      "SSIM": {"mean_diff": 0.00238, "ci95": [-0.00311, 0.00725], "win_pct": 62.9},
+      "LPIPS": {"mean_diff": -0.00764, "ci95": [-0.01192, -0.00351], "win_pct": 64.0}
+    },
+    "R3_BA2-HVI+LCA-Lab": {
+      "PSNR": {"mean_diff": 0.37296, "ci95": [-0.11276, 0.86574], "win_pct": 59.6},
+      "SSIM": {"mean_diff": 0.00219, "ci95": [-0.00447, 0.00779], "win_pct": 64.0},
+      "LPIPS": {"mean_diff": -0.00819, "ci95": [-0.01214, -0.00426], "win_pct": 65.2}
+    },
+    "R3_BA-HVI+LCA-Lab": {
+      "PSNR": {"mean_diff": 0.15402, "ci95": [-0.20287, 0.48531], "win_pct": 60.7},
+      "SSIM": {"mean_diff": 0.00204, "ci95": [-0.00262, 0.00576], "win_pct": 65.2},
+      "LPIPS": {"mean_diff": -0.00491, "ci95": [-0.00844, -0.00133], "win_pct": 57.3}
+    }
+  },
+  "veil_physics": {
+    "G4_BA-HVI+WaveSkip": {
+      "all_mean_rgb": [0.3214, 0.3243, 0.3543],
+      "green_water_mean_rgb": [0.3214, 0.3256, 0.3530],
+      "blue_water_mean_rgb": [0.3215, 0.3218, 0.3567],
+      "green_n": 37,
+      "blue_n": 39
+    },
+    "G5_BA-HVI+Full-Lab": {
+      "all_mean_rgb": [0.3378, 0.3335, 0.3286],
+      "green_water_mean_rgb": [0.3368, 0.3355, 0.3278],
+      "blue_water_mean_rgb": [0.3395, 0.3297, 0.3308],
+      "green_n": 37,
+      "blue_n": 39
+    },
+    "R3_BA2-HVI+LCA-Lab": {
+      "all_mean_rgb": [0.3135, 0.3397, 0.3468],
+      "green_water_mean_rgb": [0.3131, 0.3413, 0.3456],
+      "blue_water_mean_rgb": [0.3140, 0.3365, 0.3495],
+      "green_n": 37,
+      "blue_n": 39
+    },
+    "R3_BA-HVI+LCA-Lab": {
+      "all_mean_rgb": [0.3191, 0.3389, 0.3420],
+      "green_water_mean_rgb": [0.3187, 0.3404, 0.3409],
+      "blue_water_mean_rgb": [0.3197, 0.3360, 0.3443],
+      "green_n": 37,
+      "blue_n": 39
+    }
+  }
+}

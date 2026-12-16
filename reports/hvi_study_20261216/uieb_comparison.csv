@@ -1,0 +1,16 @@
+arm,version,loss,desc,epoch,PSNR,SSIM,LPIPS,MSE_255,Score,dPSNR_vs_A100_v30,dSSIM_vs_A100_v30,dLPIPS_vs_A100_v30,dPSNR_vs_Hist4060,params_M,gflops_256,cg_ms
+Baseline_v30_fixed4_RTX4060,v3.0,trio-lab,Historical locked v3.0 fixed4 (PyTorch 2.6 RTX 4060),60,24.6292,0.92380,0.12041,388.89,59.7750,0.3713,0.00570,0.00042,0.0000,1.8727,10.6472,
+R3_Control_v30_A100,v3.0,trio-lab,Matched-hardware unmodified v3.0 control (Colab A100 PyTorch 2.14),80,24.2579,0.91810,0.11999,420.26,59.1822,0.0000,0.00000,0.00000,-0.3713,1.8727,10.6472,4.429
+G1_StdHVI,v3.0-stdhvi,trio-lab,CVPR 2025 learnable-alpha HVI,50,24.0579,0.92002,0.12652,422.30,58.9610,-0.2000,0.00192,0.00653,-0.5713,1.8727,10.6472,4.330
+G3_BA-HVI,v3.0-bahvi,trio-lab,Scheme A: Backscatter-Anchored HVI only,80,23.6658,0.91330,0.12435,461.08,58.3325,-0.5921,-0.00480,0.00436,-0.9634,1.8734,10.6760,4.343
+G4_BA-HVI+WaveSkip,v3.0-bahvi-skip,trio-lab,Scheme A+B: + Gated Stem + HVI-WaveSkip,70,24.3963,0.92091,0.12051,402.19,59.4249,0.1384,0.00281,0.00052,-0.2329,1.8757,10.8335,4.743
+G5_BA-HVI+Full-Lab,v3.0-bahvi-full,trio-lab,Scheme A+B+C1: + BA-HVI PhyRefHead (Lab),80,24.4377,0.92240,0.11887,402.84,59.5507,0.1798,0.00430,-0.00112,-0.1915,1.8761,10.8310,4.602
+G6_BA-HVI+Full-PHVI,v3.0-bahvi-full,trio-phvi,Scheme A+B+C1+C2: + PHVI Polar Loss,70,24.2448,0.92005,0.11899,408.48,59.2620,-0.0131,0.00195,-0.00100,-0.3844,1.8761,10.8310,4.715
+R2_FixedHVI+Full-Lab,v3.0-hvi-full,trio-lab,R2: Clean Fixed HVI + Scheme B + C1 (Lab),50,24.0830,0.91953,0.12563,419.32,58.9797,-0.1749,0.00143,0.00564,-0.5462,1.8755,10.8022,4.743
+R2_SBA-HVI+Full-Lab,v3.0-sbahvi-full,trio-lab,R2: Smooth Maxwell SBA-HVI + Scheme B + C1 (Lab),100,24.1586,0.92096,0.12017,405.48,59.1942,-0.0993,0.00286,0.00018,-0.4706,1.8756,10.8025,4.546
+R2_SBA-HVI+Full-SPHVI,v3.0-sbahvi-full,trio-sphvi,R2: Smooth Maxwell SBA-HVI + Scheme B + C1 + C2 (SPHVI),50,24.1802,0.92054,0.12717,391.68,59.0941,-0.0777,0.00244,0.00718,-0.4490,1.8756,10.8025,4.688
+R2_SBA-HVI-Only,v3.0-sbahvi,trio-lab,R2: Smooth Maxwell SBA-HVI only (Scheme A v2 ablation),50,24.1666,0.92224,0.12607,411.16,59.1651,-0.0913,0.00414,0.00608,-0.4626,1.8729,10.6476,4.419
+R3_BA2-HVI+Full-Lab,v3.0-ba2hvi-full,trio-lab,R3: Stabilized BA-HVI (delta=1e-3) + Full + DP0.05 (Lab),90,24.0667,0.92030,0.12029,425.32,59.0745,-0.1912,0.00220,0.00030,-0.5625,1.8761,10.8310,4.613
+R3_BA2-HVI+LCA-Lab,v3.0-ba2hvi-lca,trio-lab,R3: BA-HVI v2 + Bidirectional HVI-LCA + WaveSkip + PhyHead (Lab),70,24.4307,0.92221,0.11832,413.43,59.5442,0.1728,0.00411,-0.00167,-0.1985,2.0442,11.4922,6.520
+R3_BA2-HVI+LCA-LabSPHVI,v3.0-ba2hvi-lca,trio-lab-sphvi,R3: BA-HVI v2 + Bidirectional HVI-LCA + Lab + Smooth Polar HVI Loss,50,24.2064,0.92268,0.12178,405.31,59.2869,-0.0515,0.00458,0.00179,-0.4228,2.0442,11.4922,6.720
+R3_BA-HVI+LCA-Lab,v3.0-bahvi-lca,trio-lab,R3+: G5 BA-HVI (DP 0.0) + Bidirectional HVI-LCA + WaveSkip + PhyHead (Lab),50,24.2120,0.92207,0.12161,406.48,59.2705,-0.0459,0.00397,0.00162,-0.4172,2.0442,11.4922,6.628
