@@ -165,7 +165,7 @@ def summarize_uieb(out_root: Path, arms: list[tuple[str, str, str, str]]) -> dic
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--stage', choices=['uieb', 'uieb-r2', 'uieb-r3', 'domains'], default='uieb')
+    p.add_argument('--stage', choices=['uieb', 'uieb-r2', 'uieb-r3', 'domains', 'domains-all'], default='uieb')
     p.add_argument('--manifest-dir', type=Path, default=ROOT / 'manifests_v3')
     p.add_argument('--output-root', type=Path, default=ROOT / 'runs_v3' / 'hvi_study')
     p.add_argument('--arms', nargs='*', help='Optional subset of arm names to run for --stage uieb')
@@ -220,6 +220,115 @@ def main():
             summarize_uieb(args.output_root, summary_arms)
         return
 
+    if args.stage == 'domains-all':
+        suite_models = [
+            ('G5_BA-HVI+Full-Lab', 'v3.0-bahvi-full', 'trio-lab'),
+            ('R3_BA2-HVI+LCA-Lab', 'v3.0-ba2hvi-lca', 'trio-lab'),
+            ('R3_Control_v30_A100', 'v3.0', 'trio-lab'),
+        ]
+        all_domains = ['UIEB', *args.domains]
+
+        def write_five_domain_table() -> None:
+            rows = []
+            # Reference historical fixed4 baseline row
+            for dom in all_domains:
+                b = FIXED4_BASELINE[dom]
+                rows.append({
+                    'model': 'Baseline_v30_fixed4_Hist',
+                    'domain': dom,
+                    'epoch': -1,
+                    'PSNR': b['PSNR'],
+                    'SSIM': b['SSIM'],
+                    'LPIPS': b['LPIPS'],
+                    'MSE_255': b['MSE_255'],
+                    'dPSNR_vs_fixed4': 0.0,
+                    'dSSIM_vs_fixed4': 0.0,
+                    'dLPIPS_vs_fixed4': 0.0,
+                })
+            summary_by_model: dict[str, dict] = {}
+            for mlabel, mver, mloss in suite_models:
+                m_doms = {}
+                for dom in all_domains:
+                    cand = (
+                        args.output_root / 'UIEB' / mlabel / 'summary.json'
+                        if dom == 'UIEB'
+                        else args.output_root / 'domains' / mlabel / dom / 'summary.json'
+                    )
+                    if not cand.is_file():
+                        continue
+                    data = json.loads(cand.read_text(encoding='utf-8'))
+                    t = data['test']
+                    b = FIXED4_BASELINE[dom]
+                    row = {
+                        'model': mlabel,
+                        'domain': dom,
+                        'epoch': data['selected_epoch'],
+                        'PSNR': round(t['PSNR'], 4),
+                        'SSIM': round(t['SSIM'], 5),
+                        'LPIPS': round(t['LPIPS'], 5),
+                        'MSE_255': round(t['MSE_255'], 2),
+                        'dPSNR_vs_fixed4': round(t['PSNR'] - b['PSNR'], 4),
+                        'dSSIM_vs_fixed4': round(t['SSIM'] - b['SSIM'], 5),
+                        'dLPIPS_vs_fixed4': round(t['LPIPS'] - b['LPIPS'], 5),
+                    }
+                    rows.append(row)
+                    m_doms[dom] = row
+                if m_doms:
+                    macro = {
+                        'n_domains': len(m_doms),
+                        'PSNR': round(sum(r['PSNR'] for r in m_doms.values()) / len(m_doms), 4),
+                        'SSIM': round(sum(r['SSIM'] for r in m_doms.values()) / len(m_doms), 5),
+                        'LPIPS': round(sum(r['LPIPS'] for r in m_doms.values()) / len(m_doms), 5),
+                        'MSE_255': round(sum(r['MSE_255'] for r in m_doms.values()) / len(m_doms), 2),
+                    }
+                    summary_by_model[mlabel] = {'version': mver, 'loss': mloss, 'macro_mean': macro, 'domains': m_doms}
+
+            args.output_root.mkdir(parents=True, exist_ok=True)
+            csv_p = args.output_root / 'five_domain_comparison.csv'
+            with csv_p.open('w', encoding='utf-8', newline='') as f:
+                w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+                w.writeheader()
+                w.writerows(rows)
+            (args.output_root / 'five_domain_comparison.json').write_text(
+                json.dumps({'models': summary_by_model, 'baseline_fixed4': FIXED4_BASELINE}, indent=2),
+                encoding='utf-8',
+            )
+            print('\n=== 5-Domain Live Macro Summary ===', flush=True)
+            for mlabel, info in summary_by_model.items():
+                mm = info['macro_mean']
+                print(
+                    f'{mlabel:24s} ({mm["n_domains"]}/5 doms): '
+                    f'PSNR={mm["PSNR"]:.4f} SSIM={mm["SSIM"]:.5f} LPIPS={mm["LPIPS"]:.5f} MSE255={mm["MSE_255"]:.2f}',
+                    flush=True,
+                )
+
+        write_five_domain_table()
+        for mlabel, mver, mloss in suite_models:
+            for dom in args.domains:
+                epochs = DOMAIN_BUDGETS[dom]
+                out_dir = args.output_root / 'domains' / mlabel / dom
+                if (out_dir / 'COMPLETE').is_file():
+                    print(f'SKIP [{mlabel} | {dom}] already COMPLETE', flush=True)
+                else:
+                    run_cmd([
+                        PYTHON, str(train_py),
+                        '--version', mver,
+                        '--arm', 'WA-Full',
+                        '--loss', mloss,
+                        '--weighting', 'fixed',
+                        '--domain', dom,
+                        '--manifest-dir', str(args.manifest_dir),
+                        '--output', str(out_dir),
+                        '--epochs', str(epochs),
+                        '--batch-size', str(args.batch_size),
+                        '--grad-accum', str(args.grad_accum),
+                        '--eval-every', '10',
+                        '--seed', str(args.seed),
+                        '--amp', '--cudagraph', '--resume',
+                    ])
+                write_five_domain_table()
+        return
+
     # Stage: domains (validate best HVI winner on remaining domains + NR)
     ver = args.winner_version
     loss_name = args.winner_loss
@@ -271,7 +380,7 @@ def main():
             'dLPIPS': round(t['LPIPS'] - base['LPIPS'], 5),
             'MSE_255': round(t['MSE_255'], 2),
         })
-        if dom == 'EUVP-s' and (args.manifest_dir / 'EUVP' / 'test.csv').is_file():
+        if dom == 'EUVP-s' and (args.manifest_dir / 'EUVP' / 'test.csv').is_file() and (ROOT / 'Dataset' / 'EUVP' / 'test').is_dir():
             nr_out = args.output_root / 'domains' / label / 'eval_nr' / 'EUVP'
             if not (nr_out / 'summary.json').is_file():
                 run_cmd([
