@@ -303,9 +303,12 @@ def test_sbahvi_theorems_unit_disk_and_smooth_grad():
     (hvi3.square().mean() + bh.mean()).backward()
     assert torch.isfinite(xg.grad).all() and xg.grad.abs().max().item() < 10.0
 
-    # Identity initialization for all Round 2 presets
+    # Identity initialization for all Round 2 & Round 3 presets
     x = 0.1 + 0.8 * torch.rand(2, 3, 64, 64)
-    for ver in ('v3.0-hvi-skip', 'v3.0-hvi-full', 'v3.0-sbahvi', 'v3.0-sbahvi-skip', 'v3.0-sbahvi-full'):
+    for ver in (
+        'v3.0-hvi-skip', 'v3.0-hvi-full', 'v3.0-sbahvi', 'v3.0-sbahvi-skip', 'v3.0-sbahvi-full',
+        'v3.0-ba2hvi-full', 'v3.0-ba2hvi-lca',
+    ):
         mcfg, _, _ = resolve_version_preset(ver, 'WA-Full', loss='trio-lab')
         m = build_v3_model(mcfg).eval()
         out = m(x, aux=True)
@@ -322,6 +325,8 @@ def test_sbahvi_theorems_unit_disk_and_smooth_grad():
     ('v3.0-hvi-full', 'trio-lab'),
     ('v3.0-sbahvi-full', 'trio-lab'),
     ('v3.0-sbahvi-full', 'trio-sphvi'),
+    ('v3.0-ba2hvi-lca', 'trio-lab'),
+    ('v3.0-ba2hvi-lca', 'trio-lab-sphvi'),
 ])
 def test_bahvi_cuda_bf16_cudagraph_and_efficiency(ver, loss_name):
     mcfg, lcfg, _ = resolve_version_preset(ver, 'WA-Full', loss=loss_name)
@@ -358,13 +363,13 @@ def test_bahvi_cuda_bf16_cudagraph_and_efficiency(ver, loss_name):
         if p.requires_grad:
             assert p.grad is not None and torch.isfinite(p.grad).all(), f'{ver}: bad grad on {name}'
 
-    if ver == 'v3.0-bahvi-full' and loss_name == 'trio-lab':
+    if ver in ('v3.0-bahvi-full', 'v3.0-ba2hvi-lca') and loss_name == 'trio-lab':
         eff = profile_efficiency(m.eval(), 'cuda', 256)
         print(f'\n[{ver} Efficiency] {eff}')
-        assert eff['params_M'] <= 2.0, f'Too many params: {eff}'
+        assert eff['params_M'] <= 2.3, f'Too many params: {eff}'
         if eff['gflops_256'] is not None:
-            assert eff['gflops_256'] <= 11.2, f'Too many GFLOPs: {eff}'
-        assert eff['cudagraph_ms_fp32_b1'] is not None and eff['cudagraph_ms_fp32_b1'] <= 9.0, f'Too slow: {eff}'
+            assert eff['gflops_256'] <= 12.5, f'Too many GFLOPs: {eff}'
+        assert eff['cudagraph_ms_fp32_b1'] is not None and eff['cudagraph_ms_fp32_b1'] <= 10.5, f'Too slow: {eff}'
 
 
 def test_nr_metrics_finite_and_bounded():

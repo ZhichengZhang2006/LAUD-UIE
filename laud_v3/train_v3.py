@@ -88,6 +88,7 @@ _V30_BASE_MODEL = {
     'use_hvi_wave_skip': False,
     'use_hvi_hf_gate': False,
     'use_hvi_phy_head': False,
+    'use_hvi_lca': False,
 }
 
 VERSION_DEFAULTS = {
@@ -183,6 +184,33 @@ VERSION_DEFAULTS = {
             'use_hvi_phy_head': True,
         },
         **_V30_TRAIN,
+    },
+    'v3.0-ba2hvi-full': {
+        'model': {
+            **_V30_BASE_MODEL,
+            'hvi_mode': 'ba2',
+            'use_gated_stem': True,
+            'use_hvi_wave_skip': True,
+            'use_hvi_hf_gate': True,
+            'use_hvi_phy_head': True,
+            'drop_path': 0.05,
+        },
+        **_V30_TRAIN,
+        'drop_path': 0.05,
+    },
+    'v3.0-ba2hvi-lca': {
+        'model': {
+            **_V30_BASE_MODEL,
+            'hvi_mode': 'ba2',
+            'use_gated_stem': True,
+            'use_hvi_wave_skip': True,
+            'use_hvi_hf_gate': True,
+            'use_hvi_phy_head': True,
+            'use_hvi_lca': True,
+            'drop_path': 0.05,
+        },
+        **_V30_TRAIN,
+        'drop_path': 0.05,
     },
     'v3.1': {
         'model': {**_V30_BASE_MODEL, 'use_qkv_dw': True, 'use_d4_phy': True, 'drop_path': 0.10},
