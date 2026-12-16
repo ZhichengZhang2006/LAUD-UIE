@@ -37,7 +37,19 @@ EXTRA_ARMS = {
     'G0_RGB': ('v3.0-rgb', 'trio-lab', 'RGB-only 3ch control'),
     'G4s_BA-HVI+WaveSkip-Strict': ('v3.0-bahvi-skip-strict', 'trio-lab', 'Scheme A+B without HF gate (exact diff inv)'),
     'G7_BA-HVI+Full-LabPHVI': ('v3.0-bahvi-full', 'trio-lab-phvi', 'Scheme A+B+C1 with Lab+PHVI'),
+    'R2_FixedHVI+Full-Lab': ('v3.0-hvi-full', 'trio-lab', 'R2: Clean Fixed HVI + Scheme B + C1 (Lab)'),
+    'R2_SBA-HVI+Full-Lab': ('v3.0-sbahvi-full', 'trio-lab', 'R2: Smooth Maxwell SBA-HVI + Scheme B + C1 (Lab)'),
+    'R2_SBA-HVI+Full-SPHVI': ('v3.0-sbahvi-full', 'trio-sphvi', 'R2: Smooth Maxwell SBA-HVI + Scheme B + C1 + C2 (SPHVI)'),
+    'R2_SBA-HVI-Only': ('v3.0-sbahvi', 'trio-lab', 'R2: Smooth Maxwell SBA-HVI only (Scheme A v2 ablation)'),
+    'R2_FixedHVI+WaveSkip': ('v3.0-hvi-skip', 'trio-lab', 'R2: Clean Fixed HVI + Scheme B only'),
 }
+
+UIEB_R2_ARMS = [
+    ('R2_FixedHVI+Full-Lab', *EXTRA_ARMS['R2_FixedHVI+Full-Lab']),
+    ('R2_SBA-HVI+Full-Lab', *EXTRA_ARMS['R2_SBA-HVI+Full-Lab']),
+    ('R2_SBA-HVI+Full-SPHVI', *EXTRA_ARMS['R2_SBA-HVI+Full-SPHVI']),
+    ('R2_SBA-HVI-Only', *EXTRA_ARMS['R2_SBA-HVI-Only']),
+]
 
 DOMAIN_BUDGETS = {
     'UIEB': 150,
@@ -139,7 +151,7 @@ def summarize_uieb(out_root: Path, arms: list[tuple[str, str, str, str]]) -> dic
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--stage', choices=['uieb', 'domains'], default='uieb')
+    p.add_argument('--stage', choices=['uieb', 'uieb-r2', 'domains'], default='uieb')
     p.add_argument('--manifest-dir', type=Path, default=ROOT / 'manifests_v3')
     p.add_argument('--output-root', type=Path, default=ROOT / 'runs_v3' / 'hvi_study')
     p.add_argument('--arms', nargs='*', help='Optional subset of arm names to run for --stage uieb')
@@ -155,11 +167,13 @@ def main():
     train_py = ROOT / 'laud_v3' / 'train_v3.py'
     nr_py = ROOT / 'laud_v3' / 'eval_nr_v3.py'
 
-    if args.stage == 'uieb':
+    if args.stage in ('uieb', 'uieb-r2'):
         all_map = {a[0]: a for a in UIEB_ARMS}
         for k, v in EXTRA_ARMS.items():
             all_map[k] = (k, *v)
-        selected = [all_map[k] for k in args.arms] if args.arms else list(UIEB_ARMS)
+        default_list = list(UIEB_R2_ARMS) if args.stage == 'uieb-r2' else list(UIEB_ARMS)
+        selected = [all_map[k] for k in args.arms] if args.arms else default_list
+        summary_arms = list(UIEB_ARMS) + [a for a in selected if a[0] not in {x[0] for x in UIEB_ARMS}]
 
         for name, ver, loss_name, desc in selected:
             out_dir = args.output_root / 'UIEB' / name
@@ -182,7 +196,7 @@ def main():
                     '--seed', str(args.seed),
                     '--amp', '--cudagraph', '--resume',
                 ])
-            summarize_uieb(args.output_root, selected)
+            summarize_uieb(args.output_root, summary_arms)
         return
 
     # Stage: domains (validate best HVI winner on remaining domains + NR)

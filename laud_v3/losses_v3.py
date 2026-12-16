@@ -6,13 +6,29 @@ import math
 import torch
 from torch import Tensor, nn
 from torch.nn import functional as F
-from model_v3 import rgb_to_hvi_features
+from model_v3 import rgb_to_hvi_features, rgb_to_smooth_hvi
 
 
 def polar_hvi_loss(pred: Tensor, target: Tensor) -> Tensor:
     """Scheme C.2: Singularity-free intensity + polar chrominance + amplitude-weighted hue angle loss."""
     p_hvi = rgb_to_hvi_features(pred.float().clamp(0.0, 1.0))[:, 3:6]
     y_hvi = rgb_to_hvi_features(target.float().clamp(0.0, 1.0))[:, 3:6]
+    ip, hvp = p_hvi[:, 0:1], p_hvi[:, 1:3]
+    iy, hvy = y_hvi[:, 0:1], y_hvi[:, 1:3]
+    i_l1 = (ip - iy).abs().mean()
+    hv_l1 = (hvp - hvy).abs().mean()
+    norm_p = torch.sqrt((hvp * hvp).sum(dim=1) + 1e-6)
+    norm_y = torch.sqrt((hvy * hvy).sum(dim=1) + 1e-6)
+    rho_y = torch.sqrt((hvy * hvy).sum(dim=1) + 1e-8)
+    cos_sim = ((hvp * hvy).sum(dim=1) / (norm_p * norm_y)).clamp(-1.0, 1.0)
+    ang_l = (rho_y * (1.0 - cos_sim)).mean()
+    return i_l1 + hv_l1 + 0.5 * ang_l
+
+
+def smooth_polar_hvi_loss(pred: Tensor, target: Tensor) -> Tensor:
+    """Scheme C.2 v2: C-infinity smooth Maxwell opponent-polar loss (zero 1/delta or % 6)."""
+    p_hvi = rgb_to_smooth_hvi(pred.float().clamp(0.0, 1.0))
+    y_hvi = rgb_to_smooth_hvi(target.float().clamp(0.0, 1.0))
     ip, hvp = p_hvi[:, 0:1], p_hvi[:, 1:3]
     iy, hvy = y_hvi[:, 0:1], y_hvi[:, 1:3]
     i_l1 = (ip - iy).abs().mean()
@@ -76,6 +92,7 @@ class LossV3Config:
     range_weight: float = 0.01
     charb_on_raw: bool = False
     phvi_weight: float = 0.0
+    sphvi_weight: float = 0.0
 
 
 class DualDomainLoss(nn.Module):
@@ -166,6 +183,11 @@ class DualDomainLoss(nn.Module):
                 pl = polar_hvi_loss(pred, y)
                 loss = loss + coeff.get('phvi', cfg.phvi_weight) * pl
                 stats['phvi'] = pl.detach()
+
+            if cfg.sphvi_weight > 0:
+                spl = smooth_polar_hvi_loss(pred, y)
+                loss = loss + coeff.get('sphvi', cfg.sphvi_weight) * spl
+                stats['sphvi'] = spl.detach()
 
             if self.perceptual is not None and cfg.lpips_weight > 0:
                 self.perceptual.eval()

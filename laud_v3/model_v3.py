@@ -98,6 +98,41 @@ def rgb_to_hvi_features(x: Tensor) -> Tensor:
         return torch.cat((xf, c_max, h_pol, v_pol), dim=1).to(x.dtype)
 
 
+def rgb_to_smooth_hvi(x: Tensor, b_hat: Tensor | None = None) -> Tensor:
+    """C-infinity smooth backscatter-anchored Maxwell opponent-polar [I, H_sba, V_sba].
+
+    Strictly bounded inside the unit polar disk (H^2 + V^2 <= 1), with exact zero-chroma
+    fixed point at x = kappa * b_hat and globally bounded Jacobian (no 1/delta or % 6).
+    """
+    with torch.autocast(device_type=x.device.type, enabled=False):
+        xf = x.float().clamp(0.0, 1.0)
+        if b_hat is not None:
+            q = xf / b_hat.float().clamp(0.15, 0.65)
+        else:
+            q = xf * 3.0
+        r, g, b = q[:, 0:1], q[:, 1:2], q[:, 2:3]
+        q_mean = (r + g + b) * (1.0 / 3.0)
+        u1 = (r - g) * (1.0 / math.sqrt(12.0))
+        u2 = (r + g - 2.0 * b) * (1.0 / 6.0)
+        c_max = xf.amax(dim=1, keepdim=True)
+        env = torch.sin(0.5 * math.pi * c_max)
+        denom = q_mean + 0.05
+        h_sba = env * (u1 / denom)
+        v_sba = env * (u2 / denom)
+        return torch.cat((c_max, h_sba, v_sba), dim=1).to(x.dtype)
+
+
+def local_backscatter_prior(x: Tensor, veil_stride: int = 16) -> Tensor:
+    """Parameter-free smooth local water-veil prior normalized onto the RGB simplex."""
+    with torch.autocast(device_type=x.device.type, enabled=False):
+        xf = x.float().clamp(0.0, 1.0)
+        _, _, h, w = xf.shape
+        size = (max(1, math.ceil(h / veil_stride)), max(1, math.ceil(w / veil_stride)))
+        b_pool = F.interpolate(F.adaptive_avg_pool2d(xf, size), size=(h, w), mode='bilinear', align_corners=False)
+        b_prior = (b_pool + 0.05) / (b_pool.sum(dim=1, keepdim=True) + 0.15)
+        return b_prior.to(x.dtype)
+
+
 class LearnableHVI(nn.Module):
     """CVPR 2025 HVI baseline with a global learnable compression exponent alpha."""
 
@@ -184,6 +219,46 @@ class BackscatterAnchoredHVI(nn.Module):
 
             h_ba, v_ba = _polar_from_rgb_like(q, c_max, alpha=alpha, beta=beta)
             hvi3 = torch.cat((c_max, h_ba, v_ba), dim=1).to(x.dtype)
+            return hvi3, b_hat.to(x.dtype)
+
+
+class SmoothBackscatterAnchoredHVI(nn.Module):
+    """Scheme A v2 (SBA-HVI): C-infinity Smooth Backscatter-Anchored Opponent-Polar HVI.
+
+    Eliminates the 1/delta gradient singularity of piecewise HSV/HVI by projecting
+    backscatter-anchored ratios onto the orthonormal Maxwell chromaticity plane
+    and embedding them strictly inside the unit polar disk:
+      - Exact veiling fixed point: x = kappa * b_hat => (H_sba, V_sba) = (0, 0).
+      - Strict unit-disk bound: H_sba^2 + V_sba^2 <= 1 for all x in [0, 1]^3.
+      - Globally smooth bounded Jacobian (no torch.where, no % 6.0, no 1/delta).
+      - Tightly bounded global backscatter anchor (~132 params, zero spatial overfitting).
+    """
+
+    def __init__(self, veil_stride: int = 16, max_blend: float = 0.45):
+        super().__init__()
+        self.veil_stride = veil_stride
+        self.max_blend = float(max_blend)
+        self.veil_gate = nn.Sequential(
+            nn.AdaptiveAvgPool2d(1),
+            nn.Conv2d(3, 16, 1, bias=True),
+            nn.SiLU(inplace=True),
+            nn.Conv2d(16, 4, 1, bias=True),
+        )
+        nn.init.zeros_(self.veil_gate[-1].weight)
+        nn.init.zeros_(self.veil_gate[-1].bias)
+
+    def forward(self, x: Tensor) -> tuple[Tensor, Tensor]:
+        with torch.autocast(device_type=x.device.type, enabled=False):
+            xf = x.float().clamp(0.0, 1.0)
+            b_prior = local_backscatter_prior(xf, self.veil_stride).float()
+            ctrl = self.veil_gate(xf)
+            lam = self.max_blend * torch.sigmoid(ctrl[:, 0:1] - 3.0)
+            b_base = (1.0 - lam) * (1.0 / 3.0) + lam * b_prior
+            b_delta = 0.08 * torch.tanh(ctrl[:, 1:4])
+            b_delta = b_delta - b_delta.mean(dim=1, keepdim=True)
+            b_hat = (b_base + b_delta).clamp(0.15, 0.65)
+            b_hat = b_hat / b_hat.sum(dim=1, keepdim=True)
+            hvi3 = rgb_to_smooth_hvi(xf, b_hat=b_hat).to(x.dtype)
             return hvi3, b_hat.to(x.dtype)
 
 
@@ -592,7 +667,7 @@ class ModelV3Config:
     use_qkv_dw: bool = True
     use_d4_phy: bool = True
     drop_path: float = 0.10
-    hvi_mode: str = 'fixed'  # none | fixed | learnable | ba
+    hvi_mode: str = 'fixed'  # none | fixed | learnable | ba | sba
     use_gated_stem: bool = False
     use_hvi_wave_skip: bool = False
     use_hvi_hf_gate: bool = False
@@ -614,6 +689,8 @@ class WaveAxialUIE(nn.Module):
             self.hvi_encoder = LearnableHVI(alpha_init=0.2)
         elif eff_hvi_mode == 'ba':
             self.hvi_encoder = BackscatterAnchoredHVI(veil_stride=16)
+        elif eff_hvi_mode == 'sba':
+            self.hvi_encoder = SmoothBackscatterAnchoredHVI(veil_stride=16)
 
         if eff_hvi_mode != 'none' and cfg.use_gated_stem:
             self.stem: nn.Module = GatedRGBHVIStem(c1)
@@ -748,7 +825,7 @@ class WaveAxialUIE(nn.Module):
         ctx = d4 if (self.cfg.use_phy_head and self.cfg.use_d4_phy) else None
         hvi_ctx = None
         if self.cfg.use_phy_head and self.cfg.use_hvi_phy_head and hvi3 is not None:
-            b_ctx = b_hat if b_hat is not None else torch.full_like(x, 1.0 / 3.0)
+            b_ctx = b_hat if b_hat is not None else local_backscatter_prior(x, veil_stride=16)
             hvi_ctx = torch.cat((hvi3, b_ctx), dim=1)
         out = self.head(x, d1, ctx=ctx, hvi_ctx=hvi_ctx)
         if aux and b_hat is not None:

@@ -9,16 +9,18 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from eval_nr_v3 import compute_entropy, compute_uciqe, compute_uiqm
-from losses_v3 import DualDomainLoss, LossV3Config, polar_hvi_loss, ssim_gaussian
+from losses_v3 import DualDomainLoss, LossV3Config, polar_hvi_loss, smooth_polar_hvi_loss, ssim_gaussian
 from metrics_v3 import profile_efficiency
 from model_v3 import (
     BackscatterAnchoredHVI,
     LearnableHVI,
     ModelV3Config,
+    SmoothBackscatterAnchoredHVI,
     build_v3_model,
     haar_dwt,
     haar_idwt,
     rgb_to_hvi_features,
+    rgb_to_smooth_hvi,
 )
 from train_v3 import apply_cutmix, resolve_version_preset
 
@@ -267,8 +269,47 @@ def test_polar_hvi_loss_singularity_free():
         assert torch.isfinite(l)
         l.backward()
         assert torch.isfinite(x.grad).all()
+        xs = x0.clone().requires_grad_(True)
+        ls = smooth_polar_hvi_loss(xs, y)
+        assert torch.isfinite(ls)
+        ls.backward()
+        assert torch.isfinite(xs.grad).all()
     same = torch.rand(2, 3, 32, 32)
     assert polar_hvi_loss(same, same).item() < 1e-5
+    assert smooth_polar_hvi_loss(same, same).item() < 1e-5
+
+
+def test_sbahvi_theorems_unit_disk_and_smooth_grad():
+    # Theorem 1: Exact veiling fixed point x = kappa * b_hat => (H_sba, V_sba) == (0, 0)
+    b_hat = torch.tensor([0.18, 0.45, 0.37]).view(1, 3, 1, 1).expand(1, 3, 32, 32)
+    x_veil = 0.85 * b_hat
+    hvi = rgb_to_smooth_hvi(x_veil, b_hat=b_hat)
+    assert hvi[:, 1:3].abs().max().item() < 1e-6
+
+    # Theorem 2: Strict unit polar disk bound H^2 + V^2 <= 1 on all RGB corners & random pixels
+    corners = torch.tensor([
+        [0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1],
+        [1, 1, 0], [1, 0, 1], [0, 1, 1], [1, 1, 1],
+    ], dtype=torch.float32).T.view(1, 3, 2, 4)
+    for inp in (corners, torch.rand(4, 3, 32, 32)):
+        out_hvi = rgb_to_smooth_hvi(inp)
+        rad_sq = out_hvi[:, 1].square() + out_hvi[:, 2].square()
+        assert rad_sq.max().item() <= 1.0 + 1e-5
+
+    # Theorem 3: Smooth bounded Jacobian near gray/veiling pixels (delta == 0)
+    sba = SmoothBackscatterAnchoredHVI(veil_stride=16)
+    xg = torch.full((1, 3, 32, 32), 0.5, requires_grad=True)
+    hvi3, bh = sba(xg)
+    (hvi3.square().mean() + bh.mean()).backward()
+    assert torch.isfinite(xg.grad).all() and xg.grad.abs().max().item() < 10.0
+
+    # Identity initialization for all Round 2 presets
+    x = 0.1 + 0.8 * torch.rand(2, 3, 64, 64)
+    for ver in ('v3.0-hvi-skip', 'v3.0-hvi-full', 'v3.0-sbahvi', 'v3.0-sbahvi-skip', 'v3.0-sbahvi-full'):
+        mcfg, _, _ = resolve_version_preset(ver, 'WA-Full', loss='trio-lab')
+        m = build_v3_model(mcfg).eval()
+        out = m(x, aux=True)
+        torch.testing.assert_close(out['image'], x, atol=1e-6, rtol=1e-6)
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason='CUDA required')
@@ -278,6 +319,9 @@ def test_polar_hvi_loss_singularity_free():
     ('v3.0-bahvi-skip', 'trio-lab'),
     ('v3.0-bahvi-full', 'trio-lab'),
     ('v3.0-bahvi-full', 'trio-phvi'),
+    ('v3.0-hvi-full', 'trio-lab'),
+    ('v3.0-sbahvi-full', 'trio-lab'),
+    ('v3.0-sbahvi-full', 'trio-sphvi'),
 ])
 def test_bahvi_cuda_bf16_cudagraph_and_efficiency(ver, loss_name):
     mcfg, lcfg, _ = resolve_version_preset(ver, 'WA-Full', loss=loss_name)

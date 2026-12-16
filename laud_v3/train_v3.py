@@ -66,6 +66,7 @@ _V30_LOSS_FULL = {
     'tv_weight': 5e-4,
     'range_weight': 0.01,
     'phvi_weight': 0.0,
+    'sphvi_weight': 0.0,
 }
 
 _V30_TRAIN = {
@@ -137,6 +138,52 @@ VERSION_DEFAULTS = {
         },
         **_V30_TRAIN,
     },
+    'v3.0-hvi-skip': {
+        'model': {
+            **_V30_BASE_MODEL,
+            'hvi_mode': 'fixed',
+            'use_gated_stem': True,
+            'use_hvi_wave_skip': True,
+            'use_hvi_hf_gate': True,
+        },
+        **_V30_TRAIN,
+    },
+    'v3.0-hvi-full': {
+        'model': {
+            **_V30_BASE_MODEL,
+            'hvi_mode': 'fixed',
+            'use_gated_stem': True,
+            'use_hvi_wave_skip': True,
+            'use_hvi_hf_gate': True,
+            'use_hvi_phy_head': True,
+        },
+        **_V30_TRAIN,
+    },
+    'v3.0-sbahvi': {
+        'model': {**_V30_BASE_MODEL, 'hvi_mode': 'sba'},
+        **_V30_TRAIN,
+    },
+    'v3.0-sbahvi-skip': {
+        'model': {
+            **_V30_BASE_MODEL,
+            'hvi_mode': 'sba',
+            'use_gated_stem': True,
+            'use_hvi_wave_skip': True,
+            'use_hvi_hf_gate': True,
+        },
+        **_V30_TRAIN,
+    },
+    'v3.0-sbahvi-full': {
+        'model': {
+            **_V30_BASE_MODEL,
+            'hvi_mode': 'sba',
+            'use_gated_stem': True,
+            'use_hvi_wave_skip': True,
+            'use_hvi_hf_gate': True,
+            'use_hvi_phy_head': True,
+        },
+        **_V30_TRAIN,
+    },
     'v3.1': {
         'model': {**_V30_BASE_MODEL, 'use_qkv_dw': True, 'use_d4_phy': True, 'drop_path': 0.10},
         'loss_full': {},
@@ -159,7 +206,7 @@ REDUCED_TERMS = {
 }
 LOSS_PRESETS = (
     'original', 'no-tv', 'compact', 'trio', 'trio-strong',
-    'trio-lab', 'trio-phvi', 'trio-lab-phvi', *REDUCED_TERMS,
+    'trio-lab', 'trio-phvi', 'trio-lab-phvi', 'trio-sphvi', 'trio-lab-sphvi', *REDUCED_TERMS,
 )
 
 
@@ -189,10 +236,13 @@ def resolve_version_preset(
         elif loss in REDUCED_TERMS:
             for term in REDUCED_TERMS[loss]:
                 loss_kw[term + '_weight'] = 0.
-        elif loss in ('compact', 'trio', 'trio-strong', 'trio-lab', 'trio-phvi', 'trio-lab-phvi'):
+        elif loss in (
+            'compact', 'trio', 'trio-strong', 'trio-lab',
+            'trio-phvi', 'trio-lab-phvi', 'trio-sphvi', 'trio-lab-sphvi',
+        ):
             # 'compact' is the older raw-output experiment. The new variants
             # supervise the same bounded RGB image that is used at inference.
-            loss_kw.update(mse_weight=0., fft_weight=0., lab_weight=0., phvi_weight=0.,
+            loss_kw.update(mse_weight=0., fft_weight=0., lab_weight=0., phvi_weight=0., sphvi_weight=0.,
                            tv_weight=0., range_weight=0., charb_on_raw=loss == 'compact')
             if loss == 'trio-strong':
                 loss_kw.update(ssim_weight=0.4, lpips_weight=0.04)
@@ -202,6 +252,10 @@ def resolve_version_preset(
                 loss_kw.update(phvi_weight=0.02)
             elif loss == 'trio-lab-phvi':
                 loss_kw.update(lab_weight=0.02, phvi_weight=0.02)
+            elif loss == 'trio-sphvi':
+                loss_kw.update(sphvi_weight=0.02)
+            elif loss == 'trio-lab-sphvi':
+                loss_kw.update(lab_weight=0.02, sphvi_weight=0.02)
         else:
             raise ValueError(f'Unknown loss preset: {loss}')
     return ModelV3Config(**model_kw), LossV3Config(**loss_kw), vcfg
