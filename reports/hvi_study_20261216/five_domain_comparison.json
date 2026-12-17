@@ -1,0 +1,265 @@
+{
+  "models": {
+    "G5_BA-HVI+Full-Lab": {
+      "version": "v3.0-bahvi-full",
+      "loss": "trio-lab",
+      "macro_mean": {
+        "n_domains": 5,
+        "PSNR": 26.925,
+        "SSIM": 0.91262,
+        "LPIPS": 0.16757,
+        "MSE_255": 251.26
+      },
+      "domains": {
+        "UIEB": {
+          "model": "G5_BA-HVI+Full-Lab",
+          "domain": "UIEB",
+          "epoch": 80,
+          "PSNR": 24.4377,
+          "SSIM": 0.9224,
+          "LPIPS": 0.11887,
+          "MSE_255": 402.84,
+          "dPSNR_vs_fixed4": -0.1915,
+          "dSSIM_vs_fixed4": -0.0014,
+          "dLPIPS_vs_fixed4": -0.00154
+        },
+        "EUVP-d": {
+          "model": "G5_BA-HVI+Full-Lab",
+          "domain": "EUVP-d",
+          "epoch": 40,
+          "PSNR": 22.8551,
+          "SSIM": 0.91554,
+          "LPIPS": 0.24187,
+          "MSE_255": 516.41,
+          "dPSNR_vs_fixed4": 0.0354,
+          "dSSIM_vs_fixed4": 0.00112,
+          "dLPIPS_vs_fixed4": -0.00129
+        },
+        "UFO-120": {
+          "model": "G5_BA-HVI+Full-Lab",
+          "domain": "UFO-120",
+          "epoch": 100,
+          "PSNR": 28.4768,
+          "SSIM": 0.88392,
+          "LPIPS": 0.17655,
+          "MSE_255": 125.03,
+          "dPSNR_vs_fixed4": 0.0755,
+          "dSSIM_vs_fixed4": 0.00073,
+          "dLPIPS_vs_fixed4": -0.00091
+        },
+        "EUVP-s": {
+          "model": "G5_BA-HVI+Full-Lab",
+          "domain": "EUVP-s",
+          "epoch": 70,
+          "PSNR": 29.1717,
+          "SSIM": 0.90948,
+          "LPIPS": 0.16583,
+          "MSE_255": 91.92,
+          "dPSNR_vs_fixed4": -0.1106,
+          "dSSIM_vs_fixed4": -0.00083,
+          "dLPIPS_vs_fixed4": 0.00184
+        },
+        "LSUI": {
+          "model": "G5_BA-HVI+Full-Lab",
+          "domain": "LSUI",
+          "epoch": 60,
+          "PSNR": 29.6836,
+          "SSIM": 0.93177,
+          "LPIPS": 0.13471,
+          "MSE_255": 120.09,
+          "dPSNR_vs_fixed4": 0.1953,
+          "dSSIM_vs_fixed4": 0.00059,
+          "dLPIPS_vs_fixed4": -0.00205
+        }
+      }
+    },
+    "R3_BA2-HVI+LCA-Lab": {
+      "version": "v3.0-ba2hvi-lca",
+      "loss": "trio-lab",
+      "macro_mean": {
+        "n_domains": 5,
+        "PSNR": 26.9163,
+        "SSIM": 0.91216,
+        "LPIPS": 0.16713,
+        "MSE_255": 255.76
+      },
+      "domains": {
+        "UIEB": {
+          "model": "R3_BA2-HVI+LCA-Lab",
+          "domain": "UIEB",
+          "epoch": 70,
+          "PSNR": 24.4307,
+          "SSIM": 0.92221,
+          "LPIPS": 0.11832,
+          "MSE_255": 413.43,
+          "dPSNR_vs_fixed4": -0.1985,
+          "dSSIM_vs_fixed4": -0.00159,
+          "dLPIPS_vs_fixed4": -0.00209
+        },
+        "EUVP-d": {
+          "model": "R3_BA2-HVI+LCA-Lab",
+          "domain": "EUVP-d",
+          "epoch": 40,
+          "PSNR": 22.8295,
+          "SSIM": 0.91522,
+          "LPIPS": 0.24217,
+          "MSE_255": 523.4,
+          "dPSNR_vs_fixed4": 0.0098,
+          "dSSIM_vs_fixed4": 0.0008,
+          "dLPIPS_vs_fixed4": -0.00099
+        },
+        "UFO-120": {
+          "model": "R3_BA2-HVI+LCA-Lab",
+          "domain": "UFO-120",
+          "epoch": 100,
+          "PSNR": 28.286,
+          "SSIM": 0.88254,
+          "LPIPS": 0.17557,
+          "MSE_255": 130.57,
+          "dPSNR_vs_fixed4": -0.1153,
+          "dSSIM_vs_fixed4": -0.00065,
+          "dLPIPS_vs_fixed4": -0.00189
+        },
+        "EUVP-s": {
+          "model": "R3_BA2-HVI+LCA-Lab",
+          "domain": "EUVP-s",
+          "epoch": 80,
+          "PSNR": 29.2373,
+          "SSIM": 0.9092,
+          "LPIPS": 0.16563,
+          "MSE_255": 90.05,
+          "dPSNR_vs_fixed4": -0.045,
+          "dSSIM_vs_fixed4": -0.00111,
+          "dLPIPS_vs_fixed4": 0.00164
+        },
+        "LSUI": {
+          "model": "R3_BA2-HVI+LCA-Lab",
+          "domain": "LSUI",
+          "epoch": 60,
+          "PSNR": 29.7978,
+          "SSIM": 0.93161,
+          "LPIPS": 0.13394,
+          "MSE_255": 121.35,
+          "dPSNR_vs_fixed4": 0.3095,
+          "dSSIM_vs_fixed4": 0.00043,
+          "dLPIPS_vs_fixed4": -0.00282
+        }
+      }
+    },
+    "R3_Control_v30_A100": {
+      "version": "v3.0",
+      "loss": "trio-lab",
+      "macro_mean": {
+        "n_domains": 5,
+        "PSNR": 26.873,
+        "SSIM": 0.91173,
+        "LPIPS": 0.16805,
+        "MSE_255": 254.06
+      },
+      "domains": {
+        "UIEB": {
+          "model": "R3_Control_v30_A100",
+          "domain": "UIEB",
+          "epoch": 80,
+          "PSNR": 24.2579,
+          "SSIM": 0.9181,
+          "LPIPS": 0.11999,
+          "MSE_255": 420.26,
+          "dPSNR_vs_fixed4": -0.3713,
+          "dSSIM_vs_fixed4": -0.0057,
+          "dLPIPS_vs_fixed4": -0.00042
+        },
+        "EUVP-d": {
+          "model": "R3_Control_v30_A100",
+          "domain": "EUVP-d",
+          "epoch": 40,
+          "PSNR": 22.8804,
+          "SSIM": 0.91536,
+          "LPIPS": 0.24238,
+          "MSE_255": 519.0,
+          "dPSNR_vs_fixed4": 0.0607,
+          "dSSIM_vs_fixed4": 0.00094,
+          "dLPIPS_vs_fixed4": -0.00078
+        },
+        "UFO-120": {
+          "model": "R3_Control_v30_A100",
+          "domain": "UFO-120",
+          "epoch": 100,
+          "PSNR": 28.2954,
+          "SSIM": 0.88275,
+          "LPIPS": 0.17824,
+          "MSE_255": 123.56,
+          "dPSNR_vs_fixed4": -0.1059,
+          "dSSIM_vs_fixed4": -0.00044,
+          "dLPIPS_vs_fixed4": 0.00078
+        },
+        "EUVP-s": {
+          "model": "R3_Control_v30_A100",
+          "domain": "EUVP-s",
+          "epoch": 80,
+          "PSNR": 29.2924,
+          "SSIM": 0.91079,
+          "LPIPS": 0.16368,
+          "MSE_255": 90.03,
+          "dPSNR_vs_fixed4": 0.0101,
+          "dSSIM_vs_fixed4": 0.00048,
+          "dLPIPS_vs_fixed4": -0.00031
+        },
+        "LSUI": {
+          "model": "R3_Control_v30_A100",
+          "domain": "LSUI",
+          "epoch": 60,
+          "PSNR": 29.6387,
+          "SSIM": 0.93166,
+          "LPIPS": 0.13596,
+          "MSE_255": 117.46,
+          "dPSNR_vs_fixed4": 0.1504,
+          "dSSIM_vs_fixed4": 0.00048,
+          "dLPIPS_vs_fixed4": -0.0008
+        }
+      }
+    }
+  },
+  "baseline_fixed4": {
+    "UIEB": {
+      "PSNR": 24.6292,
+      "SSIM": 0.9238,
+      "LPIPS": 0.12041,
+      "MSE_255": 388.89,
+      "params_M": 1.8727,
+      "gflops_256": 10.6472
+    },
+    "UFO-120": {
+      "PSNR": 28.4013,
+      "SSIM": 0.88319,
+      "LPIPS": 0.17746,
+      "MSE_255": 120.61,
+      "params_M": 1.8727,
+      "gflops_256": 10.6472
+    },
+    "EUVP-s": {
+      "PSNR": 29.2823,
+      "SSIM": 0.91031,
+      "LPIPS": 0.16399,
+      "MSE_255": 90.58,
+      "params_M": 1.8727,
+      "gflops_256": 10.6472
+    },
+    "EUVP-d": {
+      "PSNR": 22.8197,
+      "SSIM": 0.91442,
+      "LPIPS": 0.24316,
+      "MSE_255": 530.32,
+      "params_M": 1.8727,
+      "gflops_256": 10.6472
+    },
+    "LSUI": {
+      "PSNR": 29.4883,
+      "SSIM": 0.93118,
+      "LPIPS": 0.13676,
+      "MSE_255": 120.23,
+      "params_M": 1.8727,
+      "gflops_256": 10.6472
+    }
+  }
+}

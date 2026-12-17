@@ -1,0 +1,48 @@
+>>> /usr/bin/python3 /content/LAUD-UIE/laud_v3/train_v3.py --version v3.0-bahvi-lca --arm WA-Full --loss trio-lab --weighting fixed --domain UIEB --manifest-dir /content/LAUD-UIE/manifests_v3 --output /content/drive/MyDrive/LAUD-UIE/hvi_study/UIEB/R3_BA-HVI+LCA-Lab --epochs 150 --batch-size 4 --grad-accum 2 --eval-every 10 --seed 42 --amp --cudagraph --resume
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:207: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:222: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG16_Weights.IMAGENET1K_V1`. You can also use `weights=VGG16_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+[UIEB | WA-Full] params=2.0442M, GFLOPs=11.4922, cg_lat=6.628ms | train=712, val=89, test=89
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:1072: UserWarning: The AccumulateGrad node's stream does not match the stream of the node that produced the incoming gradient. This may incur unnecessary synchronization and break CUDA graph capture if the AccumulateGrad node's stream is the default stream. This mismatch is caused by an AccumulateGrad node created prior to the current iteration being kept alive. This can happen if the autograd graph is still being kept alive by tensors such as the loss, or if you are using DDP, which will stash a reference to the node. To resolve the mismatch, delete all references to the autograd graph or ensure that DDP initialization is performed under the same stream as subsequent forwards. If the mismatch is intentional, you can use torch.autograd.graph.set_warn_on_accumulate_grad_stream_mismatch(False) to suppress this warning. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/input_buffer.cpp:310.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+E001 (10.3s) loss=0.1702
+E010 (10.2s) loss=0.0843 | VAL PSNR=22.5890 SSIM=0.89854 LPIPS=0.17566 MSE255=559.31
+E020 (10.2s) loss=0.0766 | VAL PSNR=23.2977 SSIM=0.90727 LPIPS=0.15365 MSE255=485.36
+E030 (10.2s) loss=0.0728 | VAL PSNR=23.5343 SSIM=0.91099 LPIPS=0.13881 MSE255=460.24
+E040 (10.2s) loss=0.0683 | VAL PSNR=23.6086 SSIM=0.91216 LPIPS=0.12954 MSE255=458.67
+E050 (10.2s) loss=0.0640 | VAL PSNR=23.6575 SSIM=0.91341 LPIPS=0.12466 MSE255=456.83
+E060 (10.2s) loss=0.0565 | VAL PSNR=23.6173 SSIM=0.91249 LPIPS=0.12400 MSE255=466.82
+E070 (10.2s) loss=0.0506 | VAL PSNR=23.5235 SSIM=0.91158 LPIPS=0.12434 MSE255=475.99
+E080 (10.2s) loss=0.0443 | VAL PSNR=23.5025 SSIM=0.91056 LPIPS=0.12467 MSE255=481.44
+E090 (10.2s) loss=0.0388 | VAL PSNR=23.5259 SSIM=0.90992 LPIPS=0.12392 MSE255=477.44
+E100 (10.2s) loss=0.0351 | VAL PSNR=23.5544 SSIM=0.90957 LPIPS=0.12320 MSE255=482.06
+E110 (10.2s) loss=0.0323 | VAL PSNR=23.5595 SSIM=0.90908 LPIPS=0.12297 MSE255=486.55
+E120 (10.2s) loss=0.0301 | VAL PSNR=23.5522 SSIM=0.90844 LPIPS=0.12330 MSE255=493.65
+E130 (10.2s) loss=0.0288 | VAL PSNR=23.4987 SSIM=0.90778 LPIPS=0.12396 MSE255=505.90
+E140 (10.2s) loss=0.0280 | VAL PSNR=23.4427 SSIM=0.90712 LPIPS=0.12434 MSE255=513.34
+E150 (10.2s) loss=0.0277 | VAL PSNR=23.3751 SSIM=0.90622 LPIPS=0.12510 MSE255=522.78
+DONE [UIEB | WA-Full] sel@E50 -> TEST PSNR=24.2120 SSIM=0.92207 LPIPS=0.12161 MSE255=406.48
+
+=== UIEB HVI Upgrade Comparative Summary ===
+Arm                      |  Ep |    PSNR (  dPSNR) |    SSIM |   LPIPS | MSE255 |   Score | ParamsM | GFLOPs
+----------------------------------------------------------------------------------------------------------------
+Baseline_v30_fixed4      |  60 | 24.6292 (+0.0000) | 0.92380 | 0.12041 | 388.89 | 59.7750 |  1.8727 | 10.647
+G1_StdHVI                |  50 | 24.0579 (-0.5713) | 0.92002 | 0.12652 | 422.30 | 58.9610 |  1.8727 | 10.647
+G3_BA-HVI                |  80 | 23.6658 (-0.9634) | 0.91330 | 0.12435 | 461.08 | 58.3325 |  1.8734 | 10.676
+G4_BA-HVI+WaveSkip       |  70 | 24.3963 (-0.2329) | 0.92091 | 0.12051 | 402.19 | 59.4249 |  1.8757 | 10.834
+G5_BA-HVI+Full-Lab       |  80 | 24.4377 (-0.1915) | 0.92240 | 0.11887 | 402.84 | 59.5507 |  1.8761 | 10.831
+G6_BA-HVI+Full-PHVI      |  70 | 24.2448 (-0.3844) | 0.92005 | 0.11899 | 408.48 | 59.2620 |  1.8761 | 10.831
+R2_FixedHVI+Full-Lab     |  50 | 24.0830 (-0.5462) | 0.91953 | 0.12563 | 419.32 | 58.9797 |  1.8755 | 10.802
+R2_SBA-HVI+Full-Lab      | 100 | 24.1586 (-0.4706) | 0.92096 | 0.12017 | 405.48 | 59.1942 |  1.8756 | 10.803
+R2_SBA-HVI+Full-SPHVI    |  50 | 24.1802 (-0.4490) | 0.92054 | 0.12717 | 391.68 | 59.0941 |  1.8756 | 10.803
+R2_SBA-HVI-Only          |  50 | 24.1666 (-0.4626) | 0.92224 | 0.12607 | 411.16 | 59.1651 |  1.8729 | 10.648
+R3_Control_v30_A100      |  80 | 24.2579 (-0.3713) | 0.91810 | 0.11999 | 420.26 | 59.1822 |  1.8727 | 10.647
+R3_BA2-HVI+Full-Lab      |  90 | 24.0667 (-0.5625) | 0.92030 | 0.12029 | 425.32 | 59.0745 |  1.8761 | 10.831
+R3_BA2-HVI+LCA-Lab       |  70 | 24.4307 (-0.1985) | 0.92221 | 0.11832 | 413.43 | 59.5442 |  2.0442 | 11.492
+R3_BA2-HVI+LCA-LabSPHVI  |  50 | 24.2064 (-0.4228) | 0.92268 | 0.12178 | 405.31 | 59.2869 |  2.0442 | 11.492
+R3_BA-HVI+LCA-Lab        |  50 | 24.2120 (-0.4172) | 0.92207 | 0.12161 | 406.48 | 59.2705 |  2.0442 | 11.492

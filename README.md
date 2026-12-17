@@ -34,7 +34,12 @@
 
 在严格对齐 `v3.0 fixed4` 训练协议（`256×256` PIL 双线性、D4 对称增强、`trio-lab` 固定四项损失、`seed=42`、全部 29,226 份图像文件通过 `manifests_v3/hashes/*.sha256` 100% 校验一致）的前提下，我们在 **Google Colab NVIDIA A100-SXM4-40GB（PyTorch 2.14.1+cu130）** 上完成了三轮 **UIEB 14 组 HVI 消融**，并将两套胜出升级架构——**`G5_BA-HVI+Full-Lab`**（`v3.0-bahvi-full`，`1.8761M`，+0.18% 参数）与 **`R3_BA2-HVI+LCA-Lab`**（`v3.0-ba2hvi-lca`，`2.0442M`，含双向强度–色度交叉注意力 `HVI-LCA`）——与同环境从零重训的原版 **`v3.0`** 基线一起完成了 **五域有参考 + 三域无参考** 完整评测。
 
-> 详细报告、权重与原始日志：[G5 五域权重](weights/g5_bahvi_full) · [G5 训练日志](reports/hvi_study_20261216/g5_logs) · [R3_LCA 五域权重](weights/r3_ba2hvi_lca) · [R3_LCA 训练日志](reports/hvi_study_20261216/r3_lca_logs) · [五域+三无参考报告](reports/hvi_study_20261216/FIVE_DOMAIN_REPORT_20261216.md) · [五域 CSV](reports/hvi_study_20261216/five_domain_comparison.csv) · [三无参考 CSV](reports/hvi_study_20261216/nr_comparison.csv) · [UIEB 14 组消融报告](reports/hvi_study_20261216/HVI_UPGRADE_EXPERIMENT_REPORT_20261216.md) · [物理诊断 JSON](reports/hvi_study_20261216/hvi_diagnostics.json)
+> **权重与训练日志（A100 同环境三模型全归档）**：
+> - `v3.0` 基线：[五域权重](weights/v30_a100) · [训练日志](reports/hvi_study_20261216/v30_a100_logs)
+> - `G5_BA-HVI+Full-Lab`：[五域权重](weights/g5_bahvi_full) · [训练日志](reports/hvi_study_20261216/g5_logs)
+> - `R3_BA2-HVI+LCA-Lab`：[五域权重](weights/r3_ba2hvi_lca) · [训练日志](reports/hvi_study_20261216/r3_lca_logs)
+>
+> **实验报告、汇总表与逐图明细**：[五域+三无参考报告](reports/hvi_study_20261216/FIVE_DOMAIN_REPORT_20261216.md) · [UIEB 14 组消融报告](reports/hvi_study_20261216/HVI_UPGRADE_EXPERIMENT_REPORT_20261216.md) · [论文评估简报](reports/hvi_study_20261216/PAPER_ASSESSMENT_BRIEF_20261217.md) · [三模型汇报 Word](reports/hvi_study_20261216/LAUD_UIE_HVI升级创新点与实验汇报_20261217.docx) · [双 Sheet 对比 Excel](reports/hvi_study_20261216/LAUD_UIE_Benchmark_Results_20261217.xlsx) · [五域 CSV](reports/hvi_study_20261216/five_domain_comparison.csv) / [JSON](reports/hvi_study_20261216/five_domain_comparison.json) · [UIEB JSON](reports/hvi_study_20261216/uieb_comparison.json) · [三无参考 CSV](reports/hvi_study_20261216/nr_comparison.csv) · [无参考逐图明细](reports/hvi_study_20261216/nr_eval) · [物理诊断 JSON](reports/hvi_study_20261216/hvi_diagnostics.json) · [其余轮次日志](reports/hvi_study_20261216/run_logs)
 
 ### 1. 五域有参考同环境完整主表（1,411 测试对，FP32 `batch=1`）
 
