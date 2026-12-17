@@ -2,7 +2,7 @@
 
 水下图像增强研究项目。当前主实验使用 **v3.0 WA-Full 固定四项损失**。本次发布包含五份独立训练的 EMA 权重、18 份划分清单、训练曲线、逐图指标与消融记录。v3.1 和早期模型保留用于对照。
 
-[复现指南](experiments/v30_fixed4/README.md) · [模型权重](weights/fixed4) · [逐图指标](reports/fixed4_v30/paired_metrics/per_image.csv) · [实验索引](experiments/README.md) · [项目地图](docs/START_HERE.md)
+[复现指南](experiments/v30_fixed4/README.md) · [模型权重](weights/fixed4) · [逐图指标](reports/fixed4_v30/paired_metrics/per_image.csv) · [HVI 升级五域+三无参考报告](reports/hvi_study_20261216/FIVE_DOMAIN_REPORT_20261216.md) · [UIEB 14 组消融报告](reports/hvi_study_20261216/HVI_UPGRADE_EXPERIMENT_REPORT_20261216.md) · [实验索引](experiments/README.md) · [项目地图](docs/START_HERE.md)
 
 ## 有参考测试
 
@@ -27,6 +27,43 @@
 | EUVP | 330 | EUVP-s E80 | 41.4923 | 0.31635 | 6.50647 |
 
 [逐图记录](reports/fixed4_v30/nr)与[跨数据集直测](reports/fixed4_v30/transfer_UIEB.csv)分别归档。
+
+---
+
+## HVI 创新升级实验：五域有参考 + 三域无参考完整对照（2026-12-16/17 · Colab A100 同环境）
+
+在严格对齐 `v3.0 fixed4` 训练协议（`256×256` PIL 双线性、D4 对称增强、`trio-lab` 固定四项损失、`seed=42`、全部 29,226 份图像文件通过 `manifests_v3/hashes/*.sha256` 100% 校验一致）的前提下，我们在 **Google Colab NVIDIA A100-SXM4-40GB（PyTorch 2.14.1+cu130）** 上完成了三轮 **UIEB 14 组 HVI 消融**，并将两套胜出升级架构——**`G5_BA-HVI+Full-Lab`**（`v3.0-bahvi-full`，`1.8761M`，+0.18% 参数）与 **`R3_BA2-HVI+LCA-Lab`**（`v3.0-ba2hvi-lca`，`2.0442M`，含双向强度–色度交叉注意力 `HVI-LCA`）——与同环境从零重训的原版 **`v3.0`** 基线一起完成了 **五域有参考 + 三域无参考** 完整评测。
+
+> 详细报告与原始 CSV：[五域+三无参考报告](reports/hvi_study_20261216/FIVE_DOMAIN_REPORT_20261216.md) · [五域 CSV](reports/hvi_study_20261216/five_domain_comparison.csv) · [三无参考 CSV](reports/hvi_study_20261216/nr_comparison.csv) · [UIEB 14 组消融报告](reports/hvi_study_20261216/HVI_UPGRADE_EXPERIMENT_REPORT_20261216.md) · [物理诊断 JSON](reports/hvi_study_20261216/hvi_diagnostics.json)
+
+### 1. 五域有参考同环境完整主表（1,411 测试对，FP32 `batch=1`）
+
+单元格格式：`PSNR (dB) ↑ / SSIM ↑ / LPIPS ↓ / MSE_255 ↓`。
+
+| 测试域（图像对） | **同环境 A100 `v3.0`** (`1.8727M`) | **`G5_BA-HVI+Full-Lab`** (`1.8761M`, +0.18%) | **`R3_BA2-HVI+LCA-Lab`** (`2.0442M`, +9.2%) | *历史 RTX4060 `v3.0 fixed4`* |
+| :--- | :---: | :---: | :---: | :---: |
+| **`UIEB`** (89) | 24.2579 / 0.91810 / 0.11999 / 420.26 | **24.4377 / 0.92240 / 0.11887 / 402.84** | 24.4307 / 0.92221 / **0.11832** / 413.43 | *24.6292 / 0.92380 / 0.12041 / 388.89* |
+| **`EUVP-d`** (555) | **22.8804** / 0.91536 / 0.24238 / 519.00 | 22.8551 / **0.91554 / 0.24187 / 516.41** | 22.8295 / 0.91522 / 0.24217 / 523.40 | *22.8197 / 0.91442 / 0.24316 / 530.32* |
+| **`UFO-120`** (120) | 28.2954 / 0.88275 / 0.17824 / **123.56** | **28.4768 / 0.88392** / 0.17655 / 125.03 | 28.2860 / 0.88254 / **0.17557** / 130.57 | *28.4013 / 0.88319 / 0.17746 / 120.61* |
+| **`EUVP-s`** (219) | **29.2924 / 0.91079 / 0.16368 / 90.03** | 29.1717 / 0.90948 / 0.16583 / 91.92 | 29.2373 / 0.90920 / 0.16563 / 90.05 | *29.2823 / 0.91031 / 0.16399 / 90.58* |
+| **`LSUI`** (428) | 29.6387 / 0.93166 / 0.13596 / **117.46** | 29.6836 / **0.93177** / 0.13471 / 120.09 | **29.7978** / 0.93161 / **0.13394** / 121.35 | *29.4883 / 0.93118 / 0.13676 / 120.23* |
+| **五域宏平均 (5/5)** | **26.8730 / 0.91173 / 0.16805 / 254.06** | **26.9250 / 0.91262 / 0.16757 / 251.26** 🏆 | **26.9163 / 0.91216 / 0.16713** / 255.76 🏆 | *26.9242 / 0.91258 / 0.16836 / 250.12* |
+
+- **`G5_BA-HVI+Full-Lab`**（仅 +3.4K / +0.18% 参数，A100 延迟 `4.6 ms`）：相对同环境 A100 `v3.0` 实现**五域宏平均四项全胜**（PSNR `+0.0520 dB`、SSIM `+0.00089`、LPIPS `-0.00048`、MSE `-2.80`），同时跨硬件也超越历史 RTX 4060 `v3.0 fixed4` 的宏平均 PSNR / SSIM / LPIPS；在 UIEB 暗光困难子桶（最暗 25%）更是领先 `v3.0` **`+0.918 dB`**、领先 CVPR 2025 `StdHVI` **`+1.199 dB`**。
+- **`R3_BA2-HVI+LCA-Lab`**（`2.0442M`，A100 延迟 `6.5 ms`）：五域宏平均 PSNR（`+0.0433 dB`）、SSIM（`+0.00043`）、LPIPS（`-0.00092`）全面领先同环境 `v3.0`，斩获全场最低**五域宏平均 LPIPS `0.16713`**；在最大真实水下基准 **`LSUI`**（428 测试对）上达到 **`29.7978 dB`**（领先同环境 `v3.0` `+0.1591 dB`、领先历史 `fixed4` `+0.3095 dB`，验证集突破 `30.0168 dB`），且在零背散射真值监督下自发学出符合水下光学衰减的背散射色度谱 $\hat{B}=[0.3135, 0.3397, 0.3468]$（绿水 $G\uparrow$、蓝水 $B\uparrow$）。
+
+### 2. 三域无参考同环境完整对比表（435 张，FP32 `256×256`）
+
+权重映射与 `v3.0 fixed4` 完全一致：`C60 / U45` 使用各模型 `UIEB` 最佳权重，`EUVP` 使用各模型 `EUVP-s` 最佳权重。单元格格式：`UIQM ↑ / UCIQE ↑ / Entropy ↑`。
+
+| 无参考域（张数） | 输入原图 | **同环境 A100 `v3.0`** | **`G5_BA-HVI+Full-Lab`** | **`R3_BA2-HVI+LCA-Lab`** | *历史 RTX4060 `v3.0 fixed4`* |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **`C60`** (60) | 23.2129 / 0.36074 / 6.42749 | **44.3902** / 0.39157 / **7.36009** | 43.8751 / 0.39113 / 7.33376 | 44.2933 / **0.39307** 🏆 / 7.35109 | *44.4828 / 0.38755 / 7.34682* |
+| **`U45`** (45) | 35.2016 / 0.36432 / 6.75497 | **42.9979 / 0.42580** / 7.55376 | 42.6976 / 0.42397 / **7.58579** 🏆 | 42.9862 / 0.42533 / 7.55927 | *42.9895 / 0.42423 / 7.57301* |
+| **`EUVP`** (330) | 28.9840 / 0.33344 / 6.50629 | 41.4462 / **0.31555** / 6.49728 | 41.4790 / 0.31274 / **6.50665** 🏆 | **41.5135** 🏆 / 0.31452 / 6.49011 | *41.4923 / 0.31635 / 6.50647* |
+| **三域无参考均值** | 29.1328 / 0.35283 / 6.56292 | **42.9448 / 0.37764** / 7.13704 | 42.6839 / 0.37595 / **7.14207** 🏆 | 42.9310 / **0.37764** 🏆 / 7.13349 | *42.9882 / 0.37604 / 7.14210* |
+
+---
 
 ## 快速验证
 
@@ -86,17 +123,19 @@ LAUD-UIE/
 
 | 文件 | 核心类 / 函数 | 职责说明 |
 | :--- | :--- | :--- |
-| [`laud_v3/model_v3.py`](laud_v3/model_v3.py) | `WaveAxialUIE`, `AxialAttnBlock`, `Global2DAttnBlock`, `WaveSkipFuse`, `PhyRefHead`, `DropPath`, `build_v3_model` | `WaveAxial-UIE v3.0 / v3.1` 网络实现，支持 `v3.0` 旧权重向后兼容加载 |
-| [`laud_v3/losses_v3.py`](laud_v3/losses_v3.py) | `DualDomainLoss`, `LossV3Config`, `ssim_gaussian`, `fft_loss` | 空间-频谱-Lab-LPIPS-物理头解耦双域损失（全 FP32，CUDAGraph 安全） |
+| [`laud_v3/model_v3.py`](laud_v3/model_v3.py) | `WaveAxialUIE`, `BackscatterAnchoredHVI`, `SmoothBackscatterAnchoredHVI`, `GatedRGBHVIStem`, `HVILightenCrossAttn`, `WaveSkipFuse`, `PhyRefHead`, `build_v3_model` | `WaveAxial-UIE v3.0 / v3.1` 与 HVI 升级体系（`BA-HVI` / `SBA-HVI` / `HVI-WaveSkip` / 双向 `HVI-LCA` / `BA-HVI PhyRefHead`），完全向后兼容 `fixed4` 旧权重 |
+| [`laud_v3/losses_v3.py`](laud_v3/losses_v3.py) | `DualDomainLoss`, `LossV3Config`, `polar_hvi_loss`, `smooth_polar_hvi_loss`, `ssim_gaussian`, `fft_loss` | 空间-频谱-Lab-极坐标 HVI-LPIPS-物理头双域损失（全 FP32，CUDAGraph 安全） |
 | [`laud_v3/data_v3.py`](laud_v3/data_v3.py) | `ManifestDataset256` | exact-256×256 RAM 缓存与无损 D4 八重对称增强（训练/测试视野零失配） |
 | [`laud_v3/metrics_v3.py`](laud_v3/metrics_v3.py) | `EvaluatorV3`, `profile_efficiency`, `select_best_epoch` | 统一 FP32 `PSNR / SSIM / LPIPS / MSE` 评测与 `Params / GFLOPs / CUDAGraph` 性能分析 |
-| [`laud_v3/train_v3.py`](laud_v3/train_v3.py) | `ARM_PRESETS`, `apply_cutmix`, `capture_train_graph`, `EMA` | CUDAGraph + BF16 AMP 加速训练入口，支持四组受控消融与五域独立训练 |
+| [`laud_v3/train_v3.py`](laud_v3/train_v3.py) | `VERSION_DEFAULTS`, `ARM_PRESETS`, `apply_cutmix`, `capture_train_graph`, `EMA` | CUDAGraph + BF16 AMP 加速训练入口，内置 `v3.0` / `v3.0-bahvi-full` / `v3.0-ba2hvi-lca` 等全套预设 |
 | [`laud_v3/eval_v3.py`](laud_v3/eval_v3.py) | CLI 有参考评测脚本 | 加载 checkpoint 执行独立 FP32 `batch=1` 评测、CUDAGraph 测速与样张导出 |
 | [`laud_v3/eval_nr_v3.py`](laud_v3/eval_nr_v3.py) | CLI 无参考评测脚本 | 对 `C60 / U45 / EUVP` 计算本地独立 `UIQM / UCIQE / Entropy` 与相对原图提升量 |
+| [`laud_v3/run_hvi_experiments.py`](laud_v3/run_hvi_experiments.py) | HVI 对比与五域调度脚本 | 支持 `--stage uieb / uieb-r2 / uieb-r3 / domains / domains-all` 断点续跑并实时生成汇总 CSV/JSON |
 | [`laud_v3/run_v30_formal_suite.py`](laud_v3/run_v30_formal_suite.py) | 断点续跑总控脚本 | 使用锁定 `v3.0` 依次完成 `UFO-120 -> EUVP-s + EUVP NR -> LSUI -> EUVP-d` 并同步汇总 JSON |
 | [`laud_v3/prepare_local_manifests.py`](laud_v3/prepare_local_manifests.py) | SHA-256 去重生成器 | 保护测试集与验证集的前提下生成五域有参考 + 三域无参考清单 |
-| [`laud_v3/tests_v3.py`](laud_v3/tests_v3.py) | 14 项单元与 GPU 基准测试 | 覆盖 Haar 可逆性、HVI、零均值物理头、旧权重兼容、CutMix、NR 指标、`v3.0` 锁定预设与 CUDAGraph |
-| [`laud_v3/LAUD_UIE_3_0_Colab.ipynb`](laud_v3/LAUD_UIE_3_0_Colab.ipynb) | Colab 端到端训练笔记本 | 支持挂载 Google Drive 执行 `v3.1` 消融与五域训练 |
+| [`laud_v3/tests_v3.py`](laud_v3/tests_v3.py) | 35 项单元与 GPU 基准测试 | 覆盖 Haar 可逆性、BA-HVI / SBA-HVI 数学定理、HVI-LCA、极坐标损失、旧权重兼容、CutMix、NR 指标与 CUDAGraph |
+| [`laud_v3/LAUD_UIE_HVI_Experiments_Colab.ipynb`](laud_v3/LAUD_UIE_HVI_Experiments_Colab.ipynb) | Colab HVI 对比实验笔记本 | 支持在 A100/L4/T4 上一键运行 UIEB HVI 消融与五域多域验证 |
+| [`laud_v3/LAUD_UIE_3_0_Colab.ipynb`](laud_v3/LAUD_UIE_3_0_Colab.ipynb) | Colab 端到端训练笔记本 | 支持挂载 Google Drive 执行 `v3.0 / v3.1` 消融与五域训练 |
 
 ---
 
