@@ -1,0 +1,530 @@
+{
+  "UIEB": {
+    "config": {
+      "domain": "UIEB",
+      "protocol": {
+        "source": "UIEB",
+        "epoch": 60,
+        "epochs": 150,
+        "sha256": "5878ebc306e567640c99b07a8c53e1f90c8016bd6fd02c84c7e8feb17e4775cb",
+        "counts": {
+          "train": 712,
+          "val": 89,
+          "test": 89
+        },
+        "splits": {
+          "train": "bbabffc12cf7528e281b1b076b7d9c9b7efa0b8e6bf7fb1db20f6ac9a3c8c9f5",
+          "val": "cb5e3b011b90b97550282b5c83a6eaddbff378f5ec06f30c72a443f91909554a",
+          "test": "05795ac1c79a1eea2ed98f48827e1ca2a92447c197acb0faa466e20102da6279"
+        }
+      },
+      "seed": 42,
+      "batch": 4,
+      "accum": 2,
+      "lr": 0.0003,
+      "wd": 0.0001,
+      "betas": [
+        0.9,
+        0.99
+      ],
+      "ema": 0.998,
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "torch": "2.6.0+cu124",
+      "code": {
+        "train_domain.py": "f59531698a80771f42536740de077054769200d3720f378c55c3487fadc52310",
+        "common.py": "45700418d88b4ff12bb1147510e55844ab5bd5c8702ea46b001433353ca41e59",
+        "prepare.py": "31c5e1c7636c3ce79ebc16936eec289c003ac17148b2b6c1918a8db69e71f404",
+        "model.py": "be35a6a0525bd75c63cc361e596a38f4b2776ed80499518481d87f690b26aac4",
+        "loss.py": "c1877dcf89b5f49e3b3cd12ba323edad5d330c1a11b0c1026c4748e628e45289",
+        "train_v3.py": "4537ec183c5a6f07d483116329192fd08b7f1ca59eb93db27358224761f94c5e",
+        "metrics_v3.py": "6079e9089a3ea58359381d2e925fae915d0986cb21972ace0ffb825a90924a6d",
+        "data_v3.py": "e1faa6eb25c367a402cb130065402fd917d73f5ba19fea727c8967b8da958749",
+        "losses_v3.py": "90359a5ffd3a02edbc6a4f80f4661ab92269321b4e33b9f9f11776799c9a4d1b"
+      },
+      "cache": {
+        "train": "08d4d4caf758a4e73dfe237c39276f0f5eec4d51699f639b81984f736132144e",
+        "val": "5460803b01d3b987055c95061cc35cbffcf9200886efe2fbc9fc8b97a45a1add"
+      }
+    },
+    "selection": {
+      "epoch": 150,
+      "val": {
+        "PSNR": 21.818281902356095,
+        "SSIM": 0.8801289341422949,
+        "LPIPS": 0.1415183695681979,
+        "MSE_255": 590.0337124942394,
+        "MSE_01": 0.00907395194739815
+      },
+      "sha256": "b1ba92e822e58725fd3f4da62c5a8ff6b9445dbbaf2e88ddcc9709f0678a8d6f"
+    },
+    "evaluation": {
+      "domain": "UIEB",
+      "epoch": 150,
+      "wa_epoch": 60,
+      "weights": {
+        "CCM": "b1ba92e822e58725fd3f4da62c5a8ff6b9445dbbaf2e88ddcc9709f0678a8d6f",
+        "WA": "5878ebc306e567640c99b07a8c53e1f90c8016bd6fd02c84c7e8feb17e4775cb"
+      },
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "torch": "2.6.0+cu124",
+      "precision": "FP32",
+      "batch_size": 1,
+      "size": 256,
+      "efficiency": {
+        "CCM": {
+          "params": 364914,
+          "params_M": 0.3649,
+          "gflops_256": 6.165,
+          "latency_ms_fp32_b1": 9.185,
+          "cudagraph_ms_fp32_b1": 6.782,
+          "peak_vram_MB_b1": 62.35
+        },
+        "WA": {
+          "params": 1872743,
+          "params_M": 1.8727,
+          "gflops_256": 10.6472,
+          "latency_ms_fp32_b1": 19.434,
+          "cudagraph_ms_fp32_b1": 8.043,
+          "peak_vram_MB_b1": 107.02
+        }
+      },
+      "results": {
+        "UIEB": {
+          "n": 89,
+          "manifest_sha256": "05795ac1c79a1eea2ed98f48827e1ca2a92447c197acb0faa466e20102da6279",
+          "CCM": {
+            "PSNR": 21.74620515844795,
+            "SSIM": 0.8811030960484837,
+            "LPIPS": 0.1504823627850313,
+            "MSE_255": 663.5496649152777,
+            "MSE_01": 0.010204531971804714,
+            "Score": 54.73309355861183
+          },
+          "WA": {
+            "PSNR": 24.629197613576824,
+            "SSIM": 0.9238002460994078,
+            "LPIPS": 0.12041193941670857,
+            "MSE_255": 388.885770883453,
+            "MSE_01": 0.005980557798057418,
+            "Score": 59.77502836630251
+          }
+        },
+        "C60": {
+          "n": 60,
+          "manifest_sha256": "1c179bcf33df6e0ac62c4423adce92d29c9fc558b06af9741334570c9f88ed88",
+          "CCM": {
+            "UIQM": 43.100969050356625,
+            "UCIQE": 0.38872596261589026,
+            "Entropy": 7.234451520658083,
+            "input_UIQM": 23.21289733535769,
+            "input_UCIQE": 0.3607423870692677,
+            "input_Entropy": 6.427486006429457
+          },
+          "WA": {
+            "UIQM": 44.482820162933855,
+            "UCIQE": 0.3875502755422299,
+            "Entropy": 7.346816164395208,
+            "input_UIQM": 23.21289733535769,
+            "input_UCIQE": 0.3607423870692677,
+            "input_Entropy": 6.427486006429457
+          }
+        },
+        "U45": {
+          "n": 45,
+          "manifest_sha256": "b2bf6137423cec11c4e3a84efd5c07bf4d7a477be08afe8a49d8e2836106dd33",
+          "CCM": {
+            "UIQM": 41.90027414716033,
+            "UCIQE": 0.41359056552264234,
+            "Entropy": 7.5986958312001,
+            "input_UIQM": 35.20158548495228,
+            "input_UCIQE": 0.36431914126825593,
+            "input_Entropy": 6.754971057389088
+          },
+          "WA": {
+            "UIQM": 42.98952201923567,
+            "UCIQE": 0.4242339688178901,
+            "Entropy": 7.573014306034617,
+            "input_UIQM": 35.20158548495228,
+            "input_UCIQE": 0.36431914126825593,
+            "input_Entropy": 6.754971057389088
+          }
+        }
+      }
+    }
+  },
+  "UFO-120": {
+    "config": {
+      "domain": "UFO-120",
+      "protocol": {
+        "source": "UFO-120",
+        "epoch": 100,
+        "epochs": 100,
+        "sha256": "37020971cd21344d5b9b277ecb6b44f4ef4730ed3c73eebe120cf64dc30eab8a",
+        "counts": {
+          "train": 1196,
+          "val": 298,
+          "test": 120
+        },
+        "splits": {
+          "train": "ab1dd4e5e3f53f9a8fd65c07f4d85b33be8ce1c34cfaf4deb025612bcb571fa0",
+          "val": "59e2d05286822dac6af837e18d5b9961015dff5aae9d7bff0a7d2f1b418d52e0",
+          "test": "02ede7f297af6bd7d77360012cc3c40bdd1ee628eacf12b7cb98827ca4c4969b"
+        }
+      },
+      "seed": 42,
+      "batch": 4,
+      "accum": 2,
+      "lr": 0.0003,
+      "wd": 0.0001,
+      "betas": [
+        0.9,
+        0.99
+      ],
+      "ema": 0.998,
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "torch": "2.6.0+cu124",
+      "code": {
+        "train_domain.py": "f59531698a80771f42536740de077054769200d3720f378c55c3487fadc52310",
+        "common.py": "45700418d88b4ff12bb1147510e55844ab5bd5c8702ea46b001433353ca41e59",
+        "prepare.py": "31c5e1c7636c3ce79ebc16936eec289c003ac17148b2b6c1918a8db69e71f404",
+        "model.py": "be35a6a0525bd75c63cc361e596a38f4b2776ed80499518481d87f690b26aac4",
+        "loss.py": "c1877dcf89b5f49e3b3cd12ba323edad5d330c1a11b0c1026c4748e628e45289",
+        "train_v3.py": "4537ec183c5a6f07d483116329192fd08b7f1ca59eb93db27358224761f94c5e",
+        "metrics_v3.py": "6079e9089a3ea58359381d2e925fae915d0986cb21972ace0ffb825a90924a6d",
+        "data_v3.py": "e1faa6eb25c367a402cb130065402fd917d73f5ba19fea727c8967b8da958749",
+        "losses_v3.py": "90359a5ffd3a02edbc6a4f80f4661ab92269321b4e33b9f9f11776799c9a4d1b"
+      },
+      "cache": {
+        "train": "96a25f04e4cbf675a5c21d218318c6f2c31366080586078f2934ad59475347c7",
+        "val": "b9f7ae68e8c856ecb0a9992851292b0f00ce47e2d7cf13ace2d1a10457c2e335"
+      }
+    },
+    "selection": {
+      "epoch": 90,
+      "val": {
+        "PSNR": 24.369705405011274,
+        "SSIM": 0.7837745085258612,
+        "LPIPS": 0.22799927951305504,
+        "MSE_255": 260.12319572499933,
+        "MSE_01": 0.004000356845321734
+      },
+      "sha256": "6fe1cdb2c58c99957b8ac01a2f530d0daa34ac08276587e1ae4fa55d9768dc6b"
+    },
+    "evaluation": {
+      "domain": "UFO-120",
+      "epoch": 90,
+      "wa_epoch": 100,
+      "weights": {
+        "CCM": "6fe1cdb2c58c99957b8ac01a2f530d0daa34ac08276587e1ae4fa55d9768dc6b",
+        "WA": "37020971cd21344d5b9b277ecb6b44f4ef4730ed3c73eebe120cf64dc30eab8a"
+      },
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "torch": "2.6.0+cu124",
+      "precision": "FP32",
+      "batch_size": 1,
+      "size": 256,
+      "efficiency": {
+        "CCM": {
+          "params": 364914,
+          "params_M": 0.3649,
+          "gflops_256": 6.165,
+          "latency_ms_fp32_b1": 8.482,
+          "cudagraph_ms_fp32_b1": 5.16,
+          "peak_vram_MB_b1": 62.35
+        },
+        "WA": {
+          "params": 1872743,
+          "params_M": 1.8727,
+          "gflops_256": 10.6472,
+          "latency_ms_fp32_b1": 16.821,
+          "cudagraph_ms_fp32_b1": 5.956,
+          "peak_vram_MB_b1": 107.02
+        }
+      },
+      "results": {
+        "UFO-120": {
+          "n": 120,
+          "manifest_sha256": "02ede7f297af6bd7d77360012cc3c40bdd1ee628eacf12b7cb98827ca4c4969b",
+          "CCM": {
+            "PSNR": 24.183194637298584,
+            "SSIM": 0.7736856828133265,
+            "LPIPS": 0.22890016759435336,
+            "MSE_255": 277.69639949798585,
+            "MSE_01": 0.004270609739857416,
+            "Score": 51.69711943591634
+          },
+          "WA": {
+            "PSNR": 28.401319551467896,
+            "SSIM": 0.8831851626435916,
+            "LPIPS": 0.1774583352729678,
+            "MSE_255": 120.60534874598186,
+            "MSE_01": 0.001854753525549313,
+            "Score": 61.06685102811704
+          }
+        }
+      }
+    }
+  },
+  "EUVP-s": {
+    "config": {
+      "domain": "EUVP-s",
+      "protocol": {
+        "source": "EUVP-s",
+        "epoch": 80,
+        "epochs": 80,
+        "sha256": "c02e0605141c9e3fef31ad222e56bd2acf56f56c7d14b191b56a252dd82af35c",
+        "counts": {
+          "train": 1744,
+          "val": 218,
+          "test": 219
+        },
+        "splits": {
+          "train": "ebad17f22cbebb81dbf32035b7a5eaf8721bd64cc27f3bf6be5942d046b2fe54",
+          "val": "eaaf8fa6273ccc1c5e690f96b61b97d488eec118b2269dc1f057d6aaf29ac111",
+          "test": "33b774af9a45231f275a859642377bb4b0c9c677b68bd618ff6550a5b3a517d0"
+        }
+      },
+      "seed": 42,
+      "batch": 4,
+      "accum": 2,
+      "lr": 0.0003,
+      "wd": 0.0001,
+      "betas": [
+        0.9,
+        0.99
+      ],
+      "ema": 0.998,
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "torch": "2.6.0+cu124",
+      "code": {
+        "train_domain.py": "f59531698a80771f42536740de077054769200d3720f378c55c3487fadc52310",
+        "common.py": "45700418d88b4ff12bb1147510e55844ab5bd5c8702ea46b001433353ca41e59",
+        "prepare.py": "31c5e1c7636c3ce79ebc16936eec289c003ac17148b2b6c1918a8db69e71f404",
+        "model.py": "be35a6a0525bd75c63cc361e596a38f4b2776ed80499518481d87f690b26aac4",
+        "loss.py": "c1877dcf89b5f49e3b3cd12ba323edad5d330c1a11b0c1026c4748e628e45289",
+        "train_v3.py": "4537ec183c5a6f07d483116329192fd08b7f1ca59eb93db27358224761f94c5e",
+        "metrics_v3.py": "6079e9089a3ea58359381d2e925fae915d0986cb21972ace0ffb825a90924a6d",
+        "data_v3.py": "e1faa6eb25c367a402cb130065402fd917d73f5ba19fea727c8967b8da958749",
+        "losses_v3.py": "90359a5ffd3a02edbc6a4f80f4661ab92269321b4e33b9f9f11776799c9a4d1b"
+      },
+      "cache": {
+        "train": "71b25553cdd831f1136f1e3b35f2651ef1cca396c665a0034e2a1c7e0f91ef7e",
+        "val": "1e1018989e6b705b893fcef4a7092646ed2fd6397943fb4bef9a39eec18e6d05"
+      }
+    },
+    "selection": {
+      "epoch": 80,
+      "val": {
+        "PSNR": 25.632934080351383,
+        "SSIM": 0.8378702691935618,
+        "LPIPS": 0.19778391103678888,
+        "MSE_255": 198.014179334728,
+        "MSE_01": 0.003045200874095509
+      },
+      "sha256": "fdaa66edb453acb30c9a2d7ddf05c83e9253148e02fbae0b9fa4f260f079838b"
+    },
+    "evaluation": {
+      "domain": "EUVP-s",
+      "epoch": 80,
+      "wa_epoch": 80,
+      "weights": {
+        "CCM": "fdaa66edb453acb30c9a2d7ddf05c83e9253148e02fbae0b9fa4f260f079838b",
+        "WA": "c02e0605141c9e3fef31ad222e56bd2acf56f56c7d14b191b56a252dd82af35c"
+      },
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "torch": "2.6.0+cu124",
+      "precision": "FP32",
+      "batch_size": 1,
+      "size": 256,
+      "efficiency": {
+        "CCM": {
+          "params": 364914,
+          "params_M": 0.3649,
+          "gflops_256": 6.165,
+          "latency_ms_fp32_b1": 9.381,
+          "cudagraph_ms_fp32_b1": 4.912,
+          "peak_vram_MB_b1": 62.35
+        },
+        "WA": {
+          "params": 1872743,
+          "params_M": 1.8727,
+          "gflops_256": 10.6472,
+          "latency_ms_fp32_b1": 79.316,
+          "cudagraph_ms_fp32_b1": 6.637,
+          "peak_vram_MB_b1": 107.02
+        }
+      },
+      "results": {
+        "EUVP-s": {
+          "n": 219,
+          "manifest_sha256": "33b774af9a45231f275a859642377bb4b0c9c677b68bd618ff6550a5b3a517d0",
+          "CCM": {
+            "PSNR": 25.70523667879845,
+            "SSIM": 0.8355032083106367,
+            "LPIPS": 0.2016799321321592,
+            "MSE_255": 189.60387218597273,
+            "MSE_01": 0.0029158612684512587,
+            "Score": 56.10016602924153,
+            "UIQM": 43.9998751262137,
+            "UCIQE": 0.415771467762648,
+            "input_UIQM": 35.00644950316563,
+            "input_UCIQE": 0.41917499280718606
+          },
+          "WA": {
+            "PSNR": 29.282270257331465,
+            "SSIM": 0.9103121792889077,
+            "LPIPS": 0.1639939780648985,
+            "MSE_255": 90.58068211002437,
+            "MSE_01": 0.0013930132444076172,
+            "Score": 63.234847757914295,
+            "UIQM": 43.262120381372185,
+            "UCIQE": 0.4003088583245811,
+            "input_UIQM": 35.00644950316563,
+            "input_UCIQE": 0.41917499280718606
+          }
+        },
+        "EUVP": {
+          "n": 330,
+          "manifest_sha256": "f66ca6bca3a03ea018356a4f11b3c90dc290c87c9640a71cf376f665673ff8fc",
+          "CCM": {
+            "UIQM": 42.09133221487489,
+            "UCIQE": 0.32781158341088285,
+            "Entropy": 6.617385549393562,
+            "input_UIQM": 28.983999802574488,
+            "input_UCIQE": 0.33343912932410325,
+            "input_Entropy": 6.506294809810959
+          },
+          "WA": {
+            "UIQM": 41.492314015100455,
+            "UCIQE": 0.3163549653891396,
+            "Entropy": 6.506467545859306,
+            "input_UIQM": 28.983999802574488,
+            "input_UCIQE": 0.33343912932410325,
+            "input_Entropy": 6.506294809810959
+          }
+        }
+      }
+    }
+  },
+  "EUVP-d": {
+    "config": {
+      "domain": "EUVP-d",
+      "protocol": {
+        "source": "EUVP-d",
+        "epoch": 40,
+        "epochs": 45,
+        "sha256": "a2d3580393fec44188724d1874544b6498758522ac94126051242eccaafefa4a",
+        "counts": {
+          "train": 4415,
+          "val": 550,
+          "test": 555
+        },
+        "splits": {
+          "train": "c6fed45ed184e628ef70cfa736ca552cf2cf2e6de6ef2a60c6ca29f24fb7a498",
+          "val": "aa16c2a7f2368d3720290141b46971d5e45f247284dcc929ecca2d0b4baf4fe9",
+          "test": "24bb9e22130665c537df28c1f892aa9711e4dc76cff5f26edf577b096fa9eb04"
+        }
+      },
+      "seed": 42,
+      "batch": 4,
+      "accum": 2,
+      "lr": 0.0003,
+      "wd": 0.0001,
+      "betas": [
+        0.9,
+        0.99
+      ],
+      "ema": 0.998,
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "torch": "2.6.0+cu124",
+      "code": {
+        "train_domain.py": "f59531698a80771f42536740de077054769200d3720f378c55c3487fadc52310",
+        "common.py": "45700418d88b4ff12bb1147510e55844ab5bd5c8702ea46b001433353ca41e59",
+        "prepare.py": "31c5e1c7636c3ce79ebc16936eec289c003ac17148b2b6c1918a8db69e71f404",
+        "model.py": "be35a6a0525bd75c63cc361e596a38f4b2776ed80499518481d87f690b26aac4",
+        "loss.py": "c1877dcf89b5f49e3b3cd12ba323edad5d330c1a11b0c1026c4748e628e45289",
+        "train_v3.py": "4537ec183c5a6f07d483116329192fd08b7f1ca59eb93db27358224761f94c5e",
+        "metrics_v3.py": "6079e9089a3ea58359381d2e925fae915d0986cb21972ace0ffb825a90924a6d",
+        "data_v3.py": "e1faa6eb25c367a402cb130065402fd917d73f5ba19fea727c8967b8da958749",
+        "losses_v3.py": "90359a5ffd3a02edbc6a4f80f4661ab92269321b4e33b9f9f11776799c9a4d1b"
+      },
+      "cache": {
+        "train": "91367c8de0c70b8f0b95a60d17f553a4a99e513dc0929a7fd695484bfecbca7c",
+        "val": "371f1098e9ed16cfc315bbf11b1346a37eb5af67f87047b89eddb95e3f84ce77"
+      }
+    },
+    "selection": {
+      "epoch": 45,
+      "val": {
+        "PSNR": 20.995028802698307,
+        "SSIM": 0.8788738429546357,
+        "LPIPS": 0.31528948437083854,
+        "MSE_255": 744.5876623257724,
+        "MSE_01": 0.011450790784491056
+      },
+      "sha256": "d1bf742ce025b09b87217fcf21e450d8335694618471899ec3d18f6e7d4ea166"
+    },
+    "evaluation": {
+      "domain": "EUVP-d",
+      "epoch": 45,
+      "wa_epoch": 40,
+      "weights": {
+        "CCM": "d1bf742ce025b09b87217fcf21e450d8335694618471899ec3d18f6e7d4ea166",
+        "WA": "a2d3580393fec44188724d1874544b6498758522ac94126051242eccaafefa4a"
+      },
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "torch": "2.6.0+cu124",
+      "precision": "FP32",
+      "batch_size": 1,
+      "size": 256,
+      "efficiency": {
+        "CCM": {
+          "params": 364914,
+          "params_M": 0.3649,
+          "gflops_256": 6.165,
+          "latency_ms_fp32_b1": 9.502,
+          "cudagraph_ms_fp32_b1": 4.822,
+          "peak_vram_MB_b1": 62.35
+        },
+        "WA": {
+          "params": 1872743,
+          "params_M": 1.8727,
+          "gflops_256": 10.6472,
+          "latency_ms_fp32_b1": 16.507,
+          "cudagraph_ms_fp32_b1": 5.795,
+          "peak_vram_MB_b1": 107.02
+        }
+      },
+      "results": {
+        "EUVP-d": {
+          "n": 555,
+          "manifest_sha256": "24bb9e22130665c537df28c1f892aa9711e4dc76cff5f26edf577b096fa9eb04",
+          "CCM": {
+            "PSNR": 21.31870871878959,
+            "SSIM": 0.8831420702977223,
+            "LPIPS": 0.3104873324165473,
+            "MSE_255": 642.4017133695585,
+            "MSE_01": 0.009879303630441427,
+            "Score": 51.98708154445028,
+            "UIQM": 40.82571639399907,
+            "UCIQE": 0.4094924187163616,
+            "input_UIQM": 37.32560659839996,
+            "input_UCIQE": 0.40744675137150455
+          },
+          "WA": {
+            "PSNR": 22.819709422137286,
+            "SSIM": 0.9144200805071238,
+            "LPIPS": 0.2431588775604158,
+            "MSE_255": 530.3206046233306,
+            "MSE_01": 0.008155641942138171,
+            "Score": 55.749129479016,
+            "UIQM": 45.05566248841938,
+            "UCIQE": 0.34104924690242155,
+            "input_UIQM": 37.32560659839996,
+            "input_UCIQE": 0.40744675137150455
+          }
+        }
+      }
+    }
+  }
+}
