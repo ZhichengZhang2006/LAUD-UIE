@@ -13,6 +13,7 @@ runs_v3/
 manifests_v3/inventory.json
 !weights/fixed4/*.pt
 !weights/g5_bahvi_full/*.pt
+!weights/r3_ba2hvi_lca/*.pt
 /tmp/
 /outputs/
 /paper/
@@ -20,3 +21,4 @@ manifests_v3/inventory.json
 *.tar
 *.log
 !reports/hvi_study_20261216/g5_logs/*.log
+!reports/hvi_study_20261216/r3_lca_logs/*.log
