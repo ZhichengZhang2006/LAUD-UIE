@@ -5,8 +5,9 @@ from torch import nn
 from torchvision.models.vgg import make_layers, cfgs
 
 
-def gray_ssim(x, y):
-    weights = x.new_tensor([0.299, 0.587, 0.114])[None, :, None, None]
+def gray_ssim(x, y, weights=None):
+    if weights is None:
+        weights = x.new_tensor([0.299, 0.587, 0.114])[None, :, None, None]
     x, y = ((im * weights).sum(1, keepdim=True) for im in (x, y))
     z = torch.arange(-5, 6, device=x.device, dtype=x.dtype)
     g = (-z.square() / 4.5).softmax(0)
@@ -26,12 +27,15 @@ class Objective(nn.Module):
         weights = torch.load(path, map_location="cpu", weights_only=True)
         self.features.load_state_dict({k: weights["features."+k] for k in self.features.state_dict()})
         self.features.eval().requires_grad_(False)
+        # Allocate before graph capture so the training step needs no host copy.
+        self.register_buffer("gray_weights", torch.tensor([.299, .587, .114])[None, :, None, None],
+                             persistent=False)
         self.register_buffer("mean", torch.tensor([.485, .456, .406])[None, :, None, None])
         self.register_buffer("std", torch.tensor([.229, .224, .225])[None, :, None, None])
 
     def forward(self, pred, ref, raw):
         l1 = F.l1_loss(pred, ref)
-        structural = 1 - gray_ssim(pred, ref).mean()
+        structural = 1 - gray_ssim(pred, ref, self.gray_weights).mean()
         a = (pred - self.mean) / self.std
         pair = (torch.cat((ref, raw)) - self.mean) / self.std
         cr = 0.
