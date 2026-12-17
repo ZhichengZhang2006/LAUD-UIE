@@ -12,9 +12,11 @@ Dataset/
 runs_v3/
 manifests_v3/inventory.json
 !weights/fixed4/*.pt
+!weights/g5_bahvi_full/*.pt
 /tmp/
 /outputs/
 /paper/
 *.tmp
 *.tar
 *.log
+!reports/hvi_study_20261216/g5_logs/*.log
