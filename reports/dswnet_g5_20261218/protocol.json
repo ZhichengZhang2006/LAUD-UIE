@@ -1,0 +1,120 @@
+{
+  "source_commit": "615b7008accb6a5a8f5d22dae9a6c37856c789cd",
+  "G5_model": "G5_BA-HVI+Full-Lab",
+  "G5_FR": "Colab A100-SXM4-40GB (PyTorch 2.14.1+cu130)",
+  "DSW_FR": "RTX 4060 Laptop, torch.fft",
+  "NR": {
+    "versions": {
+      "torch": "2.6.0+cu124",
+      "torchvision": "0.21.0+cu124",
+      "pyiqa": "0.1.17",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "scikit-image": "0.26.0",
+      "pillow": "13.0.0"
+    },
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "metric_files": {
+      "niqe": [
+        "niqe_modelparameters.mat",
+        "fa2aa4d12dd9595c3fb6bf8b4e1a15c79d5d1469238d0901c88dead195be578d"
+      ],
+      "musiq": [
+        "musiq_koniq_ckpt-e95806b9.pth",
+        "e95806b9eae5f3814c410f574ba8e552362bd5bc63d758ed5b97860f5d6185aa"
+      ]
+    },
+    "precision": "FP32",
+    "batch_size": 1,
+    "size": 256,
+    "metrics": [
+      "UIQM",
+      "UCIQE",
+      "NIQE",
+      "MUSIQ",
+      "Entropy"
+    ]
+  },
+  "tests": [
+    {
+      "dataset": "UIEB",
+      "n": 89,
+      "source": "UIEB",
+      "manifest_sha256": "05795ac1c79a1eea2ed98f48827e1ca2a92447c197acb0faa466e20102da6279",
+      "DSW_epoch": 50,
+      "DSW_sha256": "f65510dc8f16a3dea7cb3ba09b5ac4148caf9f0bdda74f19e3d178134eefa6f8",
+      "G5_epoch": 80,
+      "G5_sha256": "d6101876cd6a1a20f4feac7ffed2abfb5625b8cdbd15001c814d567f684eff3e"
+    },
+    {
+      "dataset": "UFO-120",
+      "n": 120,
+      "source": "UFO-120",
+      "manifest_sha256": "02ede7f297af6bd7d77360012cc3c40bdd1ee628eacf12b7cb98827ca4c4969b",
+      "DSW_epoch": 100,
+      "DSW_sha256": "67d5ad29bf5ec9ac5db6df74d0cc2f9df4b79ddbc2b9986f2452bb8f464f207b",
+      "G5_epoch": 100,
+      "G5_sha256": "a14471687ffca85af34dc0ff279a8848d58538dc9aaab34aa64d964e8e13c5e6"
+    },
+    {
+      "dataset": "EUVP-s",
+      "n": 219,
+      "source": "EUVP-s",
+      "manifest_sha256": "33b774af9a45231f275a859642377bb4b0c9c677b68bd618ff6550a5b3a517d0",
+      "DSW_epoch": 80,
+      "DSW_sha256": "f8001d677ffe479a98406472700b7884f327b6d7d5f09f68dfb7d5a19f86bb12",
+      "G5_epoch": 70,
+      "G5_sha256": "b10fd254af89bfd3028dfd683f6d8a484c7cb5ea69cfbd7502417eb82820417e"
+    },
+    {
+      "dataset": "EUVP-d",
+      "n": 555,
+      "source": "EUVP-d",
+      "manifest_sha256": "24bb9e22130665c537df28c1f892aa9711e4dc76cff5f26edf577b096fa9eb04",
+      "DSW_epoch": 40,
+      "DSW_sha256": "e8c02fa397042e9ce18d18dbae1d3f838c1aa8ee56e4c6a8cbe39eeeae5121df",
+      "G5_epoch": 40,
+      "G5_sha256": "7f4ef4ae006314f291fc944854e30b6885c4028337e209a76c71f09d933f9254"
+    },
+    {
+      "dataset": "LSUI",
+      "n": 428,
+      "source": "LSUI",
+      "manifest_sha256": "22d350c975449d882c089e9e8542213085d4468607fcfc81738a88d6c1f803a2",
+      "DSW_epoch": 60,
+      "DSW_sha256": "8db000841591105b4f52590c78e2617a3426516ccf5101bc8708179f95e59a69",
+      "G5_epoch": 60,
+      "G5_sha256": "155720b172e0df314eb2ffdb9a4f19c7ebab0b4f09bd6399ad54586e5929409e"
+    },
+    {
+      "dataset": "C60",
+      "n": 60,
+      "source": "UIEB",
+      "manifest_sha256": "1c179bcf33df6e0ac62c4423adce92d29c9fc558b06af9741334570c9f88ed88",
+      "DSW_epoch": 50,
+      "DSW_sha256": "f65510dc8f16a3dea7cb3ba09b5ac4148caf9f0bdda74f19e3d178134eefa6f8",
+      "G5_epoch": 80,
+      "G5_sha256": "d6101876cd6a1a20f4feac7ffed2abfb5625b8cdbd15001c814d567f684eff3e"
+    },
+    {
+      "dataset": "U45",
+      "n": 45,
+      "source": "UIEB",
+      "manifest_sha256": "b2bf6137423cec11c4e3a84efd5c07bf4d7a477be08afe8a49d8e2836106dd33",
+      "DSW_epoch": 50,
+      "DSW_sha256": "f65510dc8f16a3dea7cb3ba09b5ac4148caf9f0bdda74f19e3d178134eefa6f8",
+      "G5_epoch": 80,
+      "G5_sha256": "d6101876cd6a1a20f4feac7ffed2abfb5625b8cdbd15001c814d567f684eff3e"
+    },
+    {
+      "dataset": "EUVP",
+      "n": 330,
+      "source": "EUVP-s",
+      "manifest_sha256": "f66ca6bca3a03ea018356a4f11b3c90dc290c87c9640a71cf376f665673ff8fc",
+      "DSW_epoch": 80,
+      "DSW_sha256": "f8001d677ffe479a98406472700b7884f327b6d7d5f09f68dfb7d5a19f86bb12",
+      "G5_epoch": 70,
+      "G5_sha256": "b10fd254af89bfd3028dfd683f6d8a484c7cb5ea69cfbd7502417eb82820417e"
+    }
+  ]
+}

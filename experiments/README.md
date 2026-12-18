@@ -1,6 +1,10 @@
 # 实验索引
 
-## 当前主实验
+## G5 主模型
+
+- [G5 与 DSW-Net 八组对比](../reports/dswnet_g5_20261218/README.md) · [G5 五域权重](../weights/g5_bahvi_full/)
+
+## 历史 fixed4 实验
 
 - [复现指南](v30_fixed4/README.md)与[固定四项权重](../weights/fixed4)
 - [五个有参考集](../reports/fixed4_v30/paired_metrics/fixed4.csv)、[三个无参考集](../reports/fixed4_v30/nr.csv)、[UIEB 跨域直测](../reports/fixed4_v30/transfer_UIEB.csv)

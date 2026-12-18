@@ -1,8 +1,8 @@
 # LAUD-UIE · WaveAxial-UIE
 
-**DSW-Net 复现 · 2026-12-18**　[五域与三组无参考结果](reports/dswnet_fixed5_20261215/README.md) · [实验包及五份权重](reports/dswnet_fixed5_20261215/DSW-Net_LAUD_seed42.zip) · [复现步骤](experiments/dswnet/README.md)
+**G5 与 DSW-Net · 2026-12-18**　[八组实验对比](reports/dswnet_g5_20261218/README.md) · [完整精度 CSV](reports/dswnet_g5_20261218/summary.csv) · [DSW-Net 与历史 fixed4 对比](reports/dswnet_fixed5_20261215/README.md) · [DSW-Net 实验包及权重](reports/dswnet_fixed5_20261215/DSW-Net_LAUD_seed42.zip) · [复现步骤](experiments/dswnet/README.md)
 
-水下图像增强研究项目。当前主实验使用 **v3.0 WA-Full 固定四项损失**。本次发布包含五份独立训练的 EMA 权重、18 份划分清单、训练曲线、逐图指标与消融记录。v3.1 和早期模型保留用于对照。
+水下图像增强研究项目。本分支使用 **G5（BA-HVI + Full-Lab）** 与 DSW-Net 对比。下方保留 **v3.0 WA-Full 固定四项损失** 的历史实验。本次发布包含五份独立训练的 EMA 权重、18 份划分清单、训练曲线、逐图指标与消融记录。v3.1 和早期模型保留用于对照。
 
 [复现指南](experiments/v30_fixed4/README.md) · [模型权重](weights/fixed4) · [逐图指标](reports/fixed4_v30/paired_metrics/per_image.csv) · [HVI 升级五域+三无参考报告](reports/hvi_study_20261216/FIVE_DOMAIN_REPORT_20261216.md) · [UIEB 14 组消融报告](reports/hvi_study_20261216/HVI_UPGRADE_EXPERIMENT_REPORT_20261216.md) · [实验索引](experiments/README.md) · [项目地图](docs/START_HERE.md)
 
