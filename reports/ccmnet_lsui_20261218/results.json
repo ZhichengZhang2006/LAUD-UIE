@@ -1,0 +1,134 @@
+{
+  "config": {
+    "domain": "LSUI",
+    "protocol": {
+      "source": "LSUI",
+      "epoch": 60,
+      "epochs": 60,
+      "sha256": "aca671b896217d9ce95071224691fc26e847012443b9d4aa7f711090c7e4b14e",
+      "counts": {
+        "train": 3390,
+        "val": 425,
+        "test": 428
+      },
+      "splits": {
+        "train": "9638ec6756202b42a9a1add0cb50d8386621edc661853339d5f3a334929ea0af",
+        "val": "c0074fb1ceb99b9aa277adc3142c51cad9782d22b6a56e6942b860fe90a80006",
+        "test": "22d350c975449d882c089e9e8542213085d4468607fcfc81738a88d6c1f803a2"
+      }
+    },
+    "seed": 42,
+    "batch": 4,
+    "accum": 2,
+    "lr": 0.0003,
+    "wd": 0.0001,
+    "betas": [
+      0.9,
+      0.99
+    ],
+    "ema": 0.998,
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "torch": "2.6.0+cu124",
+    "code": {
+      "train_domain.py": "f59531698a80771f42536740de077054769200d3720f378c55c3487fadc52310",
+      "common.py": "45700418d88b4ff12bb1147510e55844ab5bd5c8702ea46b001433353ca41e59",
+      "prepare.py": "31c5e1c7636c3ce79ebc16936eec289c003ac17148b2b6c1918a8db69e71f404",
+      "model.py": "be35a6a0525bd75c63cc361e596a38f4b2776ed80499518481d87f690b26aac4",
+      "loss.py": "c1877dcf89b5f49e3b3cd12ba323edad5d330c1a11b0c1026c4748e628e45289",
+      "train_v3.py": "4537ec183c5a6f07d483116329192fd08b7f1ca59eb93db27358224761f94c5e",
+      "metrics_v3.py": "6079e9089a3ea58359381d2e925fae915d0986cb21972ace0ffb825a90924a6d",
+      "data_v3.py": "e1faa6eb25c367a402cb130065402fd917d73f5ba19fea727c8967b8da958749",
+      "losses_v3.py": "90359a5ffd3a02edbc6a4f80f4661ab92269321b4e33b9f9f11776799c9a4d1b"
+    },
+    "cache": {
+      "train": "9f44a4baa42da2605426cd86f840c9fcf93097083543d1ce1d6e58657aa47ce4",
+      "val": "74fc382bf4f84a1936d6e0962d07554f736f7916ce5ef57f399c52c013878024"
+    }
+  },
+  "selection": {
+    "epoch": 60,
+    "val": {
+      "PSNR": 24.744162193747126,
+      "SSIM": 0.8923094316791086,
+      "LPIPS": 0.18746368211858414,
+      "MSE_255": 289.9777468243767,
+      "MSE_01": 0.004459480861859286
+    },
+    "sha256": "de6f2399393100953804171839773caf71490bdf2524aec4b4775204027563ae"
+  },
+  "evaluation": {
+    "domain": "LSUI",
+    "epoch": 60,
+    "wa_epoch": 60,
+    "weights": {
+      "CCM": "de6f2399393100953804171839773caf71490bdf2524aec4b4775204027563ae",
+      "WA": "aca671b896217d9ce95071224691fc26e847012443b9d4aa7f711090c7e4b14e"
+    },
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "torch": "2.6.0+cu124",
+    "precision": "FP32",
+    "batch_size": 1,
+    "size": 256,
+    "efficiency": {
+      "CCM": {
+        "params": 364914,
+        "params_M": 0.3649,
+        "gflops_256": 6.165,
+        "latency_ms_fp32_b1": 10.703,
+        "cudagraph_ms_fp32_b1": 5.455,
+        "peak_vram_MB_b1": 62.35
+      },
+      "WA": {
+        "params": 1872743,
+        "params_M": 1.8727,
+        "gflops_256": 10.6472,
+        "latency_ms_fp32_b1": 15.51,
+        "cudagraph_ms_fp32_b1": 6.177,
+        "peak_vram_MB_b1": 107.02
+      }
+    },
+    "results": {
+      "LSUI": {
+        "n": 428,
+        "manifest_sha256": "22d350c975449d882c089e9e8542213085d4468607fcfc81738a88d6c1f803a2",
+        "CCM": {
+          "PSNR": 25.07264553720706,
+          "SSIM": 0.8873645749604591,
+          "LPIPS": 0.1848766391435377,
+          "MSE_255": 262.12967955063436,
+          "MSE_01": 0.004031213855851773,
+          "Score": 57.794078948472354
+        },
+        "WA": {
+          "PSNR": 29.488271878144452,
+          "SSIM": 0.9311817654660929,
+          "LPIPS": 0.13675680464116213,
+          "MSE_255": 120.22968098939022,
+          "MSE_01": 0.0018489763039052998,
+          "Score": 64.68419042717073
+        }
+      }
+    }
+  },
+  "G5_archive": {
+    "file": "LSUI.pt",
+    "sha256": "155720b172e0df314eb2ffdb9a4f19c7ebab0b4f09bd6399ad54586e5929409e",
+    "bytes": 7584751,
+    "params": 1876131,
+    "selected_epoch": 60,
+    "total_epochs": 60,
+    "test_metrics": {
+      "PSNR": 29.683620724722605,
+      "SSIM": 0.9317740995750249,
+      "LPIPS": 0.13471059861079415,
+      "MSE_255": 120.08531278761748,
+      "MSE_01": 0.0018467561286028473
+    },
+    "splits": {
+      "train": "9638ec6756202b42a9a1add0cb50d8386621edc661853339d5f3a334929ea0af",
+      "val": "c0074fb1ceb99b9aa277adc3142c51cad9782d22b6a56e6942b860fe90a80006",
+      "test": "22d350c975449d882c089e9e8542213085d4468607fcfc81738a88d6c1f803a2"
+    }
+  },
+  "prior_comparison_sha256": "a4fcc0f40465cfc72d72be57f0eb5e5f1547ddef61f7f876d348eb824121ad95"
+}

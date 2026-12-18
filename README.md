@@ -1,5 +1,11 @@
 # LAUD-UIE · WaveAxial-UIE
 
+## CCM-Net · LSUI 补充实验
+
+[LSUI 结果和五域汇总](reports/ccmnet_lsui_20261218/README.md) · [五域 CSV](reports/ccmnet_lsui_20261218/five_domain_comparison.csv) · [LSUI 实验包](reports/ccmnet_lsui_20261218/CCM-Net-LSUI.zip)
+
+补充实验使用 3,390 对训练图、425 对验证图、428 对测试图。五域合计 1,411 对测试图。G5 使用 A100 存档结果。原四域实验保留在下方。
+
 ## CCM-Net 与 G5 评测结果 · 2026-12-18
 
 有参考测试统一报告 PSNR ↑、SSIM ↑、LPIPS ↓ 和 MSE_255 ↓。UIEB、UFO-120、EUVP-s 和 EUVP-d 共 983 对图像。MSE_255 在 0–255 RGB 浮点尺度上逐图计算，再取平均。LSUI 未重训。
