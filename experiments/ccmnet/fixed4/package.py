@@ -6,10 +6,10 @@ import sys
 from zipfile import ZipFile, ZIP_DEFLATED
 import numpy as np
 from common import HERE, WORK, TRAIN, REPORT, SPEC, read, save, sha, rows, tests
+from nr_quality import KEYS
 
 ZIP='CCM-Net-LAUD-fixed4.zip'
-METRICS=['PSNR','SSIM','LPIPS','MSE_255','MSE_01','Score','UIQM','UCIQE','Entropy',
-         'input_UIQM','input_UCIQE','input_Entropy']
+METRICS=['PSNR','SSIM','LPIPS','MSE_255','MSE_01','Score',*KEYS, *('input_'+k for k in KEYS)]
 
 
 def table(name,records):
@@ -84,7 +84,7 @@ def package():
             for key,records in data.items():
                 assert [r['id'] for r in records]==ids
                 assert set(s[key])==set(records[0])-{'id'}
-                needed={'PSNR','SSIM','LPIPS','Score','MSE_01','MSE_255'} if name in TRAIN else {'UIQM','UCIQE','Entropy'}
+                needed={'PSNR','SSIM','LPIPS','Score','MSE_01','MSE_255'} if name in TRAIN else set(KEYS)|{'input_'+k for k in KEYS}
                 if name.startswith('EUVP-'):
                     needed.update(['UIQM','UCIQE'])
                 assert needed<=set(s[key])<=set(METRICS)
@@ -117,11 +117,11 @@ def package():
     for d,r in results.items():
         s=r['selection']
         lines.append('| {} | {} | {PSNR:.4f} | {SSIM:.5f} | {LPIPS:.5f} |'.format(d,s['epoch'],**s['val']))
-    lines+=['','| Test | Model | N | PSNR (dB) | SSIM | LPIPS | UIQM | UCIQE | Entropy |',
-            '|---|---|---:|---:|---:|---:|---:|---:|---:|']
+    lines+=['','| Test | Model | N | PSNR (dB) | SSIM | LPIPS | UIQM ↑ | UCIQE ↑ | NIQE ↓ | MUSIQ ↑ | Entropy ↑ |',
+            '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
     for r in summary:
         cells=[r['test'],r['model'],str(r['n'])]+[f'{r[k]:.5f}' if k in r else '—'
-                for k in ('PSNR','SSIM','LPIPS','UIQM','UCIQE','Entropy')]
+                for k in ('PSNR','SSIM','LPIPS',*KEYS)]
         lines.append('| '+' | '.join(cells)+' |')
     lines+=['','EUVP-d-unique is a sensitivity check after removing repeated input/target SHA-256 pairs.',
             'The primary EUVP-d test uses all manifest entries. The no-reference tests use frozen weights.',

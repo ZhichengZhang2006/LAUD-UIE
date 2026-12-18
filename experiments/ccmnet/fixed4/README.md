@@ -9,6 +9,19 @@
 | EUVP-s | 1744 | 218 | 219 | 80 | EUVP |
 | EUVP-d | 4415 | 550 | 555 | 45 | — |
 
+## 无参考五指标复测
+
+[三组测试结果](../../../reports/ccmnet_fixed4_20261217/nr5/README.md)按 UIQM、UCIQE、NIQE、MUSIQ、Entropy 排列。NIQE 越低越好。三组测试均采用同机 FP32 推理，直接对浮点输出计分。固定四项损失和有参考测试协议不变。
+
+在原有运行环境中安装 pyiqa==0.1.17。首次使用从 IQA-PyTorch 官方权重库获取 NIQE 参数和 MUSIQ KonIQ-10k 权重，代码校验 SHA-256。可用 LAUD_IQA_DIR 指向已下载的文件。请从[已归档的主分支权重目录](https://github.com/ZhichengZhang2006/LAUD-UIE/tree/40fabe91833d89cc02adb34dc80d82202c81e060/weights)取 g5_bahvi_full、r3_ba2hvi_lca、v30_a100 三个目录的 protocol.json、UIEB.pt 和 EUVP-s.pt，保留原相对路径。
+
+以下命令使用已发布的 CCM-Net 压缩包、原始测试图和各模型权重，不需要重新训练。第一步将结果保存在 runs_v3/ccmnet_fixed4_20261217/nr5 下。已完成的记录会被复用，如需重算，请将该缓存另存。第二步刷新 reports/ccmnet_fixed4_20261217 的表格和压缩包。复测脚本限本次发布的数据与权重。
+
+```bash
+python -Bu experiments/ccmnet/fixed4/eval_nr5.py
+python -B experiments/ccmnet/fixed4/report_nr5.py
+```
+
 ## 运行
 
 从仓库根目录运行，数据按 manifests_v3 清单放置。使用 Python 3.12、PyTorch 2.6.0+cu124、torchvision 0.21.0+cu124、LPIPS 0.1.4、NumPy 2.5.4、Pillow 13.0.0、scikit-image 0.26.0、THOP 0.1.1。需要支持 BF16 和 CUDA Graph 的 GPU。请在 torch.hub.get_dir() 的 checkpoints 子目录准备 torchvision 的 vgg19-dcbb9e9d.pth 与 vgg16-397923af.pth。启动命令会校验数据、依次训练并测试各域，最后打包。训练中断后用同一命令从最近完整轮次继续。请保留 Python 断言。

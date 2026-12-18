@@ -16,6 +16,7 @@ import torch
 import numpy as np
 from PIL import Image
 from underwater_metrics_v3 import score_underwater
+from nr_quality import NRQuality, FILES
 
 
 def underwater(rgb,entropy):
@@ -77,7 +78,11 @@ def evaluate(d):
     evaluator=EvaluatorV3()
     for net in models.values():
         net.cuda()
+    quality = None
     for name in tests(d):
+        if name not in TRAIN and quality is None:
+            quality = NRQuality()
+            report['nr_metric_files'] = FILES
         with ThreadPoolExecutor(4) as pool:
             audit=verify(name,'test',pool)
         assert audit==read(WORK/'cache'/d/(name+'_test.json'))
@@ -87,9 +92,11 @@ def evaluate(d):
         extra=name not in TRAIN or name.startswith('EUVP-')
         for ix,(id_,x,y) in enumerate(inputs(name)):
             assert id_==audit[ix]['id'] and Path(id_).name==id_
-            if extra:
-                source=underwater(x[0].permute(1,2,0).numpy(),y is None)
             x=x.cuda()
+            if y is None:
+                source = quality(x, lambda rgb: underwater(rgb, True))
+            elif extra:
+                source = underwater(x[0].permute(1,2,0).cpu().numpy(),False)
             if y is not None:
                 y=y.cuda()
             for k,net in models.items():
@@ -101,7 +108,7 @@ def evaluate(d):
                     row['Score']=composite_score(row)
                 rgb=p[0].permute(1,2,0).cpu().numpy()
                 if extra:
-                    row.update(underwater(rgb,y is None))
+                    row.update(quality(p, lambda a: underwater(a, True)) if y is None else underwater(rgb,False))
                     row.update({'input_'+m:v for m,v in source.items()})
                 if k=='CCM':
                     Image.fromarray((rgb*255).round().astype(np.uint8)).save(sub/'images'/(id_+'.png'),compress_level=1)

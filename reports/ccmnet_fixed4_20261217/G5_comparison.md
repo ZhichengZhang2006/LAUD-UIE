@@ -1,9 +1,9 @@
 # CCM-Net and the G5 main model
 
-G5 is G5_BA-HVI+Full-Lab. The WA column in the original CCM-Net archive is the historical v3.0 fixed4 control.
-G5 scores come from the [archived A100 runs](https://github.com/ZhichengZhang2006/LAUD-UIE/tree/40fabe91833d89cc02adb34dc80d82202c81e060/reports/hvi_study_20261216).
-CCM-Net and fixed4 were evaluated locally on an RTX 4060 Laptop GPU. All three use the same test manifests.
-The bootstrap intervals in the archive apply to CCM-Net versus fixed4 only. LSUI was excluded from CCM-Net retraining.
+## Paired tests
+
+G5 paired scores are from the [A100 archive](https://github.com/ZhichengZhang2006/LAUD-UIE/tree/40fabe91833d89cc02adb34dc80d82202c81e060/reports/hvi_study_20261216).
+CCM-Net and historical WA (fixed4) used the local RTX 4060 Laptop GPU. LSUI was excluded.
 
 | Test | Images | Model | Source | Epoch | PSNR | SSIM | LPIPS | MSE_255 |
 |---|---:|---|---|---:|---:|---:|---:|---:|
@@ -20,14 +20,20 @@ The bootstrap intervals in the archive apply to CCM-Net versus fixed4 only. LSUI
 | EUVP-d | 555 | CCM-Net | EUVP-d | 45 | 21.3187 | 0.88314 | 0.31049 | 642.40 |
 | EUVP-d | 555 | WA (fixed4) | EUVP-d | 40 | 22.8197 | 0.91442 | 0.24316 | 530.32 |
 
-| Test | Images | Model | Source | Epoch | UIQM | UCIQE | Entropy |
-|---|---:|---|---|---:|---:|---:|---:|
-| C60 | 60 | G5 (A100) | UIEB | 80 | 43.8751 | 0.39113 | 7.33376 |
-| C60 | 60 | CCM-Net | UIEB | 150 | 43.1010 | 0.38873 | 7.23445 |
-| C60 | 60 | WA (fixed4) | UIEB | 60 | 44.4828 | 0.38755 | 7.34682 |
-| U45 | 45 | G5 (A100) | UIEB | 80 | 42.6976 | 0.42397 | 7.58579 |
-| U45 | 45 | CCM-Net | UIEB | 150 | 41.9003 | 0.41359 | 7.59870 |
-| U45 | 45 | WA (fixed4) | UIEB | 60 | 42.9895 | 0.42423 | 7.57301 |
-| EUVP | 330 | G5 (A100) | EUVP-s | 70 | 41.4790 | 0.31274 | 6.50665 |
-| EUVP | 330 | CCM-Net | EUVP-s | 80 | 42.0913 | 0.32781 | 6.61739 |
-| EUVP | 330 | WA (fixed4) | EUVP-s | 80 | 41.4923 | 0.31635 | 6.50647 |
+## No-reference tests · 2026-12-18
+
+All five metrics were recomputed locally for all methods on the same RTX 4060 Laptop GPU.
+G5 uses the frozen BA-HVI+Full-Lab weights. Small changes from the original A100 scores are retained.
+Lower NIQE is better. Each column is averaged over images separately. See the [full comparison and protocol](nr5/README.md).
+
+| Test | Images | Model | Source | Epoch | UIQM ↑ | UCIQE ↑ | NIQE ↓ | MUSIQ ↑ | Entropy ↑ |
+|---|---:|---|---|---:|---:|---:|---:|---:|---:|
+| C60 | 60 | CCM-Net | UIEB | 150 | 43.10097 | 0.38873 | 5.94917 | 41.53610 | 7.23445 |
+| C60 | 60 | G5 | UIEB | 80 | 43.87600 | 0.39113 | 5.73490 | 42.39141 | 7.33375 |
+| C60 | 60 | WA (fixed4) | UIEB | 60 | 44.48282 | 0.38755 | 5.87181 | 42.24426 | 7.34682 |
+| U45 | 45 | CCM-Net | UIEB | 150 | 41.90027 | 0.41359 | 4.07531 | 48.56970 | 7.59870 |
+| U45 | 45 | G5 | UIEB | 80 | 42.69797 | 0.42397 | 4.21746 | 47.69674 | 7.58578 |
+| U45 | 45 | WA (fixed4) | UIEB | 60 | 42.98952 | 0.42423 | 4.38019 | 47.64310 | 7.57301 |
+| EUVP | 330 | CCM-Net | EUVP-s | 80 | 42.09133 | 0.32781 | 6.43798 | 50.46794 | 6.61739 |
+| EUVP | 330 | G5 | EUVP-s | 70 | 41.47910 | 0.31274 | 6.07399 | 46.57215 | 6.50661 |
+| EUVP | 330 | WA (fixed4) | EUVP-s | 80 | 41.49231 | 0.31635 | 6.04931 | 47.05680 | 6.50647 |

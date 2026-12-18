@@ -1,4 +1,4 @@
-"""Standalone FP32 batch=1 non-reference evaluator (UIQM, UCIQE, Entropy) for WaveAxial-UIE."""
+"""FP32 batch=1 evaluation with UIQM, UCIQE, NIQE, MUSIQ and Entropy."""
 from __future__ import annotations
 
 import argparse
@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from data_v3 import sha256
 from metrics_v3 import profile_efficiency
 from model_v3 import build_v3_model
+from nr_quality import NRQuality, KEYS, FILES
 
 
 def _uicm(rgb255: np.ndarray) -> float:
@@ -171,8 +172,9 @@ def main():
         img_dir.mkdir(exist_ok=True)
 
     per_image = []
-    in_acc = {'UIQM': [], 'UCIQE': [], 'Entropy': []}
-    out_acc = {'UIQM': [], 'UCIQE': [], 'Entropy': []}
+    quality = NRQuality()
+    in_acc = {k: [] for k in KEYS}
+    out_acc = {k: [] for k in KEYS}
 
     for idx, row in enumerate(rows):
         with Image.open(row['input']) as im:
@@ -182,8 +184,8 @@ def main():
         pred = model(x, aux=False).float().clamp(0.0, 1.0)
         out_rgb = pred[0].permute(1, 2, 0).cpu().numpy()
 
-        in_sc = score_nr_rgb(in_rgb)
-        out_sc = score_nr_rgb(out_rgb)
+        in_sc = quality(x, score_nr_rgb)
+        out_sc = quality(pred, score_nr_rgb)
         for k in in_acc:
             in_acc[k].append(in_sc[k])
             out_acc[k].append(out_sc[k])
@@ -214,11 +216,8 @@ def main():
         'manifest_sha256': sha256(args.manifest),
         'precision': 'FP32',
         'batch_size': 1,
-        'protocol_note': (
-            'Standalone local FP32 256x256 PIL bilinear UIQM (Panetta 2016) / '
-            'UCIQE (Yang 2015) / 8-bit Entropy implementation; external server '
-            'URanker/NIQE weights are not present locally.'
-        ),
+        'metric_files': FILES,
+        'protocol_note': 'FP32 256x256 PIL bilinear, pre-PNG RGB, pyiqa 0.1.17 niqe (lower) and musiq (KonIQ-10k), 8-bit luminance entropy.',
     }
     (out / 'per_image.json').write_text(json.dumps(per_image, indent=2), encoding='utf-8')
     (out / 'summary.json').write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding='utf-8')
@@ -226,6 +225,8 @@ def main():
         f'NR [{args.domain}] n={len(per_image)} | '
         f'UIQM={out_means["UIQM"]:.4f} (in {in_means["UIQM"]:.4f}, {delta["UIQM"]:+.4f}) | '
         f'UCIQE={out_means["UCIQE"]:.5f} (in {in_means["UCIQE"]:.5f}, {delta["UCIQE"]:+.5f}) | '
+        f'NIQE={out_means["NIQE"]:.5f} (in {in_means["NIQE"]:.5f}, {delta["NIQE"]:+.5f}) | '
+        f'MUSIQ={out_means["MUSIQ"]:.5f} (in {in_means["MUSIQ"]:.5f}, {delta["MUSIQ"]:+.5f}) | '
         f'Entropy={out_means["Entropy"]:.4f} (in {in_means["Entropy"]:.4f}, {delta["Entropy"]:+.4f})',
         flush=True,
     )
