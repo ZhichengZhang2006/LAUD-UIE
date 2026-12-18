@@ -167,11 +167,20 @@ class BackscatterAnchoredHVI(nn.Module):
     - Pixel-wise dual-factor envelope: alpha(p) (dark noise) and beta(p) (attenuation/veil).
     """
 
-    def __init__(self, veil_stride: int = 16, delta_eps: float = 1e-6, sin_eps: float = 1e-6):
+    def __init__(
+        self,
+        veil_stride: int = 16,
+        delta_eps: float = 1e-6,
+        sin_eps: float = 1e-6,
+        use_color_anchor: bool = True,
+        use_dual_envelope: bool = True,
+    ):
         super().__init__()
         self.veil_stride = veil_stride
         self.delta_eps = float(delta_eps)
         self.sin_eps = float(sin_eps)
+        self.use_color_anchor = bool(use_color_anchor)
+        self.use_dual_envelope = bool(use_dual_envelope)
         self.veil_spatial = nn.Sequential(
             nn.Conv2d(3, 16, 1, bias=True),
             nn.SiLU(inplace=True),
@@ -191,15 +200,17 @@ class BackscatterAnchoredHVI(nn.Module):
         nn.init.zeros_(self.veil_global[-1].weight)
         nn.init.zeros_(self.veil_global[-1].bias)
 
-        self.env_net = nn.Sequential(
-            nn.Conv2d(7, 12, 1, bias=True),
-            nn.SiLU(inplace=True),
-            nn.Conv2d(12, 12, 3, padding=1, groups=12, bias=True),
-            nn.SiLU(inplace=True),
-            nn.Conv2d(12, 2, 1, bias=True),
-        )
-        nn.init.zeros_(self.env_net[-1].weight)
-        nn.init.zeros_(self.env_net[-1].bias)
+        self.env_net: nn.Module | None = None
+        if self.use_dual_envelope:
+            self.env_net = nn.Sequential(
+                nn.Conv2d(7, 12, 1, bias=True),
+                nn.SiLU(inplace=True),
+                nn.Conv2d(12, 12, 3, padding=1, groups=12, bias=True),
+                nn.SiLU(inplace=True),
+                nn.Conv2d(12, 2, 1, bias=True),
+            )
+            nn.init.zeros_(self.env_net[-1].weight)
+            nn.init.zeros_(self.env_net[-1].bias)
 
     def forward(self, x: Tensor) -> tuple[Tensor, Tensor]:
         with torch.autocast(device_type=x.device.type, enabled=False):
@@ -212,15 +223,21 @@ class BackscatterAnchoredHVI(nn.Module):
             b_hat = F.softmax(b_logits, dim=1).clamp(0.05, 0.90)
 
             # Scale-invariant backscatter-normalized ratios (zero clipping!)
-            q = (xf + 1e-4) / (b_hat + 1e-4)
+            if self.use_color_anchor:
+                q = (xf + 1e-4) / (b_hat + 1e-4)
+            else:
+                q = (xf + 1e-4) / ((1.0 / 3.0) + 1e-4)
             c_max = xf.amax(dim=1, keepdim=True)
-            c_min = xf.amin(dim=1, keepdim=True)
-            min_ratio = c_min / (c_max + 1e-4)
-
-            env = self.env_net(torch.cat((xf, b_hat, min_ratio), dim=1))
-            # softplus(0.4328) + 0.1 ~= 1.0 at initialization
-            alpha = F.softplus(env[:, 0:1] + 0.4328) + 0.1
-            beta = torch.sigmoid(env[:, 1:2] + 3.0)
+            if self.env_net is not None:
+                c_min = xf.amin(dim=1, keepdim=True)
+                min_ratio = c_min / (c_max + 1e-4)
+                env = self.env_net(torch.cat((xf, b_hat, min_ratio), dim=1))
+                # softplus(0.4328) + 0.1 ~= 1.0 at initialization
+                alpha: Tensor | float = F.softplus(env[:, 0:1] + 0.4328) + 0.1
+                beta: Tensor | float = torch.sigmoid(env[:, 1:2] + 3.0)
+            else:
+                alpha = 1.0
+                beta = 1.0
 
             h_ba, v_ba = _polar_from_rgb_like(
                 q, c_max, alpha=alpha, beta=beta,
@@ -753,6 +770,8 @@ class ModelV3Config:
     use_hvi_hf_gate: bool = False
     use_hvi_phy_head: bool = False
     use_hvi_lca: bool = False
+    ba_use_color_anchor: bool = True
+    ba_use_dual_envelope: bool = True
 
 
 class WaveAxialUIE(nn.Module):
@@ -769,9 +788,19 @@ class WaveAxialUIE(nn.Module):
         if eff_hvi_mode == 'learnable':
             self.hvi_encoder = LearnableHVI(alpha_init=0.2)
         elif eff_hvi_mode == 'ba':
-            self.hvi_encoder = BackscatterAnchoredHVI(veil_stride=16)
+            self.hvi_encoder = BackscatterAnchoredHVI(
+                veil_stride=16,
+                use_color_anchor=cfg.ba_use_color_anchor,
+                use_dual_envelope=cfg.ba_use_dual_envelope,
+            )
         elif eff_hvi_mode == 'ba2':
-            self.hvi_encoder = BackscatterAnchoredHVI(veil_stride=16, delta_eps=1e-3, sin_eps=1e-3)
+            self.hvi_encoder = BackscatterAnchoredHVI(
+                veil_stride=16,
+                delta_eps=1e-3,
+                sin_eps=1e-3,
+                use_color_anchor=cfg.ba_use_color_anchor,
+                use_dual_envelope=cfg.ba_use_dual_envelope,
+            )
         elif eff_hvi_mode == 'sba':
             self.hvi_encoder = SmoothBackscatterAnchoredHVI(veil_stride=16)
 
@@ -952,5 +981,8 @@ def build_v3_model(cfg: dict | ModelV3Config | None = None) -> WaveAxialUIE:
         norm.setdefault('use_hvi_wave_skip', False)
         norm.setdefault('use_hvi_hf_gate', False)
         norm.setdefault('use_hvi_phy_head', False)
+        norm.setdefault('use_hvi_lca', False)
+        norm.setdefault('ba_use_color_anchor', True)
+        norm.setdefault('ba_use_dual_envelope', True)
         mcfg = ModelV3Config(**norm)
     return WaveAxialUIE(mcfg)

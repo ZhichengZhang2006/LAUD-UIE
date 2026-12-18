@@ -89,6 +89,8 @@ _V30_BASE_MODEL = {
     'use_hvi_hf_gate': False,
     'use_hvi_phy_head': False,
     'use_hvi_lca': False,
+    'ba_use_color_anchor': True,
+    'ba_use_dual_envelope': True,
 }
 
 VERSION_DEFAULTS = {
@@ -135,6 +137,68 @@ VERSION_DEFAULTS = {
             'use_gated_stem': True,
             'use_hvi_wave_skip': True,
             'use_hvi_hf_gate': True,
+            'use_hvi_phy_head': True,
+        },
+        **_V30_TRAIN,
+    },
+    'v3.0-hvi-phy': {
+        'model': {
+            **_V30_BASE_MODEL,
+            'hvi_mode': 'fixed',
+            'use_hvi_phy_head': True,
+        },
+        **_V30_TRAIN,
+    },
+    'v3.0-bahvi-phy': {
+        'model': {
+            **_V30_BASE_MODEL,
+            'hvi_mode': 'ba',
+            'use_hvi_phy_head': True,
+        },
+        **_V30_TRAIN,
+    },
+    'v3.0-bahvi-full-noanchor': {
+        'model': {
+            **_V30_BASE_MODEL,
+            'hvi_mode': 'ba',
+            'use_gated_stem': True,
+            'use_hvi_wave_skip': True,
+            'use_hvi_hf_gate': True,
+            'use_hvi_phy_head': True,
+            'ba_use_color_anchor': False,
+        },
+        **_V30_TRAIN,
+    },
+    'v3.0-bahvi-full-noenv': {
+        'model': {
+            **_V30_BASE_MODEL,
+            'hvi_mode': 'ba',
+            'use_gated_stem': True,
+            'use_hvi_wave_skip': True,
+            'use_hvi_hf_gate': True,
+            'use_hvi_phy_head': True,
+            'ba_use_dual_envelope': False,
+        },
+        **_V30_TRAIN,
+    },
+    'v3.0-bahvi-full-nohf': {
+        'model': {
+            **_V30_BASE_MODEL,
+            'hvi_mode': 'ba',
+            'use_gated_stem': True,
+            'use_hvi_wave_skip': True,
+            'use_hvi_hf_gate': False,
+            'use_hvi_phy_head': True,
+        },
+        **_V30_TRAIN,
+    },
+    'v3.0-bahvi-full-stemonly': {
+        'model': {
+            **_V30_BASE_MODEL,
+            'hvi_mode': 'ba',
+            'use_gated_stem': True,
+            'use_hvi_wave_skip': False,
+            'use_hvi_hf_gate': False,
             'use_hvi_phy_head': True,
         },
         **_V30_TRAIN,

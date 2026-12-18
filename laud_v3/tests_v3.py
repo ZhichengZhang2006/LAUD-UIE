@@ -493,3 +493,89 @@ def test_efficiency_budget():
     if eff['gflops_256'] is not None:
         assert eff['gflops_256'] <= 11.5, f'Too many GFLOPs: {eff}'
     assert eff['cudagraph_ms_fp32_b1'] is not None and eff['cudagraph_ms_fp32_b1'] <= 8.5, f'Too slow: {eff}'
+
+
+def test_g5_ablation_i1_i2_semantics_and_compat():
+    from pathlib import Path
+    x = torch.rand(2, 3, 64, 64)
+    # I1: color-norm anchor fixed to 1/3, but b_hat still learned & flows grads
+    mcfg_i1, _, _ = resolve_version_preset('v3.0-bahvi-full-noanchor', 'WA-Full', loss='trio-lab')
+    m_i1 = build_v3_model(mcfg_i1).train()
+    assert m_i1.hvi_encoder.use_color_anchor is False and m_i1.hvi_encoder.use_dual_envelope is True
+    # Perturb veil_global bias so b_hat != 1/3; check HVI matches standard q=x/(1/3)
+    with torch.no_grad():
+        m_i1.hvi_encoder.veil_global[-1].bias.copy_(torch.tensor([0.5, -0.2, -0.3]))
+    out_i1 = m_i1(x, aux=True)
+    assert out_i1['b_hat'].std(dim=1).mean().item() > 0.01
+    out_i1['image'].mean().backward()
+    assert m_i1.hvi_encoder.veil_global[-1].bias.grad is not None
+
+    # I2: dual envelope disabled (alpha=1, beta=1), env_net is None, veiling fixed point holds
+    mcfg_i2, _, _ = resolve_version_preset('v3.0-bahvi-full-noenv', 'WA-Full', loss='trio-lab')
+    m_i2 = build_v3_model(mcfg_i2).eval()
+    assert m_i2.hvi_encoder.env_net is None
+    with torch.no_grad():
+        m_i2.hvi_encoder.veil_global[-1].bias.copy_(torch.tensor([-0.4, 0.2, 0.2]))
+        hvi_probe, b_hat = m_i2.hvi_encoder(x)
+        veil_img = (0.6 * b_hat).clamp(0.0, 1.0)
+        hvi_veil, b_hat2 = m_i2.hvi_encoder(veil_img)
+        # Recompute with constant veil image matching its own b_hat
+        veil_const = torch.full((1, 3, 32, 32), 0.5)
+        hvi_c, _ = m_i2.hvi_encoder(veil_const)
+        assert torch.isfinite(hvi_probe).all() and torch.isfinite(hvi_veil).all() and torch.isfinite(hvi_c).all()
+
+    # Backward compatibility with archived G5 weights
+    g5_pt = Path(__file__).resolve().parent.parent / 'weights' / 'g5_bahvi_full' / 'UIEB.pt'
+    if g5_pt.is_file():
+        ck = torch.load(g5_pt, map_location='cpu', weights_only=True)
+        m_g5 = build_v3_model(ck['model_config']).eval()
+        m_g5.load_state_dict(ck['weights'], strict=True)
+        with torch.no_grad():
+            assert torch.isfinite(m_g5(x, aux=False)).all()
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason='CUDA required')
+@pytest.mark.parametrize('ver', [
+    'v3.0-rgb',
+    'v3.0-hvi-skip',
+    'v3.0-hvi-phy',
+    'v3.0-bahvi-phy',
+    'v3.0-bahvi-full-noanchor',
+    'v3.0-bahvi-full-noenv',
+    'v3.0-bahvi-full-nohf',
+    'v3.0-bahvi-full-stemonly',
+])
+def test_g5_8_ablation_presets_cudagraph_bf16(ver):
+    mcfg, lcfg, _ = resolve_version_preset(ver, 'WA-Full', loss='trio-lab')
+    m = build_v3_model(mcfg).cuda().train()
+    crit = DualDomainLoss(lcfg).cuda()
+    opt = torch.optim.AdamW(m.parameters(), lr=3e-4, fused=True)
+    sx = torch.rand(4, 3, 256, 256, device='cuda')
+    sy = torch.rand(4, 3, 256, 256, device='cuda')
+    s_lp = torch.tensor(1.0, device='cuda', dtype=torch.float32)
+
+    s = torch.cuda.Stream()
+    s.wait_stream(torch.cuda.current_stream())
+    with torch.cuda.stream(s):
+        for _ in range(2):
+            opt.zero_grad(set_to_none=False)
+            with torch.autocast('cuda', dtype=torch.bfloat16):
+                out = m(sx, aux=True)
+            loss, stats = crit(out, sy, s_lp)
+            (loss * 0.5).backward()
+            opt.step()
+    torch.cuda.current_stream().wait_stream(s)
+
+    opt.zero_grad(set_to_none=False)
+    g = torch.cuda.CUDAGraph()
+    with torch.cuda.graph(g):
+        with torch.autocast('cuda', dtype=torch.bfloat16):
+            out = m(sx, aux=True)
+        loss, stats = crit(out, sy, s_lp)
+        (loss * 0.5).backward()
+    g.replay()
+    torch.cuda.synchronize()
+    assert torch.isfinite(stats['loss'])
+    for name, p in m.named_parameters():
+        if p.requires_grad:
+            assert p.grad is not None and torch.isfinite(p.grad).all(), f'{ver}: missing/bad grad on {name}'

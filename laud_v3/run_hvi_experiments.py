@@ -48,7 +48,26 @@ EXTRA_ARMS = {
     'R3_BA2-HVI+LCA-LabSPHVI': ('v3.0-ba2hvi-lca', 'trio-lab-sphvi', 'R3: BA-HVI v2 + Bidirectional HVI-LCA + Lab + Smooth Polar HVI Loss'),
     'R3_BA-HVI+LCA-Lab': ('v3.0-bahvi-lca', 'trio-lab', 'R3+: G5 BA-HVI (DP0.0) + Bidirectional HVI-LCA + WaveSkip + PhyHead (Lab)'),
     'R3_BA-HVI+LCA-LabSPHVI': ('v3.0-bahvi-lca', 'trio-lab-sphvi', 'R3+: G5 BA-HVI (DP0.0) + Bidirectional HVI-LCA + Lab + SPHVI'),
+    'M0_NoHVI': ('v3.0-rgb', 'trio-lab', 'G5 Ablation M0: Pure RGB 3ch (no HVI)'),
+    'M2_FixedHVI+WaveSkip': ('v3.0-hvi-skip', 'trio-lab', 'G5 Ablation M2: Fixed HVI + GatedStem + HVI-WaveSkip'),
+    'M3_FixedHVI+PhyHead': ('v3.0-hvi-phy', 'trio-lab', 'G5 Ablation M3: Fixed HVI + Local-Backscatter PhyRefHead'),
+    'M5_BA-HVI+PhyHead': ('v3.0-bahvi-phy', 'trio-lab', 'G5 Ablation M5: BA-HVI + BA-HVI PhyRefHead (no stem gate / no HVI skip)'),
+    'I1_BA-HVI_NoColorAnchor': ('v3.0-bahvi-full-noanchor', 'trio-lab', 'G5 Ablation I1: Fix color-norm anchor to 1/3 only'),
+    'I2_BA-HVI_NoEnvelope': ('v3.0-bahvi-full-noenv', 'trio-lab', 'G5 Ablation I2: Fix dual envelope alpha=1, beta=1'),
+    'I3_BA-HVI_NoHFGate': ('v3.0-bahvi-full-nohf', 'trio-lab', 'G5 Ablation I3: Disable HF gate, keep LL HVI guidance'),
+    'I4_BA-HVI_StemOnly': ('v3.0-bahvi-full-stemonly', 'trio-lab', 'G5 Ablation I4: Disable LL+HF HVI skip guidance, keep GatedStem'),
 }
+
+UIEB_G5_ABLATION_ARMS = [
+    ('M0_NoHVI', *EXTRA_ARMS['M0_NoHVI']),
+    ('M2_FixedHVI+WaveSkip', *EXTRA_ARMS['M2_FixedHVI+WaveSkip']),
+    ('M3_FixedHVI+PhyHead', *EXTRA_ARMS['M3_FixedHVI+PhyHead']),
+    ('M5_BA-HVI+PhyHead', *EXTRA_ARMS['M5_BA-HVI+PhyHead']),
+    ('I1_BA-HVI_NoColorAnchor', *EXTRA_ARMS['I1_BA-HVI_NoColorAnchor']),
+    ('I2_BA-HVI_NoEnvelope', *EXTRA_ARMS['I2_BA-HVI_NoEnvelope']),
+    ('I3_BA-HVI_NoHFGate', *EXTRA_ARMS['I3_BA-HVI_NoHFGate']),
+    ('I4_BA-HVI_StemOnly', *EXTRA_ARMS['I4_BA-HVI_StemOnly']),
+]
 
 UIEB_R2_ARMS = [
     ('R2_FixedHVI+Full-Lab', *EXTRA_ARMS['R2_FixedHVI+Full-Lab']),
@@ -165,7 +184,7 @@ def summarize_uieb(out_root: Path, arms: list[tuple[str, str, str, str]]) -> dic
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--stage', choices=['uieb', 'uieb-r2', 'uieb-r3', 'domains', 'domains-all'], default='uieb')
+    p.add_argument('--stage', choices=['uieb', 'uieb-r2', 'uieb-r3', 'g5-ablation', 'domains', 'domains-all'], default='uieb')
     p.add_argument('--manifest-dir', type=Path, default=ROOT / 'manifests_v3')
     p.add_argument('--output-root', type=Path, default=ROOT / 'runs_v3' / 'hvi_study')
     p.add_argument('--arms', nargs='*', help='Optional subset of arm names to run for --stage uieb')
@@ -181,18 +200,20 @@ def main():
     train_py = ROOT / 'laud_v3' / 'train_v3.py'
     nr_py = ROOT / 'laud_v3' / 'eval_nr_v3.py'
 
-    if args.stage in ('uieb', 'uieb-r2', 'uieb-r3'):
+    if args.stage in ('uieb', 'uieb-r2', 'uieb-r3', 'g5-ablation'):
         all_map = {a[0]: a for a in UIEB_ARMS}
         for k, v in EXTRA_ARMS.items():
             all_map[k] = (k, *v)
-        if args.stage == 'uieb-r3':
+        if args.stage == 'g5-ablation':
+            default_list = list(UIEB_G5_ABLATION_ARMS)
+        elif args.stage == 'uieb-r3':
             default_list = list(UIEB_R3_ARMS)
         elif args.stage == 'uieb-r2':
             default_list = list(UIEB_R2_ARMS)
         else:
             default_list = list(UIEB_ARMS)
         selected = [all_map[k] for k in args.arms] if args.arms else default_list
-        all_summary_order = list(UIEB_ARMS) + list(UIEB_R2_ARMS) + list(UIEB_R3_ARMS)
+        all_summary_order = list(UIEB_ARMS) + list(UIEB_R2_ARMS) + list(UIEB_R3_ARMS) + list(UIEB_G5_ABLATION_ARMS)
         seen_names = {x[0] for x in all_summary_order}
         summary_arms = all_summary_order + [a for a in selected if a[0] not in seen_names]
 
