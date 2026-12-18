@@ -9,6 +9,12 @@
 | EUVP-s | 1744 | 218 | 219 | 80 | EUVP |
 | EUVP-d | 4415 | 550 | 555 | 45 | — |
 
+## 有参考四指标
+
+[四域对照表](../../../reports/ccmnet_fixed4_20261217/G5_comparison.md)和[完整精度 CSV](../../../reports/ccmnet_fixed4_20261217/paired_comparison.csv)报告 PSNR ↑、SSIM ↑、LPIPS ↓ 和 MSE_255 ↓。G5 采用 A100 存档测试结果，CCM-Net 与历史 WA 使用本地测试结果。
+
+对预测和参考 RGB 浮点值分别裁剪至 [0,1] 并乘以 255，逐图计算全部像素和通道上的均方误差，在 PNG 取整前计分。MSE_255 与 MSE_01 × 65,025 在浮点误差内一致。测试集取逐图算术平均，不能从平均 PSNR 直接反推。四域等权均值和 983 对图像等权均值分别列出。主表保留 EUVP-d 的 555 对样本，去重结果单列。选模仍使用原验证规则。
+
 ## 无参考五指标复测
 
 [三组测试结果](../../../reports/ccmnet_fixed4_20261217/nr5/README.md)按 UIQM、UCIQE、NIQE、MUSIQ、Entropy 排列。NIQE 越低越好。三组测试均采用同机 FP32 推理，直接对浮点输出计分。固定四项损失和有参考测试协议不变。

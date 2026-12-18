@@ -1,6 +1,10 @@
 # LAUD-UIE · WaveAxial-UIE
 
-## CCM-Net 与 G5 无参考复测 · 2026-12-18
+## CCM-Net 与 G5 评测结果 · 2026-12-18
+
+有参考测试统一报告 PSNR ↑、SSIM ↑、LPIPS ↓ 和 MSE_255 ↓。UIEB、UFO-120、EUVP-s 和 EUVP-d 共 983 对图像。MSE_255 在 0–255 RGB 浮点尺度上逐图计算，再取平均。LSUI 未重训。
+
+[四指标对照与两种均值](reports/ccmnet_fixed4_20261217/paired_comparison.csv) · [有参考逐图得分所在总表](reports/ccmnet_fixed4_20261217/per_image.csv) · [验证和测试结果](reports/ccmnet_fixed4_20261217/README.md)
 
 本分支已将 C60、U45 和 EUVP 更新为 UIQM ↑、UCIQE ↑、NIQE ↓、MUSIQ ↑、Entropy ↑。G5 为当前主模型，WA 为历史 fixed4 对照。下方原有三指标表保留为历史记录。
 

@@ -10,6 +10,7 @@ from common import REPORT, SPEC, read, save, sha, rows
 from eval_nr5 import CACHE, SETS, MODELS, frozen
 from nr_quality import KEYS
 from package import ZIP, compare
+from paired_report import comparison, overview
 import numpy as np
 
 LABEL = {'CCM':'CCM-Net','G5':'G5','WA':'WA (fixed4)','Input':'Input','v30_A100':'v3.0 (A100 weights)','R3':'R3'}
@@ -127,8 +128,8 @@ def refresh(dest):
     write_csv(dest/'paired_bootstrap.csv',ci)
     for f in ('train.csv','validation.csv'):
         shutil.copyfile(REPORT/f,dest/f)
-    old = (REPORT/'G5_comparison.md').read_text(encoding='utf8')
-    fr = old[old.index('| Test | Images | Model | Source | Epoch | PSNR'):].split('\n\n')[0]
+    paired_rows,fr = comparison(results,per,summary)
+    write_csv(dest/'paired_comparison.csv',paired_rows)
     intro = """# CCM-Net and the G5 main model
 
 ## Paired tests
@@ -145,13 +146,8 @@ Lower NIQE is better. Each column is averaged over images separately. See the [f
 
 """
     (dest/'G5_comparison.md').write_text(intro+fr+'\n\n'+note+md_table(means,['CCM','G5','WA']),encoding='utf8',newline='\n')
-    old = (REPORT/'README.md').read_text(encoding='utf8')
-    lines = [old.split('| Test | Model | N |')[0].rstrip(), '',
-             '| Test | Model | N | PSNR (dB) | SSIM | LPIPS | '+HEAD+' |',
-             '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
-    for r in summary:
-        cells = [r['test'],r['model'],r['n']]+[format(float(r[k]),'.5f') if r[k] else '—' for k in ('PSNR','SSIM','LPIPS')]
-        lines.append('| '+' | '.join(cells)+' | '+display(r)+' |')
+    lines = overview(results,summary)
+    lines += ['', '[Four-metric comparison with G5](paired_comparison.csv)']
     lines += ['', 'The EUVP-d-unique sensitivity check uses 554 distinct input/target file pairs. The primary test uses 555.',
               'Paired bootstrap intervals compare CCM-Net with historical WA (fixed4) and reflect image sampling for one seed.',
               'The five-metric protocol applies to C60, U45 and EUVP. EUVP-s and EUVP-d retain their original paired tests.',

@@ -7,6 +7,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 import numpy as np
 from common import HERE, WORK, TRAIN, REPORT, SPEC, read, save, sha, rows, tests
 from nr_quality import KEYS
+from paired_report import overview
 
 ZIP='CCM-Net-LAUD-fixed4.zip'
 METRICS=['PSNR','SSIM','LPIPS','MSE_255','MSE_01','Score',*KEYS, *('input_'+k for k in KEYS)]
@@ -107,22 +108,7 @@ def package():
         bundle[filename]=REPORT/filename
     save(REPORT/'results.json',results)
     bundle['results.json']=REPORT/'results.json'
-    lines=['# CCM-Net under the LAUD-UIE independent training protocol','',
-           'Four fresh runs. LSUI is excluded. WA denotes WaveAxial-UIE, evaluated on the same machine.',
-           'The archive contains the validation-selected CCM-Net weights, training and validation histories,',
-           'per-image scores, paired confidence intervals, configuration and checkpoint digests.',
-           'See experiments/ccmnet/fixed4/README.md in the repository for the protocol and loading instructions.','',
-           '| Source | Selected epoch | Validation PSNR | Validation SSIM | Validation LPIPS |',
-           '|---|---:|---:|---:|---:|']
-    for d,r in results.items():
-        s=r['selection']
-        lines.append('| {} | {} | {PSNR:.4f} | {SSIM:.5f} | {LPIPS:.5f} |'.format(d,s['epoch'],**s['val']))
-    lines+=['','| Test | Model | N | PSNR (dB) | SSIM | LPIPS | UIQM ↑ | UCIQE ↑ | NIQE ↓ | MUSIQ ↑ | Entropy ↑ |',
-            '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
-    for r in summary:
-        cells=[r['test'],r['model'],str(r['n'])]+[f'{r[k]:.5f}' if k in r else '—'
-                for k in ('PSNR','SSIM','LPIPS',*KEYS)]
-        lines.append('| '+' | '.join(cells)+' |')
+    lines=overview(results,summary)
     lines+=['','EUVP-d-unique is a sensitivity check after removing repeated input/target SHA-256 pairs.',
             'The primary EUVP-d test uses all manifest entries. The no-reference tests use frozen weights.',
             'Intervals describe image sampling for this single seed. They do not measure run-to-run variance.','']
