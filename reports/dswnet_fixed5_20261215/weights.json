@@ -1,0 +1,77 @@
+{
+  "origin": "DSW-Net retrained on LAUD-UIE v3.0 splits, seed 42",
+  "weights": {
+    "UIEB": {
+      "epoch": 50,
+      "sha256": "f65510dc8f16a3dea7cb3ba09b5ac4148caf9f0bdda74f19e3d178134eefa6f8"
+    },
+    "UFO-120": {
+      "epoch": 100,
+      "sha256": "67d5ad29bf5ec9ac5db6df74d0cc2f9df4b79ddbc2b9986f2452bb8f464f207b"
+    },
+    "EUVP-s": {
+      "epoch": 80,
+      "sha256": "f8001d677ffe479a98406472700b7884f327b6d7d5f09f68dfb7d5a19f86bb12"
+    },
+    "EUVP-d": {
+      "epoch": 40,
+      "sha256": "e8c02fa397042e9ce18d18dbae1d3f838c1aa8ee56e4c6a8cbe39eeeae5121df"
+    },
+    "LSUI": {
+      "epoch": 60,
+      "sha256": "8db000841591105b4f52590c78e2617a3426516ccf5101bc8708179f95e59a69"
+    }
+  },
+  "native_fft_checks": {
+    "UIEB": {
+      "source": "UIEB",
+      "id": "116_img_",
+      "mae_255": 0.0307464599609375,
+      "max_255": 1
+    },
+    "U45": {
+      "source": "UIEB",
+      "id": "1",
+      "mae_255": 0.0328216552734375,
+      "max_255": 1
+    },
+    "C60": {
+      "source": "UIEB",
+      "id": "100001",
+      "mae_255": 0.041498819986979164,
+      "max_255": 1
+    },
+    "UFO-120": {
+      "source": "UFO-120",
+      "id": "set_f0",
+      "mae_255": 0.041529337565104164,
+      "max_255": 1
+    },
+    "EUVP-s": {
+      "source": "EUVP-s",
+      "id": "im_f1018_",
+      "mae_255": 0.032923380533854164,
+      "max_255": 1
+    },
+    "EUVP": {
+      "source": "EUVP-s",
+      "id": "test_9001up",
+      "mae_255": 0.017857869466145832,
+      "max_255": 1
+    },
+    "EUVP-d": {
+      "source": "EUVP-d",
+      "id": "264307_n02317335_6744",
+      "mae_255": 0.020146687825520832,
+      "max_255": 1
+    },
+    "LSUI": {
+      "source": "LSUI",
+      "id": "1004",
+      "mae_255": 0.021392822265625,
+      "max_255": 1
+    }
+  },
+  "torch": "2.6.0+cu124",
+  "device": "cuda"
+}

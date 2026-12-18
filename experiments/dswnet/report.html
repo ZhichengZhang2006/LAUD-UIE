@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSW-Net · LAUD-UIE 八组复测</title>
+<style>
+*{box-sizing:border-box}body{max-width:1120px;margin:auto;padding:32px 4%;font:15px/1.65 system-ui,"Microsoft Yahei",sans-serif;background:#f3f7f9;color:#17374b}
+header{background:#12384b;padding:28px 4%;color:white;border-radius:16px}header p{color:#cae7e9}small{letter-spacing:.15em;color:#8dded6}
+h1,h2,p{margin:6px 0}h1{font-size:clamp(25px,4vw,36px)}h2{font-size:21px;margin-top:28px}
+p{color:#536877}.scroll{overflow:auto;background:white;border-radius:12px;margin:12px 0}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:9px 12px;border-bottom:1px solid #e6edef}th{background:#deebef}td:first-child,th:first-child{text-align:left}td.win{color:#006c63;background:#e4f7f0;font-weight:650}
+label,button,select{font:inherit}button,select{margin:6px 4px;padding:5px 10px;background:white;border:1px solid #a0bbc4;border-radius:7px;color:#10394d}button{cursor:pointer}button:disabled{opacity:.4}#sample{max-width:100%}footer{margin-top:26px;color:#536877}
+</style>
+<header><small>LAUD-UIE　/　2026.12.18</small><h1>DSW-Net 五域训练与八组复测</h1>
+<p>有参考 1,411 对　·　无参考 435 张　·　FP32　·　256 × 256　·　种子 42</p></header>
+<p>DSW 为本项目独立训练的 DSW-Net，WA 为 WaveAxial-UIE。绿色标出两模型中指标较优的均值。input 为原始输入，不参加比较。</p>
+<h2>有参考测试</h2><div id="fr" class="scroll"></div>
+<p>MSE_255 在 0–255 尺度计算，预测不取整。EUVP-d 保留原清单的 555 对，去重结果见 summary.csv。</p>
+<h2>无参考测试</h2><div id="nr" class="scroll"></div>
+<p>NIQE 越低越好。Entropy 为 8 位亮度熵，变化需结合视觉效果解读。</p>
+<h2>逐图配对分析</h2>
+<label>测试集 <select id="set"></select></label><span id="source"></span>
+<div id="pair" class="scroll"></div>
+<p>差值为 DSW − WA。95% 区间按图配对重采样 10,000 次，仅反映当前权重在抽样图像上的不确定性。</p>
+<h2>逐图分数</h2>
+<button id="prev">上一张</button><label>样本 <select id="sample"></select></label><button id="next">下一张</button>
+<div id="detail" class="scroll"></div>
+<footer>两模型在 RTX 4060 Laptop GPU 上重测。DSW 使用原生 torch.fft，沿用各域验证集选定的 EMA 权重。原 A100 效率数据和历史分数另存。</footer>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id),fr=['PSNR','SSIM','LPIPS','MSE_255'],nr=['UIQM','UCIQE','NIQE','MUSIQ','Entropy'];
+const low=k=>['MSE_255','LPIPS','NIQE'].includes(k),fmt=n=>n.toFixed(5),label=k=>k+(low(k)?' ↓':' ↑');
+function table(id,head,rows){
+ const t=document.createElement('table');
+ for(const [i,vals] of [head,...rows].entries()){
+  const tr=t.insertRow();
+  for(const v of vals){
+   const c=document.createElement(i?'td':'th');
+   c.textContent=Array.isArray(v)?v[0]:v;
+   if(Array.isArray(v)&&v[1])c.className='win';
+   tr.appendChild(c);
+  }
+ }
+ $(id).replaceChildren(t);
+}
+function scores(id,rows,keys,detail=false){
+ const headers=detail?['模型']:['测试集','权重域','模型','轮次','张数'];
+ table(id,headers.concat(keys.map(label)),rows.map(r=>{
+  const other=rows.find(o=>o.dataset===r.dataset&&o.model!=='input'&&o.model!==r.model);
+  return (detail?[r.model]:[r.dataset,r.source,r.model,r.epoch||'—',r.n]).concat(keys.map(k=>
+    [fmt(r[k]),r.model!=='input'&&(low(k)?r[k]<other[k]:r[k]>other[k])]));
+ }));
+}
+scores('fr',data.summary.filter(r=>'PSNR' in r&&!r.dataset.endsWith('_dedup')),fr);
+scores('nr',data.nr,nr);
+const ds=$('set'),sel=$('sample');
+for(const d of Object.keys(data.gallery))ds.add(new Option(d,d));
+function detail(){
+ const i=sel.selectedIndex,r=data.gallery[ds.value][i];
+ $('prev').disabled=i===0;$('next').disabled=i===sel.length-1;
+ scores('detail',['DSW','WA','input'].filter(m=>m in r).map(m=>({model:m,...r[m]})),r.input?nr:fr,true);
+}
+function change(){
+ const d=ds.value;
+ $('source').textContent='权重来自 '+data.runs[d].source;
+ table('pair',['指标','平均差','95% 下限','95% 上限','DSW 胜出','平局'],data.intervals.filter(r=>r.dataset===d)
+ .map(r=>[label(r.metric),fmt(r.DSW_minus_WA),fmt(r.lo),fmt(r.hi),r.dsw_wins+' / '+r.n,r.ties]));
+ sel.replaceChildren();
+ data.gallery[d].forEach((r,i)=>sel.add(new Option((i+1)+' · '+r.id,i)));
+ detail();
+}
+ds.onchange=change;sel.onchange=detail;
+$('prev').onclick=()=>{sel.selectedIndex--;detail()};$('next').onclick=()=>{sel.selectedIndex++;detail()};
+change();
+</script></html>

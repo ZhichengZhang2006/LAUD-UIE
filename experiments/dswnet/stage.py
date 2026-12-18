@@ -32,6 +32,7 @@ files = ['protocol.json','sfw.py','ssim_loss.py']
 src = root/'laud_v3'
 sources = [src/(k+'_v3.py') for k in ('train','model','adaptive','data','losses','metrics','underwater_metrics')]
 sources += [here.parent/'ccmnet/laud_protocol'/p for p in ['audit.py','suite.py']]
+sources.append(src/'nr_quality.py')
 sources += [here/name for name in ['train.py','fourier.py','check_fft.py','env.sh','run.sh','benchmark.py','smoke_eval.py','cache.py','verify_inputs.py']]
 for path in sources:
     data = path.read_bytes()

@@ -16,6 +16,7 @@ from cache import SPEC, TRAIN, check
 from data_v3 import sha256
 from metrics_v3 import EvaluatorV3, profile_efficiency, composite_score
 from model_v3 import build_v3_model
+from nr_quality import NRQuality
 from sfw import SFWnet
 from suite import inputs, quality, save
 from train import choose
@@ -57,7 +58,7 @@ def control(d):
     return model.cuda().eval().requires_grad_(False)
 
 
-def evaluate(model, evaluator, d, key, digest):
+def evaluate(model, evaluator, d, key, digest, nr=None):
     sub = OUT/key/d
     (sub/'images').mkdir(exist_ok=True, parents=True)
     records = []
@@ -72,9 +73,11 @@ def evaluate(model, evaluator, d, key, digest):
             row.update({k: float(v[0]) for k,v in scores.items()})
             row['Score'] = composite_score(row)
         rgb = pred[0].permute(1,2,0).cpu().numpy()
-        if d in NR or d in ('EUVP-s','EUVP-d'):
-            source = quality(b['input'][0].permute(1,2,0).numpy(), d in NR)
-            row.update(quality(rgb, d in NR))
+        if d in NR:
+            if nr is None:
+                raise ValueError('Missing five-metric NR evaluator')
+            source = nr(b['input'].cuda(), lambda x: quality(x, True))
+            row.update(nr(pred, lambda x: quality(x, True)))
             row.update({'input_'+k:v for k,v in source.items()})
         records.append(row)
         Image.fromarray((rgb*255).round().astype(np.uint8)).save(sub/'images'/(name+'.png'), compress_level=1)
@@ -124,7 +127,8 @@ def main(domain):
          scripts={p.name:sha256(p) for p in Path('.').glob('*.py')}))
     evaluator = EvaluatorV3()
     models = {'DSW':model.cuda(),'WA':wa}
-    table = [evaluate(net,evaluator,d,key,weights[key]) for d in domains for key,net in models.items()]
+    nr = NRQuality() if any(d in NR for d in domains) else None
+    table = [evaluate(net,evaluator,d,key,weights[key],nr) for d in domains for key,net in models.items()]
     with (OUT/'summary.csv').open('w',newline='') as f:
         writer = csv.DictWriter(f,fieldnames=list(dict.fromkeys(k for r in table for k in r)))
         writer.writeheader()

@@ -12,6 +12,7 @@ def main():
     model = b.SFWnet().eval().cuda()
     model.load_state_dict(ck['weights'])
     evaluator = b.EvaluatorV3()
+    nr = b.NRQuality()
     val = torch.from_numpy(np.load('cache/UIEB/val.npy')[:2]).float()/255.
     for name in b.TRAIN:
         b.control(name)
@@ -24,7 +25,7 @@ def main():
     for d in ('UIEB','EUVP-s','C60'):
         b.DOMAINS[d] = 2
         for k,net,h in [('DSW',model,b.sha256('smoke/UIEB/epoch_0002.pt')), ('WA',wa,digest)]:
-            b.evaluate(net,evaluator,d,k,h)
+            b.evaluate(net,evaluator,d,k,h,nr)
 
 
 if __name__ == '__main__':

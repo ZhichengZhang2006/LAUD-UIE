@@ -1,197 +1,186 @@
 {
   "runs": {
     "UIEB": {
-      "domain": "UIEB",
-      "best": {
-        "epoch": 50,
-        "val": {
-          "PSNR": 23.04637167426977,
-          "SSIM": 0.9071844200069985,
-          "LPIPS": 0.13876923161108842,
-          "MSE_255": 450.1397513914644,
-          "MSE_01": 0.006922564528139538
-        },
-        "sha256": "f65510dc8f16a3dea7cb3ba09b5ac4148caf9f0bdda74f19e3d178134eefa6f8"
-      },
-      "efficiency": {
-        "DSW": {
-          "params": 5214020,
-          "params_M": 5.214,
-          "gflops_256": 19.4874,
-          "latency_ms_fp32_b1": 21.615,
-          "cudagraph_ms_fp32_b1": 14.002,
-          "peak_vram_MB_b1": 128.39
-        },
-        "WA": {
-          "params": 1872743,
-          "params_M": 1.8727,
-          "gflops_256": 10.6472,
-          "latency_ms_fp32_b1": 12.879,
-          "cudagraph_ms_fp32_b1": 9.067,
-          "peak_vram_MB_b1": 99.52
-        }
-      },
-      "fft_check": {
-        "mae": 5.267696323585369e-08,
-        "max_abs": 2.1457672119140625e-06
-      },
-      "device": "NVIDIA A100-PCIE-40GB",
-      "torch": "2.4.0+cu121",
-      "precision": "FP32",
-      "batch": 1,
-      "size": 256,
-      "protocol": {
-        "UIEB": {
-          "domain": "UIEB",
-          "epochs": 150,
-          "batch_size": 4,
-          "grad_accum": 2,
-          "lr": 0.0003,
-          "weight_decay": 0.0001,
-          "eval_every": 10,
-          "seed": 42,
-          "counts": {
-            "train": 712,
-            "val": 89,
-            "test": 89
-          },
-          "manifest_sha256": {
-            "train": "bbabffc12cf7528e281b1b076b7d9c9b7efa0b8e6bf7fb1db20f6ac9a3c8c9f5",
-            "val": "cb5e3b011b90b97550282b5c83a6eaddbff378f5ec06f30c72a443f91909554a",
-            "test": "05795ac1c79a1eea2ed98f48827e1ca2a92447c197acb0faa466e20102da6279"
-          },
-          "wa_sha256": "5878ebc306e567640c99b07a8c53e1f90c8016bd6fd02c84c7e8feb17e4775cb",
-          "wa_epoch": 60
-        },
-        "UFO-120": {
-          "domain": "UFO-120",
-          "epochs": 100,
-          "batch_size": 4,
-          "grad_accum": 2,
-          "lr": 0.0003,
-          "weight_decay": 0.0001,
-          "eval_every": 10,
-          "seed": 42,
-          "counts": {
-            "train": 1196,
-            "val": 298,
-            "test": 120
-          },
-          "manifest_sha256": {
-            "train": "ab1dd4e5e3f53f9a8fd65c07f4d85b33be8ce1c34cfaf4deb025612bcb571fa0",
-            "val": "59e2d05286822dac6af837e18d5b9961015dff5aae9d7bff0a7d2f1b418d52e0",
-            "test": "02ede7f297af6bd7d77360012cc3c40bdd1ee628eacf12b7cb98827ca4c4969b"
-          },
-          "wa_sha256": "37020971cd21344d5b9b277ecb6b44f4ef4730ed3c73eebe120cf64dc30eab8a",
-          "wa_epoch": 100
-        },
-        "EUVP-s": {
-          "domain": "EUVP-s",
-          "epochs": 80,
-          "batch_size": 4,
-          "grad_accum": 2,
-          "lr": 0.0003,
-          "weight_decay": 0.0001,
-          "eval_every": 10,
-          "seed": 42,
-          "counts": {
-            "train": 1744,
-            "val": 218,
-            "test": 219
-          },
-          "manifest_sha256": {
-            "train": "ebad17f22cbebb81dbf32035b7a5eaf8721bd64cc27f3bf6be5942d046b2fe54",
-            "val": "eaaf8fa6273ccc1c5e690f96b61b97d488eec118b2269dc1f057d6aaf29ac111",
-            "test": "33b774af9a45231f275a859642377bb4b0c9c677b68bd618ff6550a5b3a517d0"
-          },
-          "wa_sha256": "c02e0605141c9e3fef31ad222e56bd2acf56f56c7d14b191b56a252dd82af35c",
-          "wa_epoch": 80
-        },
-        "EUVP-d": {
-          "domain": "EUVP-d",
-          "epochs": 45,
-          "batch_size": 4,
-          "grad_accum": 2,
-          "lr": 0.0003,
-          "weight_decay": 0.0001,
-          "eval_every": 10,
-          "seed": 42,
-          "counts": {
-            "train": 4415,
-            "val": 550,
-            "test": 555
-          },
-          "manifest_sha256": {
-            "train": "c6fed45ed184e628ef70cfa736ca552cf2cf2e6de6ef2a60c6ca29f24fb7a498",
-            "val": "aa16c2a7f2368d3720290141b46971d5e45f247284dcc929ecca2d0b4baf4fe9",
-            "test": "24bb9e22130665c537df28c1f892aa9711e4dc76cff5f26edf577b096fa9eb04"
-          },
-          "wa_sha256": "a2d3580393fec44188724d1874544b6498758522ac94126051242eccaafefa4a",
-          "wa_epoch": 40
-        },
-        "LSUI": {
-          "domain": "LSUI",
-          "epochs": 60,
-          "batch_size": 4,
-          "grad_accum": 2,
-          "lr": 0.0003,
-          "weight_decay": 0.0001,
-          "eval_every": 10,
-          "seed": 42,
-          "counts": {
-            "train": 3390,
-            "val": 425,
-            "test": 428
-          },
-          "manifest_sha256": {
-            "train": "9638ec6756202b42a9a1add0cb50d8386621edc661853339d5f3a334929ea0af",
-            "val": "c0074fb1ceb99b9aa277adc3142c51cad9782d22b6a56e6942b860fe90a80006",
-            "test": "22d350c975449d882c089e9e8542213085d4468607fcfc81738a88d6c1f803a2"
-          },
-          "wa_sha256": "aca671b896217d9ce95071224691fc26e847012443b9d4aa7f711090c7e4b14e",
-          "wa_epoch": 60
-        },
-        "U45": {
-          "source": "UIEB",
-          "n": 45,
-          "manifest_sha256": "b2bf6137423cec11c4e3a84efd5c07bf4d7a477be08afe8a49d8e2836106dd33"
-        },
-        "C60": {
-          "source": "UIEB",
-          "n": 60,
-          "manifest_sha256": "1c179bcf33df6e0ac62c4423adce92d29c9fc558b06af9741334570c9f88ed88"
-        },
-        "EUVP": {
-          "source": "EUVP-s",
-          "n": 330,
-          "manifest_sha256": "f66ca6bca3a03ea018356a4f11b3c90dc290c87c9640a71cf376f665673ff8fc"
-        }
-      },
+      "dataset": "UIEB",
+      "source": "UIEB",
+      "manifest_sha256": "05795ac1c79a1eea2ed98f48827e1ca2a92447c197acb0faa466e20102da6279",
+      "n": 89,
       "weights": {
         "DSW": "f65510dc8f16a3dea7cb3ba09b5ac4148caf9f0bdda74f19e3d178134eefa6f8",
         "WA": "5878ebc306e567640c99b07a8c53e1f90c8016bd6fd02c84c7e8feb17e4775cb"
       },
-      "scripts": {
-        "smoke_eval.py": "a91dc44462767363b4474e9e8025bd7d9311f9b8df67be99b996fc714fd94ae3",
-        "check_fft.py": "bcb6457063f10ca1ae2918cc7678367f42a3b3b750298d67f4c6d8227af5e76f",
-        "metrics_v3.py": "6079e9089a3ea58359381d2e925fae915d0986cb21972ace0ffb825a90924a6d",
-        "ssim_loss.py": "3ecef7ee5000d37e550762644471df364a9d5396fd47f96b083f90e039a21331",
-        "train.py": "943e76d0132e17f734fff032059c7ea9e8e88ed7f70668f72327afcd7f0eb7ab",
-        "losses_v3.py": "a527b2577d780e9b80c773db744d74a51f37e9eee84190118f66912cc66f578f",
-        "audit.py": "152fa56e9cc377fcdb3055eb5b217d97e2c6b804d52dd85c6c2cf6132dbb599e",
-        "adaptive_v3.py": "bc785dedda97533758b92ec7ba4e5c24fe23943c87d0f86467a5b3d9c2e91112",
-        "train_v3.py": "2168db359f2905208d36792bf65b20a45cd9f5f740860649bacca7f206ee0a90",
-        "cache.py": "c49ee09e02719368e19e26b178dac1ee84cb735a66b43ba3fcccf189c4af41c3",
-        "model.py": "be35a6a0525bd75c63cc361e596a38f4b2776ed80499518481d87f690b26aac4",
-        "suite.py": "14d5f1ce6630019802c10780a8013060d7b0b3fbd5add0efe234546f9c99963d",
-        "data_v3.py": "e1faa6eb25c367a402cb130065402fd917d73f5ba19fea727c8967b8da958749",
-        "sfw.py": "0a43d8fcd7b7b2488942ed56d92838be5e94ac8a32d97759a8179e2ab3b66abd",
-        "model_v3.py": "8f85199d5ffda09f3ff1062dcc5ffca0b2cc06430c5414e23e1513bf71f68694",
-        "underwater_metrics_v3.py": "4e9f19b32060c748d6f38a90ec56fe7a8882a1a02599baede8c9f80b6781ae1d",
-        "verify_inputs.py": "81d4d09eadfbf8d4cde716f8b49b95ec0c13a268714fb05ec3304e3f57060bc4",
-        "fourier.py": "45a525b70ea7ced444756c05a8b2f6b41132ee120588c31def27675af85658d6",
-        "benchmark.py": "1a299bba8889ddee68301be69ef958c3ad4db6a4e3abd68e99580d398aea9c37"
-      }
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "torch": "2.6.0+cu124",
+      "precision": "FP32",
+      "batch": 1,
+      "size": 256,
+      "transform": "torch.fft"
+    },
+    "UFO-120": {
+      "dataset": "UFO-120",
+      "source": "UFO-120",
+      "manifest_sha256": "02ede7f297af6bd7d77360012cc3c40bdd1ee628eacf12b7cb98827ca4c4969b",
+      "n": 120,
+      "weights": {
+        "DSW": "67d5ad29bf5ec9ac5db6df74d0cc2f9df4b79ddbc2b9986f2452bb8f464f207b",
+        "WA": "37020971cd21344d5b9b277ecb6b44f4ef4730ed3c73eebe120cf64dc30eab8a"
+      },
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "torch": "2.6.0+cu124",
+      "precision": "FP32",
+      "batch": 1,
+      "size": 256,
+      "transform": "torch.fft"
+    },
+    "EUVP-s": {
+      "dataset": "EUVP-s",
+      "source": "EUVP-s",
+      "manifest_sha256": "33b774af9a45231f275a859642377bb4b0c9c677b68bd618ff6550a5b3a517d0",
+      "n": 219,
+      "weights": {
+        "DSW": "f8001d677ffe479a98406472700b7884f327b6d7d5f09f68dfb7d5a19f86bb12",
+        "WA": "c02e0605141c9e3fef31ad222e56bd2acf56f56c7d14b191b56a252dd82af35c"
+      },
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "torch": "2.6.0+cu124",
+      "precision": "FP32",
+      "batch": 1,
+      "size": 256,
+      "transform": "torch.fft"
+    },
+    "EUVP-d": {
+      "dataset": "EUVP-d",
+      "source": "EUVP-d",
+      "manifest_sha256": "24bb9e22130665c537df28c1f892aa9711e4dc76cff5f26edf577b096fa9eb04",
+      "n": 555,
+      "weights": {
+        "DSW": "e8c02fa397042e9ce18d18dbae1d3f838c1aa8ee56e4c6a8cbe39eeeae5121df",
+        "WA": "a2d3580393fec44188724d1874544b6498758522ac94126051242eccaafefa4a"
+      },
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "torch": "2.6.0+cu124",
+      "precision": "FP32",
+      "batch": 1,
+      "size": 256,
+      "transform": "torch.fft"
+    },
+    "LSUI": {
+      "dataset": "LSUI",
+      "source": "LSUI",
+      "manifest_sha256": "22d350c975449d882c089e9e8542213085d4468607fcfc81738a88d6c1f803a2",
+      "n": 428,
+      "weights": {
+        "DSW": "8db000841591105b4f52590c78e2617a3426516ccf5101bc8708179f95e59a69",
+        "WA": "aca671b896217d9ce95071224691fc26e847012443b9d4aa7f711090c7e4b14e"
+      },
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "torch": "2.6.0+cu124",
+      "precision": "FP32",
+      "batch": 1,
+      "size": 256,
+      "transform": "torch.fft"
+    },
+    "C60": {
+      "dataset": "C60",
+      "source": "UIEB",
+      "manifest_sha256": "1c179bcf33df6e0ac62c4423adce92d29c9fc558b06af9741334570c9f88ed88",
+      "n": 60,
+      "weights": {
+        "DSW": "f65510dc8f16a3dea7cb3ba09b5ac4148caf9f0bdda74f19e3d178134eefa6f8",
+        "WA": "5878ebc306e567640c99b07a8c53e1f90c8016bd6fd02c84c7e8feb17e4775cb"
+      },
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "torch": "2.6.0+cu124",
+      "precision": "FP32",
+      "batch": 1,
+      "size": 256,
+      "transform": "torch.fft",
+      "pyiqa": "0.1.17",
+      "iq_files": {
+        "niqe": [
+          "niqe_modelparameters.mat",
+          "fa2aa4d12dd9595c3fb6bf8b4e1a15c79d5d1469238d0901c88dead195be578d"
+        ],
+        "musiq": [
+          "musiq_koniq_ckpt-e95806b9.pth",
+          "e95806b9eae5f3814c410f574ba8e552362bd5bc63d758ed5b97860f5d6185aa"
+        ]
+      },
+      "metrics": [
+        "UIQM",
+        "UCIQE",
+        "NIQE",
+        "MUSIQ",
+        "Entropy"
+      ]
+    },
+    "U45": {
+      "dataset": "U45",
+      "source": "UIEB",
+      "manifest_sha256": "b2bf6137423cec11c4e3a84efd5c07bf4d7a477be08afe8a49d8e2836106dd33",
+      "n": 45,
+      "weights": {
+        "DSW": "f65510dc8f16a3dea7cb3ba09b5ac4148caf9f0bdda74f19e3d178134eefa6f8",
+        "WA": "5878ebc306e567640c99b07a8c53e1f90c8016bd6fd02c84c7e8feb17e4775cb"
+      },
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "torch": "2.6.0+cu124",
+      "precision": "FP32",
+      "batch": 1,
+      "size": 256,
+      "transform": "torch.fft",
+      "pyiqa": "0.1.17",
+      "iq_files": {
+        "niqe": [
+          "niqe_modelparameters.mat",
+          "fa2aa4d12dd9595c3fb6bf8b4e1a15c79d5d1469238d0901c88dead195be578d"
+        ],
+        "musiq": [
+          "musiq_koniq_ckpt-e95806b9.pth",
+          "e95806b9eae5f3814c410f574ba8e552362bd5bc63d758ed5b97860f5d6185aa"
+        ]
+      },
+      "metrics": [
+        "UIQM",
+        "UCIQE",
+        "NIQE",
+        "MUSIQ",
+        "Entropy"
+      ]
+    },
+    "EUVP": {
+      "dataset": "EUVP",
+      "source": "EUVP-s",
+      "manifest_sha256": "f66ca6bca3a03ea018356a4f11b3c90dc290c87c9640a71cf376f665673ff8fc",
+      "n": 330,
+      "weights": {
+        "DSW": "f8001d677ffe479a98406472700b7884f327b6d7d5f09f68dfb7d5a19f86bb12",
+        "WA": "c02e0605141c9e3fef31ad222e56bd2acf56f56c7d14b191b56a252dd82af35c"
+      },
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "torch": "2.6.0+cu124",
+      "precision": "FP32",
+      "batch": 1,
+      "size": 256,
+      "transform": "torch.fft",
+      "pyiqa": "0.1.17",
+      "iq_files": {
+        "niqe": [
+          "niqe_modelparameters.mat",
+          "fa2aa4d12dd9595c3fb6bf8b4e1a15c79d5d1469238d0901c88dead195be578d"
+        ],
+        "musiq": [
+          "musiq_koniq_ckpt-e95806b9.pth",
+          "e95806b9eae5f3814c410f574ba8e552362bd5bc63d758ed5b97860f5d6185aa"
+        ]
+      },
+      "metrics": [
+        "UIQM",
+        "UCIQE",
+        "NIQE",
+        "MUSIQ",
+        "Entropy"
+      ]
     }
   },
   "summary": [
@@ -201,12 +190,12 @@
       "epoch": 50,
       "model": "DSW",
       "n": 89,
-      "PSNR": 22.703650763865266,
-      "SSIM": 0.9074920342209634,
-      "LPIPS": 0.14998370538769143,
-      "MSE_255": 511.99800881375086,
-      "MSE_01": 0.007873864378780127,
-      "Score": 56.75357655188843
+      "PSNR": 22.70286701502425,
+      "SSIM": 0.9074782615297297,
+      "LPIPS": 0.15003648751907134,
+      "MSE_255": 512.056398884634,
+      "MSE_01": 0.0078747621227286,
+      "Score": 56.751450163427364
     },
     {
       "dataset": "UIEB",
@@ -214,12 +203,142 @@
       "epoch": 60,
       "model": "WA",
       "n": 89,
-      "PSNR": 24.629261370455282,
-      "SSIM": 0.9237995074036416,
-      "LPIPS": 0.1204038081125597,
-      "MSE_255": 388.8741534158085,
-      "MSE_01": 0.005980379001127577,
-      "Score": 59.77518454491255
+      "PSNR": 24.629197613576824,
+      "SSIM": 0.9238002460994078,
+      "LPIPS": 0.12041193941670857,
+      "MSE_255": 388.885770883453,
+      "MSE_01": 0.005980557798057418,
+      "Score": 59.77502836630251
+    },
+    {
+      "dataset": "UFO-120",
+      "source": "UFO-120",
+      "epoch": 100,
+      "model": "DSW",
+      "n": 120,
+      "PSNR": 26.092500718434653,
+      "SSIM": 0.8645011196533839,
+      "LPIPS": 0.21407743965586026,
+      "MSE_255": 198.27017733256022,
+      "MSE_01": 0.003049137786729261,
+      "Score": 57.461383909732106
+    },
+    {
+      "dataset": "UFO-120",
+      "source": "UFO-120",
+      "epoch": 100,
+      "model": "WA",
+      "n": 120,
+      "PSNR": 28.401319551467896,
+      "SSIM": 0.8831851626435916,
+      "LPIPS": 0.1774583352729678,
+      "MSE_255": 120.60534874598186,
+      "MSE_01": 0.001854753525549313,
+      "Score": 61.06685102811704
+    },
+    {
+      "dataset": "EUVP-s",
+      "source": "EUVP-s",
+      "epoch": 80,
+      "model": "DSW",
+      "n": 219,
+      "PSNR": 27.453023431507965,
+      "SSIM": 0.8975954227251549,
+      "LPIPS": 0.20019233716677312,
+      "MSE_255": 131.57044824399904,
+      "MSE_01": 0.0020233826694763413,
+      "Score": 60.35395528301257
+    },
+    {
+      "dataset": "EUVP-s",
+      "source": "EUVP-s",
+      "epoch": 80,
+      "model": "WA",
+      "n": 219,
+      "PSNR": 29.282270257331465,
+      "SSIM": 0.9103121792889077,
+      "LPIPS": 0.1639939780648985,
+      "MSE_255": 90.58068211002437,
+      "MSE_01": 0.0013930132444076172,
+      "Score": 63.234847757914295
+    },
+    {
+      "dataset": "EUVP-d",
+      "source": "EUVP-d",
+      "epoch": 40,
+      "model": "DSW",
+      "n": 555,
+      "PSNR": 22.51686289675601,
+      "SSIM": 0.9104726243663479,
+      "LPIPS": 0.26731164109062505,
+      "MSE_255": 532.2742635503546,
+      "MSE_01": 0.008185686676150506,
+      "Score": 54.926093255050546
+    },
+    {
+      "dataset": "EUVP-d_dedup",
+      "source": "EUVP-d",
+      "epoch": 40,
+      "model": "DSW",
+      "n": 554,
+      "PSNR": 22.513113713866968,
+      "SSIM": 0.9104329732781283,
+      "LPIPS": 0.2672290296061805,
+      "MSE_255": 532.8274987148463,
+      "MSE_01": 0.008194194714091583,
+      "Score": 54.92199720089939
+    },
+    {
+      "dataset": "EUVP-d",
+      "source": "EUVP-d",
+      "epoch": 40,
+      "model": "WA",
+      "n": 555,
+      "PSNR": 22.819709422137286,
+      "SSIM": 0.9144200805071238,
+      "LPIPS": 0.2431588775604158,
+      "MSE_255": 530.3206046233306,
+      "MSE_01": 0.008155641942138171,
+      "Score": 55.749129479016
+    },
+    {
+      "dataset": "EUVP-d_dedup",
+      "source": "EUVP-d",
+      "epoch": 40,
+      "model": "WA",
+      "n": 554,
+      "PSNR": 22.815693667649363,
+      "SSIM": 0.9143780066433366,
+      "LPIPS": 0.24303574996600297,
+      "MSE_255": 530.9104723121285,
+      "MSE_01": 0.008164713341916747,
+      "Score": 55.74527768389278
+    },
+    {
+      "dataset": "LSUI",
+      "source": "LSUI",
+      "epoch": 60,
+      "model": "DSW",
+      "n": 428,
+      "PSNR": 27.62048735128385,
+      "SSIM": 0.9219154282429508,
+      "LPIPS": 0.16318242399840155,
+      "MSE_255": 164.59278780054822,
+      "MSE_01": 0.0025312233507558683,
+      "Score": 62.04936812102586
+    },
+    {
+      "dataset": "LSUI",
+      "source": "LSUI",
+      "epoch": 60,
+      "model": "WA",
+      "n": 428,
+      "PSNR": 29.488271878144452,
+      "SSIM": 0.9311817654660929,
+      "LPIPS": 0.13675680464116213,
+      "MSE_255": 120.22968098939022,
+      "MSE_01": 0.0018489763039052998,
+      "Score": 64.68419042717073
     },
     {
       "dataset": "C60",
@@ -227,12 +346,11 @@
       "epoch": 50,
       "model": "DSW",
       "n": 60,
-      "UIQM": 44.320476791218674,
-      "UCIQE": 0.36403309019017616,
-      "Entropy": 7.345905645678368,
-      "input_UIQM": 23.21289733535769,
-      "input_UCIQE": 0.3607423870692677,
-      "input_Entropy": 6.427486006429457
+      "UIQM": 44.32564975611395,
+      "UCIQE": 0.3640341320592322,
+      "NIQE": 5.47039793592723,
+      "MUSIQ": 42.58126061757405,
+      "Entropy": 7.345926449134501
     },
     {
       "dataset": "C60",
@@ -240,12 +358,11 @@
       "epoch": 60,
       "model": "WA",
       "n": 60,
-      "UIQM": 44.48260682366845,
-      "UCIQE": 0.38755849853837354,
-      "Entropy": 7.34680011787988,
-      "input_UIQM": 23.21289733535769,
-      "input_UCIQE": 0.3607423870692677,
-      "input_Entropy": 6.427486006429457
+      "UIQM": 44.48282016293386,
+      "UCIQE": 0.38755027554222987,
+      "NIQE": 5.8718100262584265,
+      "MUSIQ": 42.24426053365072,
+      "Entropy": 7.346816164395207
     },
     {
       "dataset": "U45",
@@ -253,12 +370,11 @@
       "epoch": 50,
       "model": "DSW",
       "n": 45,
-      "UIQM": 43.70460996953759,
-      "UCIQE": 0.38757614800830675,
-      "Entropy": 7.544844010207632,
-      "input_UIQM": 35.20158548495228,
-      "input_UCIQE": 0.36431914126825593,
-      "input_Entropy": 6.754971057389088
+      "UIQM": 43.702920350033374,
+      "UCIQE": 0.3875830914686463,
+      "NIQE": 4.034719066953215,
+      "MUSIQ": 48.0886427561442,
+      "Entropy": 7.544972618402611
     },
     {
       "dataset": "U45",
@@ -266,12 +382,145 @@
       "epoch": 60,
       "model": "WA",
       "n": 45,
-      "UIQM": 42.98979813051078,
-      "UCIQE": 0.42424406584498137,
-      "Entropy": 7.573025669964036,
-      "input_UIQM": 35.20158548495228,
-      "input_UCIQE": 0.36431914126825593,
-      "input_Entropy": 6.754971057389088
+      "UIQM": 42.98952201923567,
+      "UCIQE": 0.4242339688178901,
+      "NIQE": 4.380191282205851,
+      "MUSIQ": 47.64310056898329,
+      "Entropy": 7.573014306034616
+    },
+    {
+      "dataset": "EUVP",
+      "source": "EUVP-s",
+      "epoch": 80,
+      "model": "DSW",
+      "n": 330,
+      "UIQM": 42.4029100924881,
+      "UCIQE": 0.3317854072539819,
+      "NIQE": 6.10105516127746,
+      "MUSIQ": 49.596166708975126,
+      "Entropy": 6.656569552349336
+    },
+    {
+      "dataset": "EUVP",
+      "source": "EUVP-s",
+      "epoch": 80,
+      "model": "WA",
+      "n": 330,
+      "UIQM": 41.492314015100455,
+      "UCIQE": 0.31635496538913965,
+      "NIQE": 6.0493135061365875,
+      "MUSIQ": 47.05679910833185,
+      "Entropy": 6.506467545859305
+    }
+  ],
+  "nr": [
+    {
+      "dataset": "C60",
+      "source": "UIEB",
+      "epoch": 50,
+      "model": "DSW",
+      "n": 60,
+      "UIQM": 44.32564975611395,
+      "UCIQE": 0.3640341320592322,
+      "NIQE": 5.47039793592723,
+      "MUSIQ": 42.58126061757405,
+      "Entropy": 7.345926449134501
+    },
+    {
+      "dataset": "C60",
+      "source": "UIEB",
+      "epoch": 60,
+      "model": "WA",
+      "n": 60,
+      "UIQM": 44.48282016293386,
+      "UCIQE": 0.38755027554222987,
+      "NIQE": 5.8718100262584265,
+      "MUSIQ": 42.24426053365072,
+      "Entropy": 7.346816164395207
+    },
+    {
+      "dataset": "C60",
+      "source": "UIEB",
+      "epoch": "",
+      "model": "input",
+      "n": 60,
+      "UIQM": 23.212897335357695,
+      "UCIQE": 0.3607423870692677,
+      "NIQE": 7.185071579847183,
+      "MUSIQ": 41.52528486251831,
+      "Entropy": 6.427486006429456
+    },
+    {
+      "dataset": "U45",
+      "source": "UIEB",
+      "epoch": 50,
+      "model": "DSW",
+      "n": 45,
+      "UIQM": 43.702920350033374,
+      "UCIQE": 0.3875830914686463,
+      "NIQE": 4.034719066953215,
+      "MUSIQ": 48.0886427561442,
+      "Entropy": 7.544972618402611
+    },
+    {
+      "dataset": "U45",
+      "source": "UIEB",
+      "epoch": 60,
+      "model": "WA",
+      "n": 45,
+      "UIQM": 42.98952201923567,
+      "UCIQE": 0.4242339688178901,
+      "NIQE": 4.380191282205851,
+      "MUSIQ": 47.64310056898329,
+      "Entropy": 7.573014306034616
+    },
+    {
+      "dataset": "U45",
+      "source": "UIEB",
+      "epoch": "",
+      "model": "input",
+      "n": 45,
+      "UIQM": 35.20158548495228,
+      "UCIQE": 0.36431914126825593,
+      "NIQE": 4.4752975183000725,
+      "MUSIQ": 45.64483138190376,
+      "Entropy": 6.754971057389088
+    },
+    {
+      "dataset": "EUVP",
+      "source": "EUVP-s",
+      "epoch": 80,
+      "model": "DSW",
+      "n": 330,
+      "UIQM": 42.4029100924881,
+      "UCIQE": 0.3317854072539819,
+      "NIQE": 6.10105516127746,
+      "MUSIQ": 49.596166708975126,
+      "Entropy": 6.656569552349336
+    },
+    {
+      "dataset": "EUVP",
+      "source": "EUVP-s",
+      "epoch": 80,
+      "model": "WA",
+      "n": 330,
+      "UIQM": 41.492314015100455,
+      "UCIQE": 0.31635496538913965,
+      "NIQE": 6.0493135061365875,
+      "MUSIQ": 47.05679910833185,
+      "Entropy": 6.506467545859305
+    },
+    {
+      "dataset": "EUVP",
+      "source": "EUVP-s",
+      "epoch": "",
+      "model": "input",
+      "n": 330,
+      "UIQM": 28.983999802574488,
+      "UCIQE": 0.33343912932410325,
+      "NIQE": 6.124379643752187,
+      "MUSIQ": 37.210667309616554,
+      "Entropy": 6.506294809810959
     }
   ],
   "intervals": [
@@ -279,140 +528,950 @@
       "dataset": "UIEB",
       "metric": "PSNR",
       "n": 89,
-      "DSW_minus_WA": -1.9256106065900138,
-      "lo": -2.6500182550944635,
-      "hi": -1.239270035872299,
-      "dsw_wins": 24
+      "DSW": 22.70286701502425,
+      "WA": 24.629197613576824,
+      "DSW_minus_WA": -1.9263305985525754,
+      "lo": -2.650497512067302,
+      "hi": -1.2399557185976693,
+      "dsw_wins": 24,
+      "ties": 0
     },
     {
       "dataset": "UIEB",
       "metric": "SSIM",
       "n": 89,
-      "DSW_minus_WA": -0.016307473182678223,
-      "lo": -0.02508881336517548,
-      "hi": -0.00906071857120214,
-      "dsw_wins": 21
+      "DSW": 0.9074782615297297,
+      "WA": 0.9238002460994078,
+      "DSW_minus_WA": -0.016321984569678146,
+      "lo": -0.025175026209836596,
+      "hi": -0.009040428145547933,
+      "dsw_wins": 21,
+      "ties": 0
     },
     {
       "dataset": "UIEB",
       "metric": "LPIPS",
       "n": 89,
-      "DSW_minus_WA": 0.02957989727513174,
-      "lo": 0.018168649743991284,
-      "hi": 0.04171179057716319,
-      "dsw_wins": 26
+      "DSW": 0.15003648751907134,
+      "WA": 0.12041193941670857,
+      "DSW_minus_WA": 0.02962454810236277,
+      "lo": 0.018215518451055113,
+      "hi": 0.0418828474211224,
+      "dsw_wins": 26,
+      "ties": 0
     },
     {
       "dataset": "UIEB",
       "metric": "MSE_255",
       "n": 89,
-      "DSW_minus_WA": 123.12385539794236,
-      "lo": 48.79552042082455,
-      "hi": 193.2628414400507,
-      "dsw_wins": 24
+      "DSW": 512.056398884634,
+      "WA": 388.885770883453,
+      "DSW_minus_WA": 123.17062800118093,
+      "lo": 47.93608890115545,
+      "hi": 193.6376087338737,
+      "dsw_wins": 24,
+      "ties": 0
     },
     {
-      "dataset": "UIEB",
-      "metric": "MSE_01",
-      "n": 89,
-      "DSW_minus_WA": 0.0018934853776525497,
-      "lo": 0.0007504121619675656,
-      "hi": 0.002972131750026122,
-      "dsw_wins": 24
+      "dataset": "UFO-120",
+      "metric": "PSNR",
+      "n": 120,
+      "DSW": 26.092500718434653,
+      "WA": 28.401319551467896,
+      "DSW_minus_WA": -2.3088188330332438,
+      "lo": -2.701322258313497,
+      "hi": -1.929459011157354,
+      "dsw_wins": 8,
+      "ties": 0
     },
     {
-      "dataset": "UIEB",
-      "metric": "Score",
-      "n": 89,
-      "DSW_minus_WA": -3.021607993024119,
-      "lo": -4.069465051196892,
-      "hi": -2.029229780958359,
-      "dsw_wins": 23
+      "dataset": "UFO-120",
+      "metric": "SSIM",
+      "n": 120,
+      "DSW": 0.8645011196533839,
+      "WA": 0.8831851626435916,
+      "DSW_minus_WA": -0.01868404299020767,
+      "lo": -0.023683708223203818,
+      "hi": -0.014488076170285543,
+      "dsw_wins": 3,
+      "ties": 0
+    },
+    {
+      "dataset": "UFO-120",
+      "metric": "LPIPS",
+      "n": 120,
+      "DSW": 0.21407743965586026,
+      "WA": 0.1774583352729678,
+      "DSW_minus_WA": 0.036619104382892446,
+      "lo": 0.03283189765488108,
+      "hi": 0.04065609302992622,
+      "dsw_wins": 1,
+      "ties": 0
+    },
+    {
+      "dataset": "UFO-120",
+      "metric": "MSE_255",
+      "n": 120,
+      "DSW": 198.27017733256022,
+      "WA": 120.60534874598186,
+      "DSW_minus_WA": 77.66482858657837,
+      "lo": 58.256428685983025,
+      "hi": 100.71072083314259,
+      "dsw_wins": 8,
+      "ties": 0
+    },
+    {
+      "dataset": "EUVP-s",
+      "metric": "PSNR",
+      "n": 219,
+      "DSW": 27.453023431507965,
+      "WA": 29.282270257331465,
+      "DSW_minus_WA": -1.8292468258235008,
+      "lo": -2.0807510184370765,
+      "hi": -1.575699986061549,
+      "dsw_wins": 15,
+      "ties": 0
+    },
+    {
+      "dataset": "EUVP-s",
+      "metric": "SSIM",
+      "n": 219,
+      "DSW": 0.8975954227251549,
+      "WA": 0.9103121792889077,
+      "DSW_minus_WA": -0.012716756563752754,
+      "lo": -0.014591415165221855,
+      "hi": -0.011002153852214553,
+      "dsw_wins": 10,
+      "ties": 0
+    },
+    {
+      "dataset": "EUVP-s",
+      "metric": "LPIPS",
+      "n": 219,
+      "DSW": 0.20019233716677312,
+      "WA": 0.1639939780648985,
+      "DSW_minus_WA": 0.03619835910187464,
+      "lo": 0.03361919503148696,
+      "hi": 0.03874364979139882,
+      "dsw_wins": 9,
+      "ties": 0
+    },
+    {
+      "dataset": "EUVP-s",
+      "metric": "MSE_255",
+      "n": 219,
+      "DSW": 131.57044824399904,
+      "WA": 90.58068211002437,
+      "DSW_minus_WA": 40.989766133974676,
+      "lo": 28.122272310518238,
+      "hi": 52.912479277832865,
+      "dsw_wins": 15,
+      "ties": 0
+    },
+    {
+      "dataset": "EUVP-d",
+      "metric": "PSNR",
+      "n": 555,
+      "DSW": 22.51686289675601,
+      "WA": 22.819709422137286,
+      "DSW_minus_WA": -0.30284652538127727,
+      "lo": -0.40476090577271606,
+      "hi": -0.19690103823000255,
+      "dsw_wins": 188,
+      "ties": 0
+    },
+    {
+      "dataset": "EUVP-d",
+      "metric": "SSIM",
+      "n": 555,
+      "DSW": 0.9104726243663479,
+      "WA": 0.9144200805071238,
+      "DSW_minus_WA": -0.003947456140775938,
+      "lo": -0.005280194255682799,
+      "hi": -0.00257521390914917,
+      "dsw_wins": 104,
+      "ties": 0
+    },
+    {
+      "dataset": "EUVP-d",
+      "metric": "LPIPS",
+      "n": 555,
+      "DSW": 0.26731164109062505,
+      "WA": 0.2431588775604158,
+      "DSW_minus_WA": 0.02415276353020926,
+      "lo": 0.021397694263036723,
+      "hi": 0.026784463576167015,
+      "dsw_wins": 89,
+      "ties": 0
+    },
+    {
+      "dataset": "EUVP-d",
+      "metric": "MSE_255",
+      "n": 555,
+      "DSW": 532.2742635503546,
+      "WA": 530.3206046233306,
+      "DSW_minus_WA": 1.9536589270239477,
+      "lo": -17.26349787359839,
+      "hi": 19.16893574551419,
+      "dsw_wins": 188,
+      "ties": 0
+    },
+    {
+      "dataset": "LSUI",
+      "metric": "PSNR",
+      "n": 428,
+      "DSW": 27.62048735128385,
+      "WA": 29.488271878144452,
+      "DSW_minus_WA": -1.8677845268606026,
+      "lo": -2.1288059728167883,
+      "hi": -1.6080204236173186,
+      "dsw_wins": 87,
+      "ties": 0
+    },
+    {
+      "dataset": "LSUI",
+      "metric": "SSIM",
+      "n": 428,
+      "DSW": 0.9219154282429508,
+      "WA": 0.9311817654660929,
+      "DSW_minus_WA": -0.009266337223142107,
+      "lo": -0.010862974704147498,
+      "hi": -0.007708447304702251,
+      "dsw_wins": 77,
+      "ties": 0
+    },
+    {
+      "dataset": "LSUI",
+      "metric": "LPIPS",
+      "n": 428,
+      "DSW": 0.16318242399840155,
+      "WA": 0.13675680464116213,
+      "DSW_minus_WA": 0.02642561935723942,
+      "lo": 0.023803196675971014,
+      "hi": 0.029071480397213353,
+      "dsw_wins": 54,
+      "ties": 0
+    },
+    {
+      "dataset": "LSUI",
+      "metric": "MSE_255",
+      "n": 428,
+      "DSW": 164.59278780054822,
+      "WA": 120.22968098939022,
+      "DSW_minus_WA": 44.36310681115801,
+      "lo": 34.34327132952547,
+      "hi": 54.721640272062515,
+      "dsw_wins": 87,
+      "ties": 0
     },
     {
       "dataset": "C60",
       "metric": "UIQM",
       "n": 60,
-      "DSW_minus_WA": -0.1621300324497734,
-      "lo": -0.5239520661460277,
-      "hi": 0.19636400191478606,
-      "dsw_wins": 20
+      "DSW": 44.32564975611395,
+      "WA": 44.482820162933855,
+      "DSW_minus_WA": -0.15717040681991237,
+      "lo": -0.5126871660584092,
+      "hi": 0.19636070761260974,
+      "dsw_wins": 19,
+      "ties": 0
     },
     {
       "dataset": "C60",
       "metric": "UCIQE",
       "n": 60,
-      "DSW_minus_WA": -0.023525408348197406,
-      "lo": -0.032228401660570685,
-      "hi": -0.014973471118500083,
-      "dsw_wins": 15
+      "DSW": 0.3640341320592322,
+      "WA": 0.3875502755422299,
+      "DSW_minus_WA": -0.02351614348299773,
+      "lo": -0.032237905041034846,
+      "hi": -0.014922893933686742,
+      "dsw_wins": 15,
+      "ties": 0
+    },
+    {
+      "dataset": "C60",
+      "metric": "NIQE",
+      "n": 60,
+      "DSW": 5.470397935927229,
+      "WA": 5.871810026258426,
+      "DSW_minus_WA": -0.4014120903311956,
+      "lo": -0.5760417054171295,
+      "hi": -0.23655846692249344,
+      "dsw_wins": 43,
+      "ties": 0
+    },
+    {
+      "dataset": "C60",
+      "metric": "MUSIQ",
+      "n": 60,
+      "DSW": 42.58126061757405,
+      "WA": 42.24426053365072,
+      "DSW_minus_WA": 0.33700008392333985,
+      "lo": -0.6325365352630615,
+      "hi": 1.237203609148661,
+      "dsw_wins": 37,
+      "ties": 0
     },
     {
       "dataset": "C60",
       "metric": "Entropy",
       "n": 60,
-      "DSW_minus_WA": -0.0008944722015109837,
-      "lo": -0.03396186154624409,
-      "hi": 0.03239697035951534,
-      "dsw_wins": 32
+      "DSW": 7.3459264491345015,
+      "WA": 7.346816164395208,
+      "DSW_minus_WA": -0.0008897152607063881,
+      "lo": -0.03477915436322364,
+      "hi": 0.03350525183934214,
+      "dsw_wins": 32,
+      "ties": 0
     },
     {
       "dataset": "U45",
       "metric": "UIQM",
       "n": 45,
-      "DSW_minus_WA": 0.7148118390268186,
-      "lo": 0.37257416468405774,
-      "hi": 1.0705198343671725,
-      "dsw_wins": 31
+      "DSW": 43.70292035003336,
+      "WA": 42.98952201923567,
+      "DSW_minus_WA": 0.7133983307976928,
+      "lo": 0.37174411546537617,
+      "hi": 1.07917656207546,
+      "dsw_wins": 31,
+      "ties": 0
     },
     {
       "dataset": "U45",
       "metric": "UCIQE",
       "n": 45,
-      "DSW_minus_WA": -0.03666791783667456,
-      "lo": -0.04768484395174907,
-      "hi": -0.02646508626490398,
-      "dsw_wins": 4
+      "DSW": 0.3875830914686463,
+      "WA": 0.4242339688178901,
+      "DSW_minus_WA": -0.036650877349243834,
+      "lo": -0.04781490680621337,
+      "hi": -0.02651555614678388,
+      "dsw_wins": 4,
+      "ties": 0
+    },
+    {
+      "dataset": "U45",
+      "metric": "NIQE",
+      "n": 45,
+      "DSW": 4.034719066953215,
+      "WA": 4.3801912822058515,
+      "DSW_minus_WA": -0.34547221525263555,
+      "lo": -0.47598522681957134,
+      "hi": -0.23693663961999775,
+      "dsw_wins": 40,
+      "ties": 0
+    },
+    {
+      "dataset": "U45",
+      "metric": "MUSIQ",
+      "n": 45,
+      "DSW": 48.0886427561442,
+      "WA": 47.64310056898329,
+      "DSW_minus_WA": 0.4455421871609158,
+      "lo": -0.23036943541632757,
+      "hi": 1.1153870264689125,
+      "dsw_wins": 26,
+      "ties": 0
     },
     {
       "dataset": "U45",
       "metric": "Entropy",
       "n": 45,
-      "DSW_minus_WA": -0.028181659756402844,
-      "lo": -0.059453271310210366,
-      "hi": 0.0028862417610418557,
-      "dsw_wins": 17
+      "DSW": 7.5449726184026105,
+      "WA": 7.573014306034617,
+      "DSW_minus_WA": -0.028041687632004948,
+      "lo": -0.05809132547486357,
+      "hi": 0.003519842147777622,
+      "dsw_wins": 17,
+      "ties": 0
+    },
+    {
+      "dataset": "EUVP",
+      "metric": "UIQM",
+      "n": 330,
+      "DSW": 42.4029100924881,
+      "WA": 41.492314015100455,
+      "DSW_minus_WA": 0.9105960773876409,
+      "lo": 0.7096647323285791,
+      "hi": 1.1229978260215279,
+      "dsw_wins": 236,
+      "ties": 0
+    },
+    {
+      "dataset": "EUVP",
+      "metric": "UCIQE",
+      "n": 330,
+      "DSW": 0.3317854072539819,
+      "WA": 0.3163549653891396,
+      "DSW_minus_WA": 0.015430441864842215,
+      "lo": 0.011616264567141607,
+      "hi": 0.019260500882587413,
+      "dsw_wins": 198,
+      "ties": 0
+    },
+    {
+      "dataset": "EUVP",
+      "metric": "NIQE",
+      "n": 330,
+      "DSW": 6.10105516127746,
+      "WA": 6.0493135061365875,
+      "DSW_minus_WA": 0.0517416551408723,
+      "lo": -0.06372150952537727,
+      "hi": 0.16200590104974616,
+      "dsw_wins": 159,
+      "ties": 0
+    },
+    {
+      "dataset": "EUVP",
+      "metric": "MUSIQ",
+      "n": 330,
+      "DSW": 49.596166708975126,
+      "WA": 47.05679910833185,
+      "DSW_minus_WA": 2.5393676006432737,
+      "lo": 2.1055367647517813,
+      "hi": 2.9730647916504824,
+      "dsw_wins": 262,
+      "ties": 0
+    },
+    {
+      "dataset": "EUVP",
+      "metric": "Entropy",
+      "n": 330,
+      "DSW": 6.656569552349335,
+      "WA": 6.506467545859306,
+      "DSW_minus_WA": 0.1501020064900308,
+      "lo": 0.12222121508193204,
+      "hi": 0.17821947566688362,
+      "dsw_wins": 225,
+      "ties": 0
     }
   ],
   "checks": [
     {
       "dataset": "UIEB",
+      "model": "DSW",
       "n": 89,
-      "unique_pairs": 89,
-      "manifest_sha256": "05795ac1c79a1eea2ed98f48827e1ca2a92447c197acb0faa466e20102da6279",
-      "WA_change_PSNR": 6.375687845761036e-05,
-      "WA_change_SSIM": -7.386957662225413e-07,
-      "WA_change_LPIPS": -8.131304148867313e-06,
-      "WA_change_MSE_255": -0.011617467644498447,
-      "WA_change_MSE_01": -1.7879692984067858e-07
+      "metric": "PSNR",
+      "A100": 22.703650763865266,
+      "native": 22.70286701502425,
+      "native_minus_A100": -0.0007837488410160631
+    },
+    {
+      "dataset": "UIEB",
+      "model": "DSW",
+      "n": 89,
+      "metric": "SSIM",
+      "A100": 0.9074920342209634,
+      "native": 0.9074782615297297,
+      "native_minus_A100": -1.3772691233704393e-05
+    },
+    {
+      "dataset": "UIEB",
+      "model": "DSW",
+      "n": 89,
+      "metric": "LPIPS",
+      "A100": 0.14998370538769143,
+      "native": 0.15003648751907134,
+      "native_minus_A100": 5.278213137990817e-05
+    },
+    {
+      "dataset": "UIEB",
+      "model": "DSW",
+      "n": 89,
+      "metric": "MSE_255",
+      "A100": 511.99800881375086,
+      "native": 512.056398884634,
+      "native_minus_A100": 0.05839007088309245
+    },
+    {
+      "dataset": "UIEB",
+      "model": "WA",
+      "n": 89,
+      "metric": "PSNR",
+      "A100": 24.629261370455282,
+      "native": 24.629197613576824,
+      "native_minus_A100": -6.375687845761036e-05
+    },
+    {
+      "dataset": "UIEB",
+      "model": "WA",
+      "n": 89,
+      "metric": "SSIM",
+      "A100": 0.9237995074036416,
+      "native": 0.9238002460994078,
+      "native_minus_A100": 7.386957662225413e-07
+    },
+    {
+      "dataset": "UIEB",
+      "model": "WA",
+      "n": 89,
+      "metric": "LPIPS",
+      "A100": 0.1204038081125597,
+      "native": 0.12041193941670857,
+      "native_minus_A100": 8.131304148867313e-06
+    },
+    {
+      "dataset": "UIEB",
+      "model": "WA",
+      "n": 89,
+      "metric": "MSE_255",
+      "A100": 388.8741534158085,
+      "native": 388.885770883453,
+      "native_minus_A100": 0.011617467644498447
+    },
+    {
+      "dataset": "UFO-120",
+      "model": "DSW",
+      "n": 120,
+      "metric": "PSNR",
+      "A100": 26.09128656387329,
+      "native": 26.092500718434653,
+      "native_minus_A100": 0.001214154561363756
+    },
+    {
+      "dataset": "UFO-120",
+      "model": "DSW",
+      "n": 120,
+      "metric": "SSIM",
+      "A100": 0.8645010416706403,
+      "native": 0.8645011196533839,
+      "native_minus_A100": 7.798274359593904e-08
+    },
+    {
+      "dataset": "UFO-120",
+      "model": "DSW",
+      "n": 120,
+      "metric": "LPIPS",
+      "A100": 0.21408710181713103,
+      "native": 0.21407743965586026,
+      "native_minus_A100": -9.662161270768133e-06
+    },
+    {
+      "dataset": "UFO-120",
+      "model": "DSW",
+      "n": 120,
+      "metric": "MSE_255",
+      "A100": 198.28892466227214,
+      "native": 198.27017733256022,
+      "native_minus_A100": -0.018747329711914062
+    },
+    {
+      "dataset": "UFO-120",
+      "model": "WA",
+      "n": 120,
+      "metric": "PSNR",
+      "A100": 28.401270580291747,
+      "native": 28.401319551467896,
+      "native_minus_A100": 4.897117614888202e-05
+    },
+    {
+      "dataset": "UFO-120",
+      "model": "WA",
+      "n": 120,
+      "metric": "SSIM",
+      "A100": 0.8831856737534205,
+      "native": 0.8831851626435916,
+      "native_minus_A100": -5.111098289045657e-07
+    },
+    {
+      "dataset": "UFO-120",
+      "model": "WA",
+      "n": 120,
+      "metric": "LPIPS",
+      "A100": 0.17745555900037288,
+      "native": 0.1774583352729678,
+      "native_minus_A100": 2.7762725949287415e-06
+    },
+    {
+      "dataset": "UFO-120",
+      "model": "WA",
+      "n": 120,
+      "metric": "MSE_255",
+      "A100": 120.60687026977538,
+      "native": 120.60534874598186,
+      "native_minus_A100": -0.0015215237935279902
+    },
+    {
+      "dataset": "EUVP-s",
+      "model": "DSW",
+      "n": 219,
+      "metric": "PSNR",
+      "A100": 27.452239868303412,
+      "native": 27.453023431507965,
+      "native_minus_A100": 0.0007835632045534169
+    },
+    {
+      "dataset": "EUVP-s",
+      "model": "DSW",
+      "n": 219,
+      "metric": "SSIM",
+      "A100": 0.8975944973562406,
+      "native": 0.8975954227251549,
+      "native_minus_A100": 9.253689142729726e-07
+    },
+    {
+      "dataset": "EUVP-s",
+      "model": "DSW",
+      "n": 219,
+      "metric": "LPIPS",
+      "A100": 0.2001977394841033,
+      "native": 0.20019233716677312,
+      "native_minus_A100": -5.402317330177597e-06
+    },
+    {
+      "dataset": "EUVP-s",
+      "model": "DSW",
+      "n": 219,
+      "metric": "MSE_255",
+      "A100": 131.60362318552794,
+      "native": 131.57044824399904,
+      "native_minus_A100": -0.033174941528898216
+    },
+    {
+      "dataset": "EUVP-s",
+      "model": "WA",
+      "n": 219,
+      "metric": "PSNR",
+      "A100": 29.28222334003884,
+      "native": 29.282270257331465,
+      "native_minus_A100": 4.691729262518152e-05
+    },
+    {
+      "dataset": "EUVP-s",
+      "model": "WA",
+      "n": 219,
+      "metric": "SSIM",
+      "A100": 0.9103124865658208,
+      "native": 0.9103121792889077,
+      "native_minus_A100": -3.0727691302523397e-07
+    },
+    {
+      "dataset": "EUVP-s",
+      "model": "WA",
+      "n": 219,
+      "metric": "LPIPS",
+      "A100": 0.16399235574349966,
+      "native": 0.1639939780648985,
+      "native_minus_A100": 1.6223213988308949e-06
+    },
+    {
+      "dataset": "EUVP-s",
+      "model": "WA",
+      "n": 219,
+      "metric": "MSE_255",
+      "A100": 90.58109436731904,
+      "native": 90.58068211002437,
+      "native_minus_A100": -0.00041225729466987104
+    },
+    {
+      "dataset": "EUVP-d",
+      "model": "DSW",
+      "n": 555,
+      "metric": "PSNR",
+      "A100": 22.516079794394003,
+      "native": 22.51686289675601,
+      "native_minus_A100": 0.000783102362007071
+    },
+    {
+      "dataset": "EUVP-d",
+      "model": "DSW",
+      "n": 555,
+      "metric": "SSIM",
+      "A100": 0.9104713532301757,
+      "native": 0.9104726243663479,
+      "native_minus_A100": 1.2711361722095305e-06
+    },
+    {
+      "dataset": "EUVP-d",
+      "model": "DSW",
+      "n": 555,
+      "metric": "LPIPS",
+      "A100": 0.267299283785863,
+      "native": 0.26731164109062505,
+      "native_minus_A100": 1.2357304762067312e-05
+    },
+    {
+      "dataset": "EUVP-d",
+      "model": "DSW",
+      "n": 555,
+      "metric": "MSE_255",
+      "A100": 532.3675756780951,
+      "native": 532.2742635503546,
+      "native_minus_A100": -0.0933121277405462
+    },
+    {
+      "dataset": "EUVP-d",
+      "model": "WA",
+      "n": 555,
+      "metric": "PSNR",
+      "A100": 22.819705146927017,
+      "native": 22.819709422137286,
+      "native_minus_A100": 4.275210269355512e-06
+    },
+    {
+      "dataset": "EUVP-d",
+      "model": "WA",
+      "n": 555,
+      "metric": "SSIM",
+      "A100": 0.9144192723540573,
+      "native": 0.9144200805071238,
+      "native_minus_A100": 8.081530664671988e-07
+    },
+    {
+      "dataset": "EUVP-d",
+      "model": "WA",
+      "n": 555,
+      "metric": "LPIPS",
+      "A100": 0.24315811948733287,
+      "native": 0.2431588775604158,
+      "native_minus_A100": 7.580730829181981e-07
+    },
+    {
+      "dataset": "EUVP-d",
+      "model": "WA",
+      "n": 555,
+      "metric": "MSE_255",
+      "A100": 530.3276092666763,
+      "native": 530.3206046233306,
+      "native_minus_A100": -0.007004643345680961
+    },
+    {
+      "dataset": "LSUI",
+      "model": "DSW",
+      "n": 428,
+      "metric": "PSNR",
+      "A100": 27.62059773240134,
+      "native": 27.62048735128385,
+      "native_minus_A100": -0.0001103811174907321
+    },
+    {
+      "dataset": "LSUI",
+      "model": "DSW",
+      "n": 428,
+      "metric": "SSIM",
+      "A100": 0.9219177692571533,
+      "native": 0.9219154282429508,
+      "native_minus_A100": -2.3410142024893332e-06
+    },
+    {
+      "dataset": "LSUI",
+      "model": "DSW",
+      "n": 428,
+      "metric": "LPIPS",
+      "A100": 0.1631889383909162,
+      "native": 0.16318242399840155,
+      "native_minus_A100": -6.514392514644918e-06
+    },
+    {
+      "dataset": "LSUI",
+      "model": "DSW",
+      "n": 428,
+      "metric": "MSE_255",
+      "A100": 164.58988401377312,
+      "native": 164.59278780054822,
+      "native_minus_A100": 0.0029037867751071644
+    },
+    {
+      "dataset": "LSUI",
+      "model": "WA",
+      "n": 428,
+      "metric": "PSNR",
+      "A100": 29.488197451439973,
+      "native": 29.488271878144452,
+      "native_minus_A100": 7.442670447943556e-05
+    },
+    {
+      "dataset": "LSUI",
+      "model": "WA",
+      "n": 428,
+      "metric": "SSIM",
+      "A100": 0.931181246849978,
+      "native": 0.9311817654660929,
+      "native_minus_A100": 5.186161148307278e-07
+    },
+    {
+      "dataset": "LSUI",
+      "model": "WA",
+      "n": 428,
+      "metric": "LPIPS",
+      "A100": 0.13675589724574413,
+      "native": 0.13675680464116213,
+      "native_minus_A100": 9.073954179983357e-07
+    },
+    {
+      "dataset": "LSUI",
+      "model": "WA",
+      "n": 428,
+      "metric": "MSE_255",
+      "A100": 120.23245980917851,
+      "native": 120.22968098939022,
+      "native_minus_A100": -0.0027788197882898658
     },
     {
       "dataset": "C60",
+      "model": "DSW",
       "n": 60,
-      "unique_pairs": 60,
-      "manifest_sha256": "1c179bcf33df6e0ac62c4423adce92d29c9fc558b06af9741334570c9f88ed88",
-      "WA_change_UIQM": -0.00021333926540734183,
-      "WA_change_UCIQE": 8.222996143614214e-06,
-      "WA_change_Entropy": -1.6046515328049793e-05
+      "metric": "UIQM",
+      "A100": 44.320476791218674,
+      "native": 44.32564975611395,
+      "native_minus_A100": 0.005172964895272969
+    },
+    {
+      "dataset": "C60",
+      "model": "DSW",
+      "n": 60,
+      "metric": "UCIQE",
+      "A100": 0.36403309019017616,
+      "native": 0.3640341320592322,
+      "native_minus_A100": 1.0418690560287658e-06
+    },
+    {
+      "dataset": "C60",
+      "model": "DSW",
+      "n": 60,
+      "metric": "Entropy",
+      "A100": 7.345905645678368,
+      "native": 7.345926449134501,
+      "native_minus_A100": 2.0803456132867382e-05
+    },
+    {
+      "dataset": "C60",
+      "model": "WA",
+      "n": 60,
+      "metric": "UIQM",
+      "A100": 44.48260682366845,
+      "native": 44.48282016293386,
+      "native_minus_A100": 0.00021333926541444725
+    },
+    {
+      "dataset": "C60",
+      "model": "WA",
+      "n": 60,
+      "metric": "UCIQE",
+      "A100": 0.38755849853837354,
+      "native": 0.38755027554222987,
+      "native_minus_A100": -8.222996143669725e-06
+    },
+    {
+      "dataset": "C60",
+      "model": "WA",
+      "n": 60,
+      "metric": "Entropy",
+      "A100": 7.34680011787988,
+      "native": 7.346816164395207,
+      "native_minus_A100": 1.6046515327161615e-05
     },
     {
       "dataset": "U45",
+      "model": "DSW",
       "n": 45,
-      "unique_pairs": 45,
-      "manifest_sha256": "b2bf6137423cec11c4e3a84efd5c07bf4d7a477be08afe8a49d8e2836106dd33",
-      "WA_change_UIQM": 0.00027611127510596134,
-      "WA_change_UCIQE": 1.0097027091260369e-05,
-      "WA_change_Entropy": 1.1363929418806151e-05
+      "metric": "UIQM",
+      "A100": 43.70460996953759,
+      "native": 43.702920350033374,
+      "native_minus_A100": -0.0016896195042193085
+    },
+    {
+      "dataset": "U45",
+      "model": "DSW",
+      "n": 45,
+      "metric": "UCIQE",
+      "A100": 0.38757614800830675,
+      "native": 0.3875830914686463,
+      "native_minus_A100": 6.943460339525753e-06
+    },
+    {
+      "dataset": "U45",
+      "model": "DSW",
+      "n": 45,
+      "metric": "Entropy",
+      "A100": 7.544844010207632,
+      "native": 7.544972618402611,
+      "native_minus_A100": 0.00012860819497895193
+    },
+    {
+      "dataset": "U45",
+      "model": "WA",
+      "n": 45,
+      "metric": "UIQM",
+      "A100": 42.98979813051078,
+      "native": 42.98952201923567,
+      "native_minus_A100": -0.00027611127510596134
+    },
+    {
+      "dataset": "U45",
+      "model": "WA",
+      "n": 45,
+      "metric": "UCIQE",
+      "A100": 0.42424406584498137,
+      "native": 0.4242339688178901,
+      "native_minus_A100": -1.0097027091260369e-05
+    },
+    {
+      "dataset": "U45",
+      "model": "WA",
+      "n": 45,
+      "metric": "Entropy",
+      "A100": 7.573025669964036,
+      "native": 7.573014306034616,
+      "native_minus_A100": -1.136392941969433e-05
+    },
+    {
+      "dataset": "EUVP",
+      "model": "DSW",
+      "n": 330,
+      "metric": "UIQM",
+      "A100": 42.405336160625005,
+      "native": 42.4029100924881,
+      "native_minus_A100": -0.0024260681369057124
+    },
+    {
+      "dataset": "EUVP",
+      "model": "DSW",
+      "n": 330,
+      "metric": "UCIQE",
+      "A100": 0.33174677437082145,
+      "native": 0.3317854072539819,
+      "native_minus_A100": 3.863288316047209e-05
+    },
+    {
+      "dataset": "EUVP",
+      "model": "DSW",
+      "n": 330,
+      "metric": "Entropy",
+      "A100": 6.656446528538124,
+      "native": 6.656569552349336,
+      "native_minus_A100": 0.00012302381121198636
+    },
+    {
+      "dataset": "EUVP",
+      "model": "WA",
+      "n": 330,
+      "metric": "UIQM",
+      "A100": 41.49175692757652,
+      "native": 41.492314015100455,
+      "native_minus_A100": 0.0005570875239371276
+    },
+    {
+      "dataset": "EUVP",
+      "model": "WA",
+      "n": 330,
+      "metric": "UCIQE",
+      "A100": 0.3163559672175914,
+      "native": 0.31635496538913965,
+      "native_minus_A100": -1.001828451752118e-06
+    },
+    {
+      "dataset": "EUVP",
+      "model": "WA",
+      "n": 330,
+      "metric": "Entropy",
+      "A100": 6.506493785333276,
+      "native": 6.506467545859305,
+      "native_minus_A100": -2.623947397051296e-05
     }
-  ]
+  ],
+  "bootstrap": {
+    "seed": 42,
+    "resamples": 10000,
+    "confidence": 0.95
+  }
 }
