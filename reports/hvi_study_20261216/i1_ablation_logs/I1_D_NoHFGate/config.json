@@ -1,0 +1,82 @@
+{
+  "version": "v3.0-bghvi-nohf",
+  "loss_preset": "trio-lab",
+  "weighting": "fixed",
+  "eval_every": 10,
+  "domain": "UIEB",
+  "arm": "WA-Full",
+  "epochs": 150,
+  "batch_size": 4,
+  "grad_accum": 2,
+  "lr": 0.0003,
+  "weight_decay": 0.0001,
+  "drop_path": 0.0,
+  "cutmix_prob": 0.0,
+  "cutmix_stop_ratio": 0.75,
+  "seed": 42,
+  "amp": true,
+  "cudagraph": true,
+  "model_config": {
+    "channels": [
+      24,
+      48,
+      96,
+      144,
+      192
+    ],
+    "use_hvi_stem": true,
+    "use_axial_attn": true,
+    "use_wave_skip": true,
+    "use_phy_head": true,
+    "axial_heads": 4,
+    "bottleneck_heads": 6,
+    "field_stride": 8,
+    "use_qkv_dw": false,
+    "use_d4_phy": false,
+    "drop_path": 0.0,
+    "hvi_mode": "ba",
+    "use_gated_stem": true,
+    "use_hvi_wave_skip": true,
+    "use_hvi_hf_gate": false,
+    "use_hvi_phy_head": true,
+    "use_hvi_lca": false,
+    "ba_use_color_anchor": false,
+    "ba_use_dual_envelope": true
+  },
+  "loss_config": {
+    "charb_weight": 1.0,
+    "mse_weight": 0.0,
+    "ssim_weight": 0.25,
+    "fft_weight": 0.0,
+    "lab_weight": 0.02,
+    "lpips_weight": 0.025,
+    "lpips_start_epoch": 20,
+    "lpips_ramp_epochs": 20,
+    "photo_weight": 0.0,
+    "ll_color_weight": 0.0,
+    "r_lf_weight": 0.0,
+    "tv_weight": 0.0,
+    "range_weight": 0.0,
+    "charb_on_raw": false,
+    "phvi_weight": 0.0,
+    "sphvi_weight": 0.0
+  },
+  "efficiency": {
+    "params": 1875895,
+    "params_M": 1.8759,
+    "gflops_256": 10.8289,
+    "latency_ms_fp32_b1": 16.283,
+    "cudagraph_ms_fp32_b1": 4.425,
+    "peak_vram_MB_b1": 93.91
+  },
+  "counts": {
+    "train": 712,
+    "val": 89,
+    "test": 89
+  },
+  "manifest_sha256": {
+    "train": "bbabffc12cf7528e281b1b076b7d9c9b7efa0b8e6bf7fb1db20f6ac9a3c8c9f5",
+    "val": "cb5e3b011b90b97550282b5c83a6eaddbff378f5ec06f30c72a443f91909554a",
+    "test": "05795ac1c79a1eea2ed98f48827e1ca2a92447c197acb0faa466e20102da6279"
+  }
+}

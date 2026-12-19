@@ -28,3 +28,4 @@ manifests_v3/inventory.json
 !reports/hvi_study_20261216/run_logs/*.log
 !reports/hvi_study_20261216/i1_logs/*.log
 !reports/hvi_study_20261216/ablation_8arms_logs/*.log
+!reports/hvi_study_20261216/i1_ablation_logs/*.log

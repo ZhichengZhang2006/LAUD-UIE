@@ -1,0 +1,392 @@
+>>> /usr/bin/python3 /content/LAUD-UIE/laud_v3/train_v3.py --version v3.0-bghvi-noenv --arm WA-Full --loss trio-lab --weighting fixed --domain UIEB --manifest-dir /content/LAUD-UIE/manifests_v3 --output /content/drive/MyDrive/LAUD-UIE/hvi_study/UIEB/I1_A_NoEnvelope --epochs 150 --batch-size 4 --grad-accum 2 --eval-every 10 --seed 42 --amp --cudagraph --resume
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:207: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:222: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG16_Weights.IMAGENET1K_V1`. You can also use `weights=VGG16_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Downloading: "https://download.pytorch.org/models/vgg16-397923af.pth" to /root/.cache/torch/hub/checkpoints/vgg16-397923af.pth
+
+  0%|          | 0.00/528M [00:00<?, ?B/s]
+  2%|▏         | 8.50M/528M [00:00<00:06, 89.1MB/s]
+  5%|▌         | 27.5M/528M [00:00<00:03, 154MB/s] 
+  9%|▉         | 47.0M/528M [00:00<00:02, 177MB/s]
+ 12%|█▏        | 65.2M/528M [00:00<00:02, 182MB/s]
+ 16%|█▌        | 83.5M/528M [00:00<00:02, 185MB/s]
+ 19%|█▉        | 102M/528M [00:00<00:02, 188MB/s] 
+ 23%|██▎       | 120M/528M [00:00<00:02, 189MB/s]
+ 26%|██▋       | 139M/528M [00:00<00:02, 190MB/s]
+ 30%|██▉       | 157M/528M [00:00<00:02, 191MB/s]
+ 33%|███▎      | 176M/528M [00:01<00:01, 191MB/s]
+ 37%|███▋      | 194M/528M [00:01<00:01, 191MB/s]
+ 41%|████      | 214M/528M [00:01<00:01, 197MB/s]
+ 45%|████▍     | 235M/528M [00:01<00:01, 205MB/s]
+ 49%|████▊     | 256M/528M [00:01<00:01, 210MB/s]
+ 53%|█████▎    | 278M/528M [00:01<00:01, 214MB/s]
+ 57%|█████▋    | 299M/528M [00:01<00:01, 216MB/s]
+ 61%|██████    | 320M/528M [00:01<00:00, 218MB/s]
+ 65%|██████▍   | 342M/528M [00:01<00:00, 219MB/s]
+ 69%|██████▊   | 363M/528M [00:01<00:00, 220MB/s]
+ 73%|███████▎  | 384M/528M [00:02<00:00, 221MB/s]
+ 77%|███████▋  | 405M/528M [00:02<00:00, 221MB/s]
+ 81%|████████  | 426M/528M [00:02<00:00, 219MB/s]
+ 85%|████████▍ | 448M/528M [00:02<00:00, 220MB/s]
+ 89%|████████▉ | 469M/528M [00:02<00:00, 221MB/s]
+ 93%|█████████▎| 490M/528M [00:02<00:00, 220MB/s]
+ 97%|█████████▋| 512M/528M [00:02<00:00, 221MB/s]
+100%|██████████| 528M/528M [00:02<00:00, 206MB/s]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+[UIEB | WA-Full] params=1.8759M, GFLOPs=10.8027, cg_lat=4.617ms | train=712, val=89, test=89
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:1072: UserWarning: The AccumulateGrad node's stream does not match the stream of the node that produced the incoming gradient. This may incur unnecessary synchronization and break CUDA graph capture if the AccumulateGrad node's stream is the default stream. This mismatch is caused by an AccumulateGrad node created prior to the current iteration being kept alive. This can happen if the autograd graph is still being kept alive by tensors such as the loss, or if you are using DDP, which will stash a reference to the node. To resolve the mismatch, delete all references to the autograd graph or ensure that DDP initialization is performed under the same stream as subsequent forwards. If the mismatch is intentional, you can use torch.autograd.graph.set_warn_on_accumulate_grad_stream_mismatch(False) to suppress this warning. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/input_buffer.cpp:310.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+E001 (8.8s) loss=0.1700
+E010 (8.6s) loss=0.0862 | VAL PSNR=22.3752 SSIM=0.89603 LPIPS=0.17581 MSE255=567.56
+E020 (8.7s) loss=0.0764 | VAL PSNR=23.1912 SSIM=0.90716 LPIPS=0.15129 MSE255=481.26
+E030 (8.7s) loss=0.0721 | VAL PSNR=23.4823 SSIM=0.91044 LPIPS=0.13851 MSE255=467.60
+E040 (8.7s) loss=0.0688 | VAL PSNR=23.6039 SSIM=0.91119 LPIPS=0.13069 MSE255=472.37
+E050 (8.7s) loss=0.0651 | VAL PSNR=23.5370 SSIM=0.91066 LPIPS=0.12725 MSE255=488.64
+E060 (8.6s) loss=0.0606 | VAL PSNR=23.4726 SSIM=0.91040 LPIPS=0.12497 MSE255=485.20
+E070 (8.6s) loss=0.0542 | VAL PSNR=23.3990 SSIM=0.91121 LPIPS=0.12342 MSE255=482.40
+E080 (8.6s) loss=0.0500 | VAL PSNR=23.1905 SSIM=0.90872 LPIPS=0.12447 MSE255=491.73
+E090 (8.6s) loss=0.0449 | VAL PSNR=23.0716 SSIM=0.90711 LPIPS=0.12524 MSE255=503.03
+E100 (8.6s) loss=0.0411 | VAL PSNR=23.0195 SSIM=0.90500 LPIPS=0.12686 MSE255=511.97
+E110 (8.6s) loss=0.0382 | VAL PSNR=22.9757 SSIM=0.90322 LPIPS=0.12839 MSE255=525.23
+E120 (8.7s) loss=0.0358 | VAL PSNR=23.0035 SSIM=0.90244 LPIPS=0.12872 MSE255=526.66
+E130 (8.7s) loss=0.0343 | VAL PSNR=22.9869 SSIM=0.90176 LPIPS=0.12850 MSE255=531.76
+E140 (8.7s) loss=0.0333 | VAL PSNR=22.9863 SSIM=0.90151 LPIPS=0.12831 MSE255=533.56
+E150 (8.7s) loss=0.0329 | VAL PSNR=22.9752 SSIM=0.90126 LPIPS=0.12808 MSE255=535.43
+DONE [UIEB | WA-Full] sel@E40 -> TEST PSNR=24.0591 SSIM=0.92029 LPIPS=0.12737 MSE255=419.89
+
+=== UIEB HVI Upgrade Comparative Summary ===
+Arm                      |  Ep |    PSNR (  dPSNR) |    SSIM |   LPIPS | MSE255 |   Score | ParamsM | GFLOPs
+----------------------------------------------------------------------------------------------------------------
+Baseline_v30_fixed4      |  60 | 24.6292 (+0.0000) | 0.92380 | 0.12041 | 388.89 | 59.7750 |  1.8727 | 10.647
+G1_StdHVI                |  50 | 24.0579 (-0.5713) | 0.92002 | 0.12652 | 422.30 | 58.9610 |  1.8727 | 10.647
+G3_BA-HVI                |  80 | 23.6658 (-0.9634) | 0.91330 | 0.12435 | 461.08 | 58.3325 |  1.8734 | 10.676
+G4_BA-HVI+WaveSkip       |  70 | 24.3963 (-0.2329) | 0.92091 | 0.12051 | 402.19 | 59.4249 |  1.8757 | 10.834
+G5_BA-HVI+Full-Lab       |  80 | 24.4377 (-0.1915) | 0.92240 | 0.11887 | 402.84 | 59.5507 |  1.8761 | 10.831
+G6_BA-HVI+Full-PHVI      |  70 | 24.2448 (-0.3844) | 0.92005 | 0.11899 | 408.48 | 59.2620 |  1.8761 | 10.831
+R2_FixedHVI+Full-Lab     |  50 | 24.0830 (-0.5462) | 0.91953 | 0.12563 | 419.32 | 58.9797 |  1.8755 | 10.802
+R2_SBA-HVI+Full-Lab      | 100 | 24.1586 (-0.4706) | 0.92096 | 0.12017 | 405.48 | 59.1942 |  1.8756 | 10.803
+R2_SBA-HVI+Full-SPHVI    |  50 | 24.1802 (-0.4490) | 0.92054 | 0.12717 | 391.68 | 59.0941 |  1.8756 | 10.803
+R2_SBA-HVI-Only          |  50 | 24.1666 (-0.4626) | 0.92224 | 0.12607 | 411.16 | 59.1651 |  1.8729 | 10.648
+R3_Control_v30_A100      |  80 | 24.2579 (-0.3713) | 0.91810 | 0.11999 | 420.26 | 59.1822 |  1.8727 | 10.647
+R3_BA2-HVI+Full-Lab      |  90 | 24.0667 (-0.5625) | 0.92030 | 0.12029 | 425.32 | 59.0745 |  1.8761 | 10.831
+R3_BA2-HVI+LCA-Lab       |  70 | 24.4307 (-0.1985) | 0.92221 | 0.11832 | 413.43 | 59.5442 |  2.0442 | 11.492
+R3_BA2-HVI+LCA-LabSPHVI  |  50 | 24.2064 (-0.4228) | 0.92268 | 0.12178 | 405.31 | 59.2869 |  2.0442 | 11.492
+R3_BA-HVI+LCA-Lab        |  50 | 24.2120 (-0.4172) | 0.92207 | 0.12161 | 406.48 | 59.2705 |  2.0442 | 11.492
+M0_NoHVI                 |  50 | 24.3571 (-0.2721) | 0.92095 | 0.12422 | 413.61 | 59.3318 |  1.8721 | 10.562
+M2_FixedHVI+WaveSkip     |  60 | 24.3870 (-0.2422) | 0.92068 | 0.12309 | 407.10 | 59.3678 |  1.8751 | 10.805
+M3_FixedHVI+PhyHead      |  50 | 24.1906 (-0.4386) | 0.92152 | 0.12360 | 403.08 | 59.1977 |  1.8731 | 10.645
+M5_BA-HVI+PhyHead        |  70 | 24.1206 (-0.5086) | 0.91896 | 0.12509 | 452.60 | 59.0026 |  1.8738 | 10.674
+I1_BA-HVI_NoColorAnchor  |  70 | 24.5473 (-0.0819) | 0.92389 | 0.11819 | 385.54 | 59.7300 |  1.8761 | 10.831
+I2_BA-HVI_NoEnvelope     |  40 | 24.0659 (-0.5633) | 0.92099 | 0.12934 | 416.96 | 58.9653 |  1.8759 | 10.803
+I3_BA-HVI_NoHFGate       |  80 | 24.3883 (-0.2409) | 0.92028 | 0.11913 | 415.93 | 59.4126 |  1.8759 | 10.829
+I4_BA-HVI_StemOnly       |  60 | 24.4068 (-0.2224) | 0.92049 | 0.12108 | 405.71 | 59.4103 |  1.8750 | 10.825
+I1_A_NoEnvelope          |  40 | 24.0591 (-0.5701) | 0.92029 | 0.12737 | 419.89 | 58.9604 |  1.8759 | 10.803
+>>> /usr/bin/python3 /content/LAUD-UIE/laud_v3/train_v3.py --version v3.0-bghvi-nophy --arm WA-Full --loss trio-lab --weighting fixed --domain UIEB --manifest-dir /content/LAUD-UIE/manifests_v3 --output /content/drive/MyDrive/LAUD-UIE/hvi_study/UIEB/I1_B_NoPhyHead --epochs 150 --batch-size 4 --grad-accum 2 --eval-every 10 --seed 42 --amp --cudagraph --resume
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:207: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:222: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG16_Weights.IMAGENET1K_V1`. You can also use `weights=VGG16_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+[UIEB | WA-Full] params=1.8757M, GFLOPs=10.8335, cg_lat=4.686ms | train=712, val=89, test=89
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:1072: UserWarning: The AccumulateGrad node's stream does not match the stream of the node that produced the incoming gradient. This may incur unnecessary synchronization and break CUDA graph capture if the AccumulateGrad node's stream is the default stream. This mismatch is caused by an AccumulateGrad node created prior to the current iteration being kept alive. This can happen if the autograd graph is still being kept alive by tensors such as the loss, or if you are using DDP, which will stash a reference to the node. To resolve the mismatch, delete all references to the autograd graph or ensure that DDP initialization is performed under the same stream as subsequent forwards. If the mismatch is intentional, you can use torch.autograd.graph.set_warn_on_accumulate_grad_stream_mismatch(False) to suppress this warning. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/input_buffer.cpp:310.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+E001 (9.0s) loss=0.1699
+E010 (8.9s) loss=0.0875 | VAL PSNR=22.4168 SSIM=0.89419 LPIPS=0.18123 MSE255=587.62
+E020 (8.9s) loss=0.0756 | VAL PSNR=23.1973 SSIM=0.90490 LPIPS=0.15686 MSE255=510.98
+E030 (8.9s) loss=0.0727 | VAL PSNR=23.5238 SSIM=0.90910 LPIPS=0.14168 MSE255=482.72
+E040 (8.9s) loss=0.0678 | VAL PSNR=23.7067 SSIM=0.91086 LPIPS=0.13322 MSE255=473.20
+E050 (8.9s) loss=0.0635 | VAL PSNR=23.7656 SSIM=0.91216 LPIPS=0.12795 MSE255=467.15
+E060 (9.0s) loss=0.0586 | VAL PSNR=23.8527 SSIM=0.91286 LPIPS=0.12521 MSE255=467.63
+E070 (9.0s) loss=0.0524 | VAL PSNR=23.6513 SSIM=0.91171 LPIPS=0.12419 MSE255=477.82
+E080 (9.0s) loss=0.0470 | VAL PSNR=23.4641 SSIM=0.90897 LPIPS=0.12456 MSE255=484.04
+E090 (8.9s) loss=0.0435 | VAL PSNR=23.4070 SSIM=0.90722 LPIPS=0.12523 MSE255=490.39
+E100 (8.9s) loss=0.0386 | VAL PSNR=23.3849 SSIM=0.90609 LPIPS=0.12543 MSE255=501.57
+E110 (8.9s) loss=0.0357 | VAL PSNR=23.3699 SSIM=0.90545 LPIPS=0.12576 MSE255=506.62
+E120 (8.9s) loss=0.0332 | VAL PSNR=23.4143 SSIM=0.90483 LPIPS=0.12622 MSE255=514.53
+E130 (8.9s) loss=0.0319 | VAL PSNR=23.4616 SSIM=0.90402 LPIPS=0.12636 MSE255=518.72
+E140 (8.9s) loss=0.0308 | VAL PSNR=23.4810 SSIM=0.90347 LPIPS=0.12668 MSE255=519.88
+E150 (8.9s) loss=0.0304 | VAL PSNR=23.4885 SSIM=0.90309 LPIPS=0.12681 MSE255=521.98
+DONE [UIEB | WA-Full] sel@E60 -> TEST PSNR=24.2900 SSIM=0.91987 LPIPS=0.12160 MSE255=409.17
+
+=== UIEB HVI Upgrade Comparative Summary ===
+Arm                      |  Ep |    PSNR (  dPSNR) |    SSIM |   LPIPS | MSE255 |   Score | ParamsM | GFLOPs
+----------------------------------------------------------------------------------------------------------------
+Baseline_v30_fixed4      |  60 | 24.6292 (+0.0000) | 0.92380 | 0.12041 | 388.89 | 59.7750 |  1.8727 | 10.647
+G1_StdHVI                |  50 | 24.0579 (-0.5713) | 0.92002 | 0.12652 | 422.30 | 58.9610 |  1.8727 | 10.647
+G3_BA-HVI                |  80 | 23.6658 (-0.9634) | 0.91330 | 0.12435 | 461.08 | 58.3325 |  1.8734 | 10.676
+G4_BA-HVI+WaveSkip       |  70 | 24.3963 (-0.2329) | 0.92091 | 0.12051 | 402.19 | 59.4249 |  1.8757 | 10.834
+G5_BA-HVI+Full-Lab       |  80 | 24.4377 (-0.1915) | 0.92240 | 0.11887 | 402.84 | 59.5507 |  1.8761 | 10.831
+G6_BA-HVI+Full-PHVI      |  70 | 24.2448 (-0.3844) | 0.92005 | 0.11899 | 408.48 | 59.2620 |  1.8761 | 10.831
+R2_FixedHVI+Full-Lab     |  50 | 24.0830 (-0.5462) | 0.91953 | 0.12563 | 419.32 | 58.9797 |  1.8755 | 10.802
+R2_SBA-HVI+Full-Lab      | 100 | 24.1586 (-0.4706) | 0.92096 | 0.12017 | 405.48 | 59.1942 |  1.8756 | 10.803
+R2_SBA-HVI+Full-SPHVI    |  50 | 24.1802 (-0.4490) | 0.92054 | 0.12717 | 391.68 | 59.0941 |  1.8756 | 10.803
+R2_SBA-HVI-Only          |  50 | 24.1666 (-0.4626) | 0.92224 | 0.12607 | 411.16 | 59.1651 |  1.8729 | 10.648
+R3_Control_v30_A100      |  80 | 24.2579 (-0.3713) | 0.91810 | 0.11999 | 420.26 | 59.1822 |  1.8727 | 10.647
+R3_BA2-HVI+Full-Lab      |  90 | 24.0667 (-0.5625) | 0.92030 | 0.12029 | 425.32 | 59.0745 |  1.8761 | 10.831
+R3_BA2-HVI+LCA-Lab       |  70 | 24.4307 (-0.1985) | 0.92221 | 0.11832 | 413.43 | 59.5442 |  2.0442 | 11.492
+R3_BA2-HVI+LCA-LabSPHVI  |  50 | 24.2064 (-0.4228) | 0.92268 | 0.12178 | 405.31 | 59.2869 |  2.0442 | 11.492
+R3_BA-HVI+LCA-Lab        |  50 | 24.2120 (-0.4172) | 0.92207 | 0.12161 | 406.48 | 59.2705 |  2.0442 | 11.492
+M0_NoHVI                 |  50 | 24.3571 (-0.2721) | 0.92095 | 0.12422 | 413.61 | 59.3318 |  1.8721 | 10.562
+M2_FixedHVI+WaveSkip     |  60 | 24.3870 (-0.2422) | 0.92068 | 0.12309 | 407.10 | 59.3678 |  1.8751 | 10.805
+M3_FixedHVI+PhyHead      |  50 | 24.1906 (-0.4386) | 0.92152 | 0.12360 | 403.08 | 59.1977 |  1.8731 | 10.645
+M5_BA-HVI+PhyHead        |  70 | 24.1206 (-0.5086) | 0.91896 | 0.12509 | 452.60 | 59.0026 |  1.8738 | 10.674
+I1_BA-HVI_NoColorAnchor  |  70 | 24.5473 (-0.0819) | 0.92389 | 0.11819 | 385.54 | 59.7300 |  1.8761 | 10.831
+I2_BA-HVI_NoEnvelope     |  40 | 24.0659 (-0.5633) | 0.92099 | 0.12934 | 416.96 | 58.9653 |  1.8759 | 10.803
+I3_BA-HVI_NoHFGate       |  80 | 24.3883 (-0.2409) | 0.92028 | 0.11913 | 415.93 | 59.4126 |  1.8759 | 10.829
+I4_BA-HVI_StemOnly       |  60 | 24.4068 (-0.2224) | 0.92049 | 0.12108 | 405.71 | 59.4103 |  1.8750 | 10.825
+I1_A_NoEnvelope          |  40 | 24.0591 (-0.5701) | 0.92029 | 0.12737 | 419.89 | 58.9604 |  1.8759 | 10.803
+I1_B_NoPhyHead           |  60 | 24.2900 (-0.3392) | 0.91987 | 0.12160 | 409.17 | 59.2607 |  1.8757 | 10.834
+>>> /usr/bin/python3 /content/LAUD-UIE/laud_v3/train_v3.py --version v3.0-bghvi-stemonly --arm WA-Full --loss trio-lab --weighting fixed --domain UIEB --manifest-dir /content/LAUD-UIE/manifests_v3 --output /content/drive/MyDrive/LAUD-UIE/hvi_study/UIEB/I1_C_NoWaveSkip --epochs 150 --batch-size 4 --grad-accum 2 --eval-every 10 --seed 42 --amp --cudagraph --resume
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:207: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:222: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG16_Weights.IMAGENET1K_V1`. You can also use `weights=VGG16_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+[UIEB | WA-Full] params=1.875M, GFLOPs=10.8245, cg_lat=4.584ms | train=712, val=89, test=89
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:1072: UserWarning: The AccumulateGrad node's stream does not match the stream of the node that produced the incoming gradient. This may incur unnecessary synchronization and break CUDA graph capture if the AccumulateGrad node's stream is the default stream. This mismatch is caused by an AccumulateGrad node created prior to the current iteration being kept alive. This can happen if the autograd graph is still being kept alive by tensors such as the loss, or if you are using DDP, which will stash a reference to the node. To resolve the mismatch, delete all references to the autograd graph or ensure that DDP initialization is performed under the same stream as subsequent forwards. If the mismatch is intentional, you can use torch.autograd.graph.set_warn_on_accumulate_grad_stream_mismatch(False) to suppress this warning. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/input_buffer.cpp:310.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+E001 (8.8s) loss=0.1704
+E010 (8.7s) loss=0.0863 | VAL PSNR=22.5033 SSIM=0.89737 LPIPS=0.17573 MSE255=549.50
+E020 (8.7s) loss=0.0786 | VAL PSNR=23.1505 SSIM=0.90749 LPIPS=0.15540 MSE255=477.16
+E030 (8.7s) loss=0.0739 | VAL PSNR=23.4473 SSIM=0.91131 LPIPS=0.14437 MSE255=458.07
+E040 (8.7s) loss=0.0700 | VAL PSNR=23.5861 SSIM=0.91287 LPIPS=0.13552 MSE255=455.51
+E050 (8.7s) loss=0.0639 | VAL PSNR=23.6859 SSIM=0.91392 LPIPS=0.12987 MSE255=454.87
+E060 (8.7s) loss=0.0586 | VAL PSNR=23.4960 SSIM=0.91211 LPIPS=0.12896 MSE255=470.94
+E070 (8.7s) loss=0.0534 | VAL PSNR=23.3841 SSIM=0.91011 LPIPS=0.12918 MSE255=494.78
+E080 (8.7s) loss=0.0484 | VAL PSNR=23.2946 SSIM=0.90857 LPIPS=0.12912 MSE255=504.00
+E090 (8.7s) loss=0.0437 | VAL PSNR=23.3057 SSIM=0.90611 LPIPS=0.12992 MSE255=514.98
+E100 (8.7s) loss=0.0400 | VAL PSNR=23.2811 SSIM=0.90368 LPIPS=0.13109 MSE255=525.35
+E110 (8.7s) loss=0.0364 | VAL PSNR=23.2123 SSIM=0.90242 LPIPS=0.13155 MSE255=532.32
+E120 (8.7s) loss=0.0343 | VAL PSNR=23.1671 SSIM=0.90173 LPIPS=0.13196 MSE255=538.82
+E130 (8.7s) loss=0.0329 | VAL PSNR=23.0959 SSIM=0.90132 LPIPS=0.13217 MSE255=544.02
+E140 (8.7s) loss=0.0320 | VAL PSNR=23.0771 SSIM=0.90119 LPIPS=0.13222 MSE255=547.71
+E150 (8.7s) loss=0.0315 | VAL PSNR=23.0694 SSIM=0.90109 LPIPS=0.13224 MSE255=549.38
+DONE [UIEB | WA-Full] sel@E50 -> TEST PSNR=24.2232 SSIM=0.92079 LPIPS=0.12383 MSE255=416.86
+
+=== UIEB HVI Upgrade Comparative Summary ===
+Arm                      |  Ep |    PSNR (  dPSNR) |    SSIM |   LPIPS | MSE255 |   Score | ParamsM | GFLOPs
+----------------------------------------------------------------------------------------------------------------
+Baseline_v30_fixed4      |  60 | 24.6292 (+0.0000) | 0.92380 | 0.12041 | 388.89 | 59.7750 |  1.8727 | 10.647
+G1_StdHVI                |  50 | 24.0579 (-0.5713) | 0.92002 | 0.12652 | 422.30 | 58.9610 |  1.8727 | 10.647
+G3_BA-HVI                |  80 | 23.6658 (-0.9634) | 0.91330 | 0.12435 | 461.08 | 58.3325 |  1.8734 | 10.676
+G4_BA-HVI+WaveSkip       |  70 | 24.3963 (-0.2329) | 0.92091 | 0.12051 | 402.19 | 59.4249 |  1.8757 | 10.834
+G5_BA-HVI+Full-Lab       |  80 | 24.4377 (-0.1915) | 0.92240 | 0.11887 | 402.84 | 59.5507 |  1.8761 | 10.831
+G6_BA-HVI+Full-PHVI      |  70 | 24.2448 (-0.3844) | 0.92005 | 0.11899 | 408.48 | 59.2620 |  1.8761 | 10.831
+R2_FixedHVI+Full-Lab     |  50 | 24.0830 (-0.5462) | 0.91953 | 0.12563 | 419.32 | 58.9797 |  1.8755 | 10.802
+R2_SBA-HVI+Full-Lab      | 100 | 24.1586 (-0.4706) | 0.92096 | 0.12017 | 405.48 | 59.1942 |  1.8756 | 10.803
+R2_SBA-HVI+Full-SPHVI    |  50 | 24.1802 (-0.4490) | 0.92054 | 0.12717 | 391.68 | 59.0941 |  1.8756 | 10.803
+R2_SBA-HVI-Only          |  50 | 24.1666 (-0.4626) | 0.92224 | 0.12607 | 411.16 | 59.1651 |  1.8729 | 10.648
+R3_Control_v30_A100      |  80 | 24.2579 (-0.3713) | 0.91810 | 0.11999 | 420.26 | 59.1822 |  1.8727 | 10.647
+R3_BA2-HVI+Full-Lab      |  90 | 24.0667 (-0.5625) | 0.92030 | 0.12029 | 425.32 | 59.0745 |  1.8761 | 10.831
+R3_BA2-HVI+LCA-Lab       |  70 | 24.4307 (-0.1985) | 0.92221 | 0.11832 | 413.43 | 59.5442 |  2.0442 | 11.492
+R3_BA2-HVI+LCA-LabSPHVI  |  50 | 24.2064 (-0.4228) | 0.92268 | 0.12178 | 405.31 | 59.2869 |  2.0442 | 11.492
+R3_BA-HVI+LCA-Lab        |  50 | 24.2120 (-0.4172) | 0.92207 | 0.12161 | 406.48 | 59.2705 |  2.0442 | 11.492
+M0_NoHVI                 |  50 | 24.3571 (-0.2721) | 0.92095 | 0.12422 | 413.61 | 59.3318 |  1.8721 | 10.562
+M2_FixedHVI+WaveSkip     |  60 | 24.3870 (-0.2422) | 0.92068 | 0.12309 | 407.10 | 59.3678 |  1.8751 | 10.805
+M3_FixedHVI+PhyHead      |  50 | 24.1906 (-0.4386) | 0.92152 | 0.12360 | 403.08 | 59.1977 |  1.8731 | 10.645
+M5_BA-HVI+PhyHead        |  70 | 24.1206 (-0.5086) | 0.91896 | 0.12509 | 452.60 | 59.0026 |  1.8738 | 10.674
+I1_BA-HVI_NoColorAnchor  |  70 | 24.5473 (-0.0819) | 0.92389 | 0.11819 | 385.54 | 59.7300 |  1.8761 | 10.831
+I2_BA-HVI_NoEnvelope     |  40 | 24.0659 (-0.5633) | 0.92099 | 0.12934 | 416.96 | 58.9653 |  1.8759 | 10.803
+I3_BA-HVI_NoHFGate       |  80 | 24.3883 (-0.2409) | 0.92028 | 0.11913 | 415.93 | 59.4126 |  1.8759 | 10.829
+I4_BA-HVI_StemOnly       |  60 | 24.4068 (-0.2224) | 0.92049 | 0.12108 | 405.71 | 59.4103 |  1.8750 | 10.825
+I1_A_NoEnvelope          |  40 | 24.0591 (-0.5701) | 0.92029 | 0.12737 | 419.89 | 58.9604 |  1.8759 | 10.803
+I1_B_NoPhyHead           |  60 | 24.2900 (-0.3392) | 0.91987 | 0.12160 | 409.17 | 59.2607 |  1.8757 | 10.834
+I1_C_NoWaveSkip          |  50 | 24.2232 (-0.4060) | 0.92079 | 0.12383 | 416.86 | 59.1972 |  1.8750 | 10.825
+>>> /usr/bin/python3 /content/LAUD-UIE/laud_v3/train_v3.py --version v3.0-bghvi-nohf --arm WA-Full --loss trio-lab --weighting fixed --domain UIEB --manifest-dir /content/LAUD-UIE/manifests_v3 --output /content/drive/MyDrive/LAUD-UIE/hvi_study/UIEB/I1_D_NoHFGate --epochs 150 --batch-size 4 --grad-accum 2 --eval-every 10 --seed 42 --amp --cudagraph --resume
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:207: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:222: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG16_Weights.IMAGENET1K_V1`. You can also use `weights=VGG16_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+[UIEB | WA-Full] params=1.8759M, GFLOPs=10.8289, cg_lat=4.425ms | train=712, val=89, test=89
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:1072: UserWarning: The AccumulateGrad node's stream does not match the stream of the node that produced the incoming gradient. This may incur unnecessary synchronization and break CUDA graph capture if the AccumulateGrad node's stream is the default stream. This mismatch is caused by an AccumulateGrad node created prior to the current iteration being kept alive. This can happen if the autograd graph is still being kept alive by tensors such as the loss, or if you are using DDP, which will stash a reference to the node. To resolve the mismatch, delete all references to the autograd graph or ensure that DDP initialization is performed under the same stream as subsequent forwards. If the mismatch is intentional, you can use torch.autograd.graph.set_warn_on_accumulate_grad_stream_mismatch(False) to suppress this warning. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/input_buffer.cpp:310.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+E001 (8.8s) loss=0.1704
+E010 (8.7s) loss=0.0848 | VAL PSNR=22.4606 SSIM=0.89755 LPIPS=0.17800 MSE255=571.03
+E020 (8.7s) loss=0.0761 | VAL PSNR=23.2039 SSIM=0.90812 LPIPS=0.15262 MSE255=483.10
+E030 (8.7s) loss=0.0722 | VAL PSNR=23.4700 SSIM=0.91036 LPIPS=0.13943 MSE255=461.39
+E040 (8.8s) loss=0.0689 | VAL PSNR=23.6694 SSIM=0.91207 LPIPS=0.13069 MSE255=452.35
+E050 (8.8s) loss=0.0658 | VAL PSNR=23.7451 SSIM=0.91179 LPIPS=0.12665 MSE255=454.06
+E060 (8.8s) loss=0.0614 | VAL PSNR=23.8229 SSIM=0.91228 LPIPS=0.12463 MSE255=451.81
+E070 (8.7s) loss=0.0576 | VAL PSNR=23.6903 SSIM=0.91142 LPIPS=0.12386 MSE255=466.56
+E080 (8.7s) loss=0.0523 | VAL PSNR=23.5928 SSIM=0.91029 LPIPS=0.12342 MSE255=473.27
+E090 (8.7s) loss=0.0472 | VAL PSNR=23.5876 SSIM=0.90997 LPIPS=0.12379 MSE255=483.64
+E100 (8.7s) loss=0.0436 | VAL PSNR=23.6149 SSIM=0.90933 LPIPS=0.12380 MSE255=484.12
+E110 (8.7s) loss=0.0401 | VAL PSNR=23.5504 SSIM=0.90865 LPIPS=0.12409 MSE255=485.91
+E120 (8.7s) loss=0.0375 | VAL PSNR=23.5105 SSIM=0.90803 LPIPS=0.12447 MSE255=488.88
+E130 (8.7s) loss=0.0355 | VAL PSNR=23.4111 SSIM=0.90671 LPIPS=0.12467 MSE255=493.51
+E140 (8.8s) loss=0.0345 | VAL PSNR=23.3198 SSIM=0.90562 LPIPS=0.12504 MSE255=500.10
+E150 (8.8s) loss=0.0340 | VAL PSNR=23.2704 SSIM=0.90494 LPIPS=0.12527 MSE255=504.35
+DONE [UIEB | WA-Full] sel@E60 -> TEST PSNR=24.5696 SSIM=0.92353 LPIPS=0.11897 MSE255=398.14
+
+=== UIEB HVI Upgrade Comparative Summary ===
+Arm                      |  Ep |    PSNR (  dPSNR) |    SSIM |   LPIPS | MSE255 |   Score | ParamsM | GFLOPs
+----------------------------------------------------------------------------------------------------------------
+Baseline_v30_fixed4      |  60 | 24.6292 (+0.0000) | 0.92380 | 0.12041 | 388.89 | 59.7750 |  1.8727 | 10.647
+G1_StdHVI                |  50 | 24.0579 (-0.5713) | 0.92002 | 0.12652 | 422.30 | 58.9610 |  1.8727 | 10.647
+G3_BA-HVI                |  80 | 23.6658 (-0.9634) | 0.91330 | 0.12435 | 461.08 | 58.3325 |  1.8734 | 10.676
+G4_BA-HVI+WaveSkip       |  70 | 24.3963 (-0.2329) | 0.92091 | 0.12051 | 402.19 | 59.4249 |  1.8757 | 10.834
+G5_BA-HVI+Full-Lab       |  80 | 24.4377 (-0.1915) | 0.92240 | 0.11887 | 402.84 | 59.5507 |  1.8761 | 10.831
+G6_BA-HVI+Full-PHVI      |  70 | 24.2448 (-0.3844) | 0.92005 | 0.11899 | 408.48 | 59.2620 |  1.8761 | 10.831
+R2_FixedHVI+Full-Lab     |  50 | 24.0830 (-0.5462) | 0.91953 | 0.12563 | 419.32 | 58.9797 |  1.8755 | 10.802
+R2_SBA-HVI+Full-Lab      | 100 | 24.1586 (-0.4706) | 0.92096 | 0.12017 | 405.48 | 59.1942 |  1.8756 | 10.803
+R2_SBA-HVI+Full-SPHVI    |  50 | 24.1802 (-0.4490) | 0.92054 | 0.12717 | 391.68 | 59.0941 |  1.8756 | 10.803
+R2_SBA-HVI-Only          |  50 | 24.1666 (-0.4626) | 0.92224 | 0.12607 | 411.16 | 59.1651 |  1.8729 | 10.648
+R3_Control_v30_A100      |  80 | 24.2579 (-0.3713) | 0.91810 | 0.11999 | 420.26 | 59.1822 |  1.8727 | 10.647
+R3_BA2-HVI+Full-Lab      |  90 | 24.0667 (-0.5625) | 0.92030 | 0.12029 | 425.32 | 59.0745 |  1.8761 | 10.831
+R3_BA2-HVI+LCA-Lab       |  70 | 24.4307 (-0.1985) | 0.92221 | 0.11832 | 413.43 | 59.5442 |  2.0442 | 11.492
+R3_BA2-HVI+LCA-LabSPHVI  |  50 | 24.2064 (-0.4228) | 0.92268 | 0.12178 | 405.31 | 59.2869 |  2.0442 | 11.492
+R3_BA-HVI+LCA-Lab        |  50 | 24.2120 (-0.4172) | 0.92207 | 0.12161 | 406.48 | 59.2705 |  2.0442 | 11.492
+M0_NoHVI                 |  50 | 24.3571 (-0.2721) | 0.92095 | 0.12422 | 413.61 | 59.3318 |  1.8721 | 10.562
+M2_FixedHVI+WaveSkip     |  60 | 24.3870 (-0.2422) | 0.92068 | 0.12309 | 407.10 | 59.3678 |  1.8751 | 10.805
+M3_FixedHVI+PhyHead      |  50 | 24.1906 (-0.4386) | 0.92152 | 0.12360 | 403.08 | 59.1977 |  1.8731 | 10.645
+M5_BA-HVI+PhyHead        |  70 | 24.1206 (-0.5086) | 0.91896 | 0.12509 | 452.60 | 59.0026 |  1.8738 | 10.674
+I1_BA-HVI_NoColorAnchor  |  70 | 24.5473 (-0.0819) | 0.92389 | 0.11819 | 385.54 | 59.7300 |  1.8761 | 10.831
+I2_BA-HVI_NoEnvelope     |  40 | 24.0659 (-0.5633) | 0.92099 | 0.12934 | 416.96 | 58.9653 |  1.8759 | 10.803
+I3_BA-HVI_NoHFGate       |  80 | 24.3883 (-0.2409) | 0.92028 | 0.11913 | 415.93 | 59.4126 |  1.8759 | 10.829
+I4_BA-HVI_StemOnly       |  60 | 24.4068 (-0.2224) | 0.92049 | 0.12108 | 405.71 | 59.4103 |  1.8750 | 10.825
+I1_A_NoEnvelope          |  40 | 24.0591 (-0.5701) | 0.92029 | 0.12737 | 419.89 | 58.9604 |  1.8759 | 10.803
+I1_B_NoPhyHead           |  60 | 24.2900 (-0.3392) | 0.91987 | 0.12160 | 409.17 | 59.2607 |  1.8757 | 10.834
+I1_C_NoWaveSkip          |  50 | 24.2232 (-0.4060) | 0.92079 | 0.12383 | 416.86 | 59.1972 |  1.8750 | 10.825
+I1_D_NoHFGate            |  60 | 24.5696 (-0.0596) | 0.92353 | 0.11897 | 398.14 | 59.7263 |  1.8759 | 10.829
+SKIP [UIEB | I1_A_NoEnvelope] already COMPLETE
+
+=== UIEB HVI Upgrade Comparative Summary ===
+Arm                      |  Ep |    PSNR (  dPSNR) |    SSIM |   LPIPS | MSE255 |   Score | ParamsM | GFLOPs
+----------------------------------------------------------------------------------------------------------------
+Baseline_v30_fixed4      |  60 | 24.6292 (+0.0000) | 0.92380 | 0.12041 | 388.89 | 59.7750 |  1.8727 | 10.647
+G1_StdHVI                |  50 | 24.0579 (-0.5713) | 0.92002 | 0.12652 | 422.30 | 58.9610 |  1.8727 | 10.647
+G3_BA-HVI                |  80 | 23.6658 (-0.9634) | 0.91330 | 0.12435 | 461.08 | 58.3325 |  1.8734 | 10.676
+G4_BA-HVI+WaveSkip       |  70 | 24.3963 (-0.2329) | 0.92091 | 0.12051 | 402.19 | 59.4249 |  1.8757 | 10.834
+G5_BA-HVI+Full-Lab       |  80 | 24.4377 (-0.1915) | 0.92240 | 0.11887 | 402.84 | 59.5507 |  1.8761 | 10.831
+G6_BA-HVI+Full-PHVI      |  70 | 24.2448 (-0.3844) | 0.92005 | 0.11899 | 408.48 | 59.2620 |  1.8761 | 10.831
+R2_FixedHVI+Full-Lab     |  50 | 24.0830 (-0.5462) | 0.91953 | 0.12563 | 419.32 | 58.9797 |  1.8755 | 10.802
+R2_SBA-HVI+Full-Lab      | 100 | 24.1586 (-0.4706) | 0.92096 | 0.12017 | 405.48 | 59.1942 |  1.8756 | 10.803
+R2_SBA-HVI+Full-SPHVI    |  50 | 24.1802 (-0.4490) | 0.92054 | 0.12717 | 391.68 | 59.0941 |  1.8756 | 10.803
+R2_SBA-HVI-Only          |  50 | 24.1666 (-0.4626) | 0.92224 | 0.12607 | 411.16 | 59.1651 |  1.8729 | 10.648
+R3_Control_v30_A100      |  80 | 24.2579 (-0.3713) | 0.91810 | 0.11999 | 420.26 | 59.1822 |  1.8727 | 10.647
+R3_BA2-HVI+Full-Lab      |  90 | 24.0667 (-0.5625) | 0.92030 | 0.12029 | 425.32 | 59.0745 |  1.8761 | 10.831
+R3_BA2-HVI+LCA-Lab       |  70 | 24.4307 (-0.1985) | 0.92221 | 0.11832 | 413.43 | 59.5442 |  2.0442 | 11.492
+R3_BA2-HVI+LCA-LabSPHVI  |  50 | 24.2064 (-0.4228) | 0.92268 | 0.12178 | 405.31 | 59.2869 |  2.0442 | 11.492
+R3_BA-HVI+LCA-Lab        |  50 | 24.2120 (-0.4172) | 0.92207 | 0.12161 | 406.48 | 59.2705 |  2.0442 | 11.492
+M0_NoHVI                 |  50 | 24.3571 (-0.2721) | 0.92095 | 0.12422 | 413.61 | 59.3318 |  1.8721 | 10.562
+M2_FixedHVI+WaveSkip     |  60 | 24.3870 (-0.2422) | 0.92068 | 0.12309 | 407.10 | 59.3678 |  1.8751 | 10.805
+M3_FixedHVI+PhyHead      |  50 | 24.1906 (-0.4386) | 0.92152 | 0.12360 | 403.08 | 59.1977 |  1.8731 | 10.645
+M5_BA-HVI+PhyHead        |  70 | 24.1206 (-0.5086) | 0.91896 | 0.12509 | 452.60 | 59.0026 |  1.8738 | 10.674
+I1_BA-HVI_NoColorAnchor  |  70 | 24.5473 (-0.0819) | 0.92389 | 0.11819 | 385.54 | 59.7300 |  1.8761 | 10.831
+I2_BA-HVI_NoEnvelope     |  40 | 24.0659 (-0.5633) | 0.92099 | 0.12934 | 416.96 | 58.9653 |  1.8759 | 10.803
+I3_BA-HVI_NoHFGate       |  80 | 24.3883 (-0.2409) | 0.92028 | 0.11913 | 415.93 | 59.4126 |  1.8759 | 10.829
+I4_BA-HVI_StemOnly       |  60 | 24.4068 (-0.2224) | 0.92049 | 0.12108 | 405.71 | 59.4103 |  1.8750 | 10.825
+I1_A_NoEnvelope          |  40 | 24.0591 (-0.5701) | 0.92029 | 0.12737 | 419.89 | 58.9604 |  1.8759 | 10.803
+I1_B_NoPhyHead           |  60 | 24.2900 (-0.3392) | 0.91987 | 0.12160 | 409.17 | 59.2607 |  1.8757 | 10.834
+I1_C_NoWaveSkip          |  50 | 24.2232 (-0.4060) | 0.92079 | 0.12383 | 416.86 | 59.1972 |  1.8750 | 10.825
+I1_D_NoHFGate            |  60 | 24.5696 (-0.0596) | 0.92353 | 0.11897 | 398.14 | 59.7263 |  1.8759 | 10.829
+SKIP [UIEB | I1_B_NoPhyHead] already COMPLETE
+
+=== UIEB HVI Upgrade Comparative Summary ===
+Arm                      |  Ep |    PSNR (  dPSNR) |    SSIM |   LPIPS | MSE255 |   Score | ParamsM | GFLOPs
+----------------------------------------------------------------------------------------------------------------
+Baseline_v30_fixed4      |  60 | 24.6292 (+0.0000) | 0.92380 | 0.12041 | 388.89 | 59.7750 |  1.8727 | 10.647
+G1_StdHVI                |  50 | 24.0579 (-0.5713) | 0.92002 | 0.12652 | 422.30 | 58.9610 |  1.8727 | 10.647
+G3_BA-HVI                |  80 | 23.6658 (-0.9634) | 0.91330 | 0.12435 | 461.08 | 58.3325 |  1.8734 | 10.676
+G4_BA-HVI+WaveSkip       |  70 | 24.3963 (-0.2329) | 0.92091 | 0.12051 | 402.19 | 59.4249 |  1.8757 | 10.834
+G5_BA-HVI+Full-Lab       |  80 | 24.4377 (-0.1915) | 0.92240 | 0.11887 | 402.84 | 59.5507 |  1.8761 | 10.831
+G6_BA-HVI+Full-PHVI      |  70 | 24.2448 (-0.3844) | 0.92005 | 0.11899 | 408.48 | 59.2620 |  1.8761 | 10.831
+R2_FixedHVI+Full-Lab     |  50 | 24.0830 (-0.5462) | 0.91953 | 0.12563 | 419.32 | 58.9797 |  1.8755 | 10.802
+R2_SBA-HVI+Full-Lab      | 100 | 24.1586 (-0.4706) | 0.92096 | 0.12017 | 405.48 | 59.1942 |  1.8756 | 10.803
+R2_SBA-HVI+Full-SPHVI    |  50 | 24.1802 (-0.4490) | 0.92054 | 0.12717 | 391.68 | 59.0941 |  1.8756 | 10.803
+R2_SBA-HVI-Only          |  50 | 24.1666 (-0.4626) | 0.92224 | 0.12607 | 411.16 | 59.1651 |  1.8729 | 10.648
+R3_Control_v30_A100      |  80 | 24.2579 (-0.3713) | 0.91810 | 0.11999 | 420.26 | 59.1822 |  1.8727 | 10.647
+R3_BA2-HVI+Full-Lab      |  90 | 24.0667 (-0.5625) | 0.92030 | 0.12029 | 425.32 | 59.0745 |  1.8761 | 10.831
+R3_BA2-HVI+LCA-Lab       |  70 | 24.4307 (-0.1985) | 0.92221 | 0.11832 | 413.43 | 59.5442 |  2.0442 | 11.492
+R3_BA2-HVI+LCA-LabSPHVI  |  50 | 24.2064 (-0.4228) | 0.92268 | 0.12178 | 405.31 | 59.2869 |  2.0442 | 11.492
+R3_BA-HVI+LCA-Lab        |  50 | 24.2120 (-0.4172) | 0.92207 | 0.12161 | 406.48 | 59.2705 |  2.0442 | 11.492
+M0_NoHVI                 |  50 | 24.3571 (-0.2721) | 0.92095 | 0.12422 | 413.61 | 59.3318 |  1.8721 | 10.562
+M2_FixedHVI+WaveSkip     |  60 | 24.3870 (-0.2422) | 0.92068 | 0.12309 | 407.10 | 59.3678 |  1.8751 | 10.805
+M3_FixedHVI+PhyHead      |  50 | 24.1906 (-0.4386) | 0.92152 | 0.12360 | 403.08 | 59.1977 |  1.8731 | 10.645
+M5_BA-HVI+PhyHead        |  70 | 24.1206 (-0.5086) | 0.91896 | 0.12509 | 452.60 | 59.0026 |  1.8738 | 10.674
+I1_BA-HVI_NoColorAnchor  |  70 | 24.5473 (-0.0819) | 0.92389 | 0.11819 | 385.54 | 59.7300 |  1.8761 | 10.831
+I2_BA-HVI_NoEnvelope     |  40 | 24.0659 (-0.5633) | 0.92099 | 0.12934 | 416.96 | 58.9653 |  1.8759 | 10.803
+I3_BA-HVI_NoHFGate       |  80 | 24.3883 (-0.2409) | 0.92028 | 0.11913 | 415.93 | 59.4126 |  1.8759 | 10.829
+I4_BA-HVI_StemOnly       |  60 | 24.4068 (-0.2224) | 0.92049 | 0.12108 | 405.71 | 59.4103 |  1.8750 | 10.825
+I1_A_NoEnvelope          |  40 | 24.0591 (-0.5701) | 0.92029 | 0.12737 | 419.89 | 58.9604 |  1.8759 | 10.803
+I1_B_NoPhyHead           |  60 | 24.2900 (-0.3392) | 0.91987 | 0.12160 | 409.17 | 59.2607 |  1.8757 | 10.834
+I1_C_NoWaveSkip          |  50 | 24.2232 (-0.4060) | 0.92079 | 0.12383 | 416.86 | 59.1972 |  1.8750 | 10.825
+I1_D_NoHFGate            |  60 | 24.5696 (-0.0596) | 0.92353 | 0.11897 | 398.14 | 59.7263 |  1.8759 | 10.829
+SKIP [UIEB | I1_C_NoWaveSkip] already COMPLETE
+
+=== UIEB HVI Upgrade Comparative Summary ===
+Arm                      |  Ep |    PSNR (  dPSNR) |    SSIM |   LPIPS | MSE255 |   Score | ParamsM | GFLOPs
+----------------------------------------------------------------------------------------------------------------
+Baseline_v30_fixed4      |  60 | 24.6292 (+0.0000) | 0.92380 | 0.12041 | 388.89 | 59.7750 |  1.8727 | 10.647
+G1_StdHVI                |  50 | 24.0579 (-0.5713) | 0.92002 | 0.12652 | 422.30 | 58.9610 |  1.8727 | 10.647
+G3_BA-HVI                |  80 | 23.6658 (-0.9634) | 0.91330 | 0.12435 | 461.08 | 58.3325 |  1.8734 | 10.676
+G4_BA-HVI+WaveSkip       |  70 | 24.3963 (-0.2329) | 0.92091 | 0.12051 | 402.19 | 59.4249 |  1.8757 | 10.834
+G5_BA-HVI+Full-Lab       |  80 | 24.4377 (-0.1915) | 0.92240 | 0.11887 | 402.84 | 59.5507 |  1.8761 | 10.831
+G6_BA-HVI+Full-PHVI      |  70 | 24.2448 (-0.3844) | 0.92005 | 0.11899 | 408.48 | 59.2620 |  1.8761 | 10.831
+R2_FixedHVI+Full-Lab     |  50 | 24.0830 (-0.5462) | 0.91953 | 0.12563 | 419.32 | 58.9797 |  1.8755 | 10.802
+R2_SBA-HVI+Full-Lab      | 100 | 24.1586 (-0.4706) | 0.92096 | 0.12017 | 405.48 | 59.1942 |  1.8756 | 10.803
+R2_SBA-HVI+Full-SPHVI    |  50 | 24.1802 (-0.4490) | 0.92054 | 0.12717 | 391.68 | 59.0941 |  1.8756 | 10.803
+R2_SBA-HVI-Only          |  50 | 24.1666 (-0.4626) | 0.92224 | 0.12607 | 411.16 | 59.1651 |  1.8729 | 10.648
+R3_Control_v30_A100      |  80 | 24.2579 (-0.3713) | 0.91810 | 0.11999 | 420.26 | 59.1822 |  1.8727 | 10.647
+R3_BA2-HVI+Full-Lab      |  90 | 24.0667 (-0.5625) | 0.92030 | 0.12029 | 425.32 | 59.0745 |  1.8761 | 10.831
+R3_BA2-HVI+LCA-Lab       |  70 | 24.4307 (-0.1985) | 0.92221 | 0.11832 | 413.43 | 59.5442 |  2.0442 | 11.492
+R3_BA2-HVI+LCA-LabSPHVI  |  50 | 24.2064 (-0.4228) | 0.92268 | 0.12178 | 405.31 | 59.2869 |  2.0442 | 11.492
+R3_BA-HVI+LCA-Lab        |  50 | 24.2120 (-0.4172) | 0.92207 | 0.12161 | 406.48 | 59.2705 |  2.0442 | 11.492
+M0_NoHVI                 |  50 | 24.3571 (-0.2721) | 0.92095 | 0.12422 | 413.61 | 59.3318 |  1.8721 | 10.562
+M2_FixedHVI+WaveSkip     |  60 | 24.3870 (-0.2422) | 0.92068 | 0.12309 | 407.10 | 59.3678 |  1.8751 | 10.805
+M3_FixedHVI+PhyHead      |  50 | 24.1906 (-0.4386) | 0.92152 | 0.12360 | 403.08 | 59.1977 |  1.8731 | 10.645
+M5_BA-HVI+PhyHead        |  70 | 24.1206 (-0.5086) | 0.91896 | 0.12509 | 452.60 | 59.0026 |  1.8738 | 10.674
+I1_BA-HVI_NoColorAnchor  |  70 | 24.5473 (-0.0819) | 0.92389 | 0.11819 | 385.54 | 59.7300 |  1.8761 | 10.831
+I2_BA-HVI_NoEnvelope     |  40 | 24.0659 (-0.5633) | 0.92099 | 0.12934 | 416.96 | 58.9653 |  1.8759 | 10.803
+I3_BA-HVI_NoHFGate       |  80 | 24.3883 (-0.2409) | 0.92028 | 0.11913 | 415.93 | 59.4126 |  1.8759 | 10.829
+I4_BA-HVI_StemOnly       |  60 | 24.4068 (-0.2224) | 0.92049 | 0.12108 | 405.71 | 59.4103 |  1.8750 | 10.825
+I1_A_NoEnvelope          |  40 | 24.0591 (-0.5701) | 0.92029 | 0.12737 | 419.89 | 58.9604 |  1.8759 | 10.803
+I1_B_NoPhyHead           |  60 | 24.2900 (-0.3392) | 0.91987 | 0.12160 | 409.17 | 59.2607 |  1.8757 | 10.834
+I1_C_NoWaveSkip          |  50 | 24.2232 (-0.4060) | 0.92079 | 0.12383 | 416.86 | 59.1972 |  1.8750 | 10.825
+I1_D_NoHFGate            |  60 | 24.5696 (-0.0596) | 0.92353 | 0.11897 | 398.14 | 59.7263 |  1.8759 | 10.829
+SKIP [UIEB | I1_D_NoHFGate] already COMPLETE
+
+=== UIEB HVI Upgrade Comparative Summary ===
+Arm                      |  Ep |    PSNR (  dPSNR) |    SSIM |   LPIPS | MSE255 |   Score | ParamsM | GFLOPs
+----------------------------------------------------------------------------------------------------------------
+Baseline_v30_fixed4      |  60 | 24.6292 (+0.0000) | 0.92380 | 0.12041 | 388.89 | 59.7750 |  1.8727 | 10.647
+G1_StdHVI                |  50 | 24.0579 (-0.5713) | 0.92002 | 0.12652 | 422.30 | 58.9610 |  1.8727 | 10.647
+G3_BA-HVI                |  80 | 23.6658 (-0.9634) | 0.91330 | 0.12435 | 461.08 | 58.3325 |  1.8734 | 10.676
+G4_BA-HVI+WaveSkip       |  70 | 24.3963 (-0.2329) | 0.92091 | 0.12051 | 402.19 | 59.4249 |  1.8757 | 10.834
+G5_BA-HVI+Full-Lab       |  80 | 24.4377 (-0.1915) | 0.92240 | 0.11887 | 402.84 | 59.5507 |  1.8761 | 10.831
+G6_BA-HVI+Full-PHVI      |  70 | 24.2448 (-0.3844) | 0.92005 | 0.11899 | 408.48 | 59.2620 |  1.8761 | 10.831
+R2_FixedHVI+Full-Lab     |  50 | 24.0830 (-0.5462) | 0.91953 | 0.12563 | 419.32 | 58.9797 |  1.8755 | 10.802
+R2_SBA-HVI+Full-Lab      | 100 | 24.1586 (-0.4706) | 0.92096 | 0.12017 | 405.48 | 59.1942 |  1.8756 | 10.803
+R2_SBA-HVI+Full-SPHVI    |  50 | 24.1802 (-0.4490) | 0.92054 | 0.12717 | 391.68 | 59.0941 |  1.8756 | 10.803
+R2_SBA-HVI-Only          |  50 | 24.1666 (-0.4626) | 0.92224 | 0.12607 | 411.16 | 59.1651 |  1.8729 | 10.648
+R3_Control_v30_A100      |  80 | 24.2579 (-0.3713) | 0.91810 | 0.11999 | 420.26 | 59.1822 |  1.8727 | 10.647
+R3_BA2-HVI+Full-Lab      |  90 | 24.0667 (-0.5625) | 0.92030 | 0.12029 | 425.32 | 59.0745 |  1.8761 | 10.831
+R3_BA2-HVI+LCA-Lab       |  70 | 24.4307 (-0.1985) | 0.92221 | 0.11832 | 413.43 | 59.5442 |  2.0442 | 11.492
+R3_BA2-HVI+LCA-LabSPHVI  |  50 | 24.2064 (-0.4228) | 0.92268 | 0.12178 | 405.31 | 59.2869 |  2.0442 | 11.492
+R3_BA-HVI+LCA-Lab        |  50 | 24.2120 (-0.4172) | 0.92207 | 0.12161 | 406.48 | 59.2705 |  2.0442 | 11.492
+M0_NoHVI                 |  50 | 24.3571 (-0.2721) | 0.92095 | 0.12422 | 413.61 | 59.3318 |  1.8721 | 10.562
+M2_FixedHVI+WaveSkip     |  60 | 24.3870 (-0.2422) | 0.92068 | 0.12309 | 407.10 | 59.3678 |  1.8751 | 10.805
+M3_FixedHVI+PhyHead      |  50 | 24.1906 (-0.4386) | 0.92152 | 0.12360 | 403.08 | 59.1977 |  1.8731 | 10.645
+M5_BA-HVI+PhyHead        |  70 | 24.1206 (-0.5086) | 0.91896 | 0.12509 | 452.60 | 59.0026 |  1.8738 | 10.674
+I1_BA-HVI_NoColorAnchor  |  70 | 24.5473 (-0.0819) | 0.92389 | 0.11819 | 385.54 | 59.7300 |  1.8761 | 10.831
+I2_BA-HVI_NoEnvelope     |  40 | 24.0659 (-0.5633) | 0.92099 | 0.12934 | 416.96 | 58.9653 |  1.8759 | 10.803
+I3_BA-HVI_NoHFGate       |  80 | 24.3883 (-0.2409) | 0.92028 | 0.11913 | 415.93 | 59.4126 |  1.8759 | 10.829
+I4_BA-HVI_StemOnly       |  60 | 24.4068 (-0.2224) | 0.92049 | 0.12108 | 405.71 | 59.4103 |  1.8750 | 10.825
+I1_A_NoEnvelope          |  40 | 24.0591 (-0.5701) | 0.92029 | 0.12737 | 419.89 | 58.9604 |  1.8759 | 10.803
+I1_B_NoPhyHead           |  60 | 24.2900 (-0.3392) | 0.91987 | 0.12160 | 409.17 | 59.2607 |  1.8757 | 10.834
+I1_C_NoWaveSkip          |  50 | 24.2232 (-0.4060) | 0.92079 | 0.12383 | 416.86 | 59.1972 |  1.8750 | 10.825
+I1_D_NoHFGate            |  60 | 24.5696 (-0.0596) | 0.92353 | 0.11897 | 398.14 | 59.7263 |  1.8759 | 10.829

@@ -22,3 +22,7 @@ I1_BA-HVI_NoColorAnchor,v3.0-bahvi-full-noanchor,trio-lab,G5 Ablation I1: Fix co
 I2_BA-HVI_NoEnvelope,v3.0-bahvi-full-noenv,trio-lab,"G5 Ablation I2: Fix dual envelope alpha=1, beta=1",40,24.0659,0.92099,0.12934,416.96,58.9653,-0.5633,-0.00281,0.00893,1.8759,10.8027,4.477
 I3_BA-HVI_NoHFGate,v3.0-bahvi-full-nohf,trio-lab,"G5 Ablation I3: Disable HF gate, keep LL HVI guidance",80,24.3883,0.92028,0.11913,415.93,59.4126,-0.2409,-0.00352,-0.00128,1.8759,10.8289,4.624
 I4_BA-HVI_StemOnly,v3.0-bahvi-full-stemonly,trio-lab,"G5 Ablation I4: Disable LL+HF HVI skip guidance, keep GatedStem",60,24.4068,0.92049,0.12108,405.71,59.4103,-0.2224,-0.00331,0.00067,1.875,10.8245,4.518
+I1_A_NoEnvelope,v3.0-bghvi-noenv,trio-lab,"I1 (BG-HVI) LOO Ablation A: Disable dual envelope (alpha=1, beta=1)",40,24.0591,0.92029,0.12737,419.89,58.9604,-0.5701,-0.00351,0.00696,1.8759,10.8027,4.617
+I1_B_NoPhyHead,v3.0-bghvi-nophy,trio-lab,I1 (BG-HVI) LOO Ablation B: Disable BG-HVI PhyRefHead,60,24.29,0.91987,0.1216,409.17,59.2607,-0.3392,-0.00393,0.00119,1.8757,10.8335,4.686
+I1_C_NoWaveSkip,v3.0-bghvi-stemonly,trio-lab,I1 (BG-HVI) LOO Ablation C: Disable HVI-WaveSkip (keep GatedStem),50,24.2232,0.92079,0.12383,416.86,59.1972,-0.406,-0.00301,0.00342,1.875,10.8245,4.584
+I1_D_NoHFGate,v3.0-bghvi-nohf,trio-lab,I1 (BG-HVI) LOO Ablation D: Disable HF gate (keep LL HVI guidance),60,24.5696,0.92353,0.11897,398.14,59.7263,-0.0596,-0.00027,-0.00144,1.8759,10.8289,4.425
