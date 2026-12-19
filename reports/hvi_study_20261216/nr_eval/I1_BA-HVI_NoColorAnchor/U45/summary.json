@@ -1,0 +1,51 @@
+{
+  "domain": "U45",
+  "arm": "WA-Full",
+  "selected_epoch": 70,
+  "source_domain": "UIEB",
+  "n": 45,
+  "input_metrics": {
+    "UIQM": 35.20158548495228,
+    "UCIQE": 0.36431914126825593,
+    "NIQE": 4.4752975183000725,
+    "MUSIQ": 45.64483138190376,
+    "Entropy": 6.754971057389088
+  },
+  "metrics": {
+    "UIQM": 42.64246998169948,
+    "UCIQE": 0.42288724021166524,
+    "NIQE": 4.271245570084864,
+    "MUSIQ": 47.48130840725369,
+    "Entropy": 7.571952166067932
+  },
+  "delta": {
+    "UIQM": 7.440884496747195,
+    "UCIQE": 0.05856809894340931,
+    "NIQE": -0.20405194821520833,
+    "MUSIQ": 1.8364770253499358,
+    "Entropy": 0.8169811086788439
+  },
+  "efficiency": {
+    "params": 1876131,
+    "params_M": 1.8761,
+    "gflops_256": 10.831,
+    "latency_ms_fp32_b1": 19.021,
+    "cudagraph_ms_fp32_b1": 7.182,
+    "peak_vram_MB_b1": 99.54
+  },
+  "checkpoint_sha256": "20767f5c28fe3b2c90026a03b90c14e528c477a9f85c7422664ca251331d93a9",
+  "manifest_sha256": "b2bf6137423cec11c4e3a84efd5c07bf4d7a477be08afe8a49d8e2836106dd33",
+  "precision": "FP32",
+  "batch_size": 1,
+  "metric_files": {
+    "niqe": [
+      "niqe_modelparameters.mat",
+      "fa2aa4d12dd9595c3fb6bf8b4e1a15c79d5d1469238d0901c88dead195be578d"
+    ],
+    "musiq": [
+      "musiq_koniq_ckpt-e95806b9.pth",
+      "e95806b9eae5f3814c410f574ba8e552362bd5bc63d758ed5b97860f5d6185aa"
+    ]
+  },
+  "protocol_note": "FP32 256x256 PIL bilinear, pre-PNG RGB, pyiqa 0.1.17 niqe (lower) and musiq (KonIQ-10k), 8-bit luminance entropy."
+}
