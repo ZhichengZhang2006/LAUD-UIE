@@ -544,6 +544,10 @@ def test_g5_ablation_i1_i2_semantics_and_compat():
     'v3.0-bahvi-full-noenv',
     'v3.0-bahvi-full-nohf',
     'v3.0-bahvi-full-stemonly',
+    'v3.0-bghvi-noenv',
+    'v3.0-bghvi-nophy',
+    'v3.0-bghvi-stemonly',
+    'v3.0-bghvi-nohf',
 ])
 def test_g5_8_ablation_presets_cudagraph_bf16(ver):
     mcfg, lcfg, _ = resolve_version_preset(ver, 'WA-Full', loss='trio-lab')

@@ -56,7 +56,18 @@ EXTRA_ARMS = {
     'I2_BA-HVI_NoEnvelope': ('v3.0-bahvi-full-noenv', 'trio-lab', 'G5 Ablation I2: Fix dual envelope alpha=1, beta=1'),
     'I3_BA-HVI_NoHFGate': ('v3.0-bahvi-full-nohf', 'trio-lab', 'G5 Ablation I3: Disable HF gate, keep LL HVI guidance'),
     'I4_BA-HVI_StemOnly': ('v3.0-bahvi-full-stemonly', 'trio-lab', 'G5 Ablation I4: Disable LL+HF HVI skip guidance, keep GatedStem'),
+    'I1_A_NoEnvelope': ('v3.0-bghvi-noenv', 'trio-lab', 'I1 (BG-HVI) LOO Ablation A: Disable dual envelope (alpha=1, beta=1)'),
+    'I1_B_NoPhyHead': ('v3.0-bghvi-nophy', 'trio-lab', 'I1 (BG-HVI) LOO Ablation B: Disable BG-HVI PhyRefHead'),
+    'I1_C_NoWaveSkip': ('v3.0-bghvi-stemonly', 'trio-lab', 'I1 (BG-HVI) LOO Ablation C: Disable HVI-WaveSkip (keep GatedStem)'),
+    'I1_D_NoHFGate': ('v3.0-bghvi-nohf', 'trio-lab', 'I1 (BG-HVI) LOO Ablation D: Disable HF gate (keep LL HVI guidance)'),
 }
+
+UIEB_I1_ABLATION_ARMS = [
+    ('I1_A_NoEnvelope', *EXTRA_ARMS['I1_A_NoEnvelope']),
+    ('I1_B_NoPhyHead', *EXTRA_ARMS['I1_B_NoPhyHead']),
+    ('I1_C_NoWaveSkip', *EXTRA_ARMS['I1_C_NoWaveSkip']),
+    ('I1_D_NoHFGate', *EXTRA_ARMS['I1_D_NoHFGate']),
+]
 
 UIEB_G5_ABLATION_ARMS = [
     ('M0_NoHVI', *EXTRA_ARMS['M0_NoHVI']),
@@ -184,7 +195,7 @@ def summarize_uieb(out_root: Path, arms: list[tuple[str, str, str, str]]) -> dic
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--stage', choices=['uieb', 'uieb-r2', 'uieb-r3', 'g5-ablation', 'domains', 'domains-all'], default='uieb')
+    p.add_argument('--stage', choices=['uieb', 'uieb-r2', 'uieb-r3', 'g5-ablation', 'i1-ablation', 'domains', 'domains-all'], default='uieb')
     p.add_argument('--manifest-dir', type=Path, default=ROOT / 'manifests_v3')
     p.add_argument('--output-root', type=Path, default=ROOT / 'runs_v3' / 'hvi_study')
     p.add_argument('--arms', nargs='*', help='Optional subset of arm names to run for --stage uieb')
@@ -200,11 +211,13 @@ def main():
     train_py = ROOT / 'laud_v3' / 'train_v3.py'
     nr_py = ROOT / 'laud_v3' / 'eval_nr_v3.py'
 
-    if args.stage in ('uieb', 'uieb-r2', 'uieb-r3', 'g5-ablation'):
+    if args.stage in ('uieb', 'uieb-r2', 'uieb-r3', 'g5-ablation', 'i1-ablation'):
         all_map = {a[0]: a for a in UIEB_ARMS}
         for k, v in EXTRA_ARMS.items():
             all_map[k] = (k, *v)
-        if args.stage == 'g5-ablation':
+        if args.stage == 'i1-ablation':
+            default_list = list(UIEB_I1_ABLATION_ARMS)
+        elif args.stage == 'g5-ablation':
             default_list = list(UIEB_G5_ABLATION_ARMS)
         elif args.stage == 'uieb-r3':
             default_list = list(UIEB_R3_ARMS)
@@ -213,7 +226,13 @@ def main():
         else:
             default_list = list(UIEB_ARMS)
         selected = [all_map[k] for k in args.arms] if args.arms else default_list
-        all_summary_order = list(UIEB_ARMS) + list(UIEB_R2_ARMS) + list(UIEB_R3_ARMS) + list(UIEB_G5_ABLATION_ARMS)
+        all_summary_order = (
+            list(UIEB_ARMS)
+            + list(UIEB_R2_ARMS)
+            + list(UIEB_R3_ARMS)
+            + list(UIEB_G5_ABLATION_ARMS)
+            + list(UIEB_I1_ABLATION_ARMS)
+        )
         seen_names = {x[0] for x in all_summary_order}
         summary_arms = all_summary_order + [a for a in selected if a[0] not in seen_names]
 
