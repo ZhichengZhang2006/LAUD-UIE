@@ -218,6 +218,79 @@
           "dLPIPS_vs_fixed4": -0.0008
         }
       }
+    },
+    "I1_BA-HVI_NoColorAnchor": {
+      "version": "v3.0-bahvi-full-noanchor",
+      "loss": "trio-lab",
+      "macro_mean": {
+        "n_domains": 5,
+        "PSNR": 26.9254,
+        "SSIM": 0.91271,
+        "LPIPS": 0.16705,
+        "MSE_255": 250.48
+      },
+      "domains": {
+        "UIEB": {
+          "model": "I1_BA-HVI_NoColorAnchor",
+          "domain": "UIEB",
+          "epoch": 70,
+          "PSNR": 24.5473,
+          "SSIM": 0.92389,
+          "LPIPS": 0.11819,
+          "MSE_255": 385.54,
+          "dPSNR_vs_fixed4": -0.0819,
+          "dSSIM_vs_fixed4": 0.00009,
+          "dLPIPS_vs_fixed4": -0.00222
+        },
+        "EUVP-d": {
+          "model": "I1_BA-HVI_NoColorAnchor",
+          "domain": "EUVP-d",
+          "epoch": 40,
+          "PSNR": 22.8172,
+          "SSIM": 0.9148,
+          "LPIPS": 0.24302,
+          "MSE_255": 531.53,
+          "dPSNR_vs_fixed4": -0.0025,
+          "dSSIM_vs_fixed4": 0.00038,
+          "dLPIPS_vs_fixed4": -0.00014
+        },
+        "UFO-120": {
+          "model": "I1_BA-HVI_NoColorAnchor",
+          "domain": "UFO-120",
+          "epoch": 100,
+          "PSNR": 28.337,
+          "SSIM": 0.88327,
+          "LPIPS": 0.17464,
+          "MSE_255": 124.18,
+          "dPSNR_vs_fixed4": -0.0643,
+          "dSSIM_vs_fixed4": 0.00008,
+          "dLPIPS_vs_fixed4": -0.00282
+        },
+        "EUVP-s": {
+          "model": "I1_BA-HVI_NoColorAnchor",
+          "domain": "EUVP-s",
+          "epoch": 80,
+          "PSNR": 29.1248,
+          "SSIM": 0.9099,
+          "LPIPS": 0.16592,
+          "MSE_255": 92.42,
+          "dPSNR_vs_fixed4": -0.1575,
+          "dSSIM_vs_fixed4": -0.00041,
+          "dLPIPS_vs_fixed4": 0.00193
+        },
+        "LSUI": {
+          "model": "I1_BA-HVI_NoColorAnchor",
+          "domain": "LSUI",
+          "epoch": 60,
+          "PSNR": 29.8009,
+          "SSIM": 0.93167,
+          "LPIPS": 0.13348,
+          "MSE_255": 118.71,
+          "dPSNR_vs_fixed4": 0.3126,
+          "dSSIM_vs_fixed4": 0.00049,
+          "dLPIPS_vs_fixed4": -0.00328
+        }
+      }
     }
   },
   "baseline_fixed4": {

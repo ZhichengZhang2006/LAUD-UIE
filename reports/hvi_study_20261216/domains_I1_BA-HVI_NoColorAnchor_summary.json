@@ -1,0 +1,51 @@
+{
+  "label": "I1_BA-HVI_NoColorAnchor",
+  "version": "v3.0-bahvi-full-noanchor",
+  "loss": "trio-lab",
+  "domains": [
+    {
+      "domain": "UFO-120",
+      "epoch": 100,
+      "PSNR": 28.337,
+      "dPSNR": -0.0643,
+      "SSIM": 0.88327,
+      "dSSIM": 8e-05,
+      "LPIPS": 0.17464,
+      "dLPIPS": -0.00282,
+      "MSE_255": 124.18
+    },
+    {
+      "domain": "EUVP-s",
+      "epoch": 80,
+      "PSNR": 29.1248,
+      "dPSNR": -0.1575,
+      "SSIM": 0.9099,
+      "dSSIM": -0.00041,
+      "LPIPS": 0.16592,
+      "dLPIPS": 0.00193,
+      "MSE_255": 92.42
+    },
+    {
+      "domain": "LSUI",
+      "epoch": 60,
+      "PSNR": 29.8009,
+      "dPSNR": 0.3126,
+      "SSIM": 0.93167,
+      "dSSIM": 0.00049,
+      "LPIPS": 0.13348,
+      "dLPIPS": -0.00328,
+      "MSE_255": 118.71
+    },
+    {
+      "domain": "EUVP-d",
+      "epoch": 40,
+      "PSNR": 22.8172,
+      "dPSNR": -0.0025,
+      "SSIM": 0.9148,
+      "dSSIM": 0.00038,
+      "LPIPS": 0.24302,
+      "dLPIPS": -0.00014,
+      "MSE_255": 531.53
+    }
+  ]
+}

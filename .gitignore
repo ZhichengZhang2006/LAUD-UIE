@@ -15,6 +15,7 @@ manifests_v3/inventory.json
 !weights/g5_bahvi_full/*.pt
 !weights/r3_ba2hvi_lca/*.pt
 !weights/v30_a100/*.pt
+!weights/i1_bghvi/*.pt
 /tmp/
 /outputs/
 /paper/
@@ -25,3 +26,5 @@ manifests_v3/inventory.json
 !reports/hvi_study_20261216/r3_lca_logs/*.log
 !reports/hvi_study_20261216/v30_a100_logs/*.log
 !reports/hvi_study_20261216/run_logs/*.log
+!reports/hvi_study_20261216/i1_logs/*.log
+!reports/hvi_study_20261216/ablation_8arms_logs/*.log

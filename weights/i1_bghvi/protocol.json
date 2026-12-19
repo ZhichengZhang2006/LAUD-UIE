@@ -1,0 +1,110 @@
+{
+  "model": "I1_BA-HVI_NoColorAnchor",
+  "alias": "BG-HVI (Backscatter-Guided HVI)",
+  "preset": "v3.0-bahvi-full-noanchor",
+  "loss": "trio-lab",
+  "hardware": "Colab A100-SXM4-80GB (PyTorch 2.10.0+cu128)",
+  "seed": 42,
+  "domains": {
+    "UIEB": {
+      "file": "UIEB.pt",
+      "sha256": "20767f5c28fe3b2c90026a03b90c14e528c477a9f85c7422664ca251331d93a9",
+      "bytes": 7584815,
+      "params": 1876131,
+      "selected_epoch": 70,
+      "total_epochs": 150,
+      "test_metrics": {
+        "PSNR": 24.547261184520934,
+        "SSIM": 0.9238898754119873,
+        "LPIPS": 0.11818821246871787,
+        "MSE_255": 385.53905494561354,
+        "MSE_01": 0.005929089653282165
+      },
+      "splits": {
+        "train": "bbabffc12cf7528e281b1b076b7d9c9b7efa0b8e6bf7fb1db20f6ac9a3c8c9f5",
+        "val": "cb5e3b011b90b97550282b5c83a6eaddbff378f5ec06f30c72a443f91909554a",
+        "test": "05795ac1c79a1eea2ed98f48827e1ca2a92447c197acb0faa466e20102da6279"
+      }
+    },
+    "EUVP-d": {
+      "file": "EUVP-d.pt",
+      "sha256": "56160396313fcf86021f2faa59dbe504b9bb735a654119a77bba9a4896142cc9",
+      "bytes": 7584815,
+      "params": 1876131,
+      "selected_epoch": 40,
+      "total_epochs": 45,
+      "test_metrics": {
+        "PSNR": 22.8171722446476,
+        "SSIM": 0.9147968074222943,
+        "LPIPS": 0.2430244616023055,
+        "MSE_255": 531.5311258883089,
+        "MSE_01": 0.008174258220819169
+      },
+      "splits": {
+        "train": "c6fed45ed184e628ef70cfa736ca552cf2cf2e6de6ef2a60c6ca29f24fb7a498",
+        "val": "aa16c2a7f2368d3720290141b46971d5e45f247284dcc929ecca2d0b4baf4fe9",
+        "test": "24bb9e22130665c537df28c1f892aa9711e4dc76cff5f26edf577b096fa9eb04"
+      }
+    },
+    "UFO-120": {
+      "file": "UFO-120.pt",
+      "sha256": "a2352d3a5215f65f0c84a5f73a7589d39a7d2407465aaed1496038d4301ffa20",
+      "bytes": 7584815,
+      "params": 1876131,
+      "selected_epoch": 100,
+      "total_epochs": 100,
+      "test_metrics": {
+        "PSNR": 28.33704751332601,
+        "SSIM": 0.8832746461033821,
+        "LPIPS": 0.17464033470799525,
+        "MSE_255": 124.17892673810323,
+        "MSE_01": 0.0019097105185210239
+      },
+      "splits": {
+        "train": "ab1dd4e5e3f53f9a8fd65c07f4d85b33be8ce1c34cfaf4deb025612bcb571fa0",
+        "val": "59e2d05286822dac6af837e18d5b9961015dff5aae9d7bff0a7d2f1b418d52e0",
+        "test": "02ede7f297af6bd7d77360012cc3c40bdd1ee628eacf12b7cb98827ca4c4969b"
+      }
+    },
+    "EUVP-s": {
+      "file": "EUVP-s.pt",
+      "sha256": "494f7a47094105e02147b9f9d55def26c61e42dd5f47a749c8418702fe234e6d",
+      "bytes": 7584815,
+      "params": 1876131,
+      "selected_epoch": 80,
+      "total_epochs": 80,
+      "test_metrics": {
+        "PSNR": 29.12481266178497,
+        "SSIM": 0.9099003318782266,
+        "LPIPS": 0.16591580181497417,
+        "MSE_255": 92.42428620220863,
+        "MSE_01": 0.001421365459538894
+      },
+      "splits": {
+        "train": "ebad17f22cbebb81dbf32035b7a5eaf8721bd64cc27f3bf6be5942d046b2fe54",
+        "val": "eaaf8fa6273ccc1c5e690f96b61b97d488eec118b2269dc1f057d6aaf29ac111",
+        "test": "33b774af9a45231f275a859642377bb4b0c9c677b68bd618ff6550a5b3a517d0"
+      }
+    },
+    "LSUI": {
+      "file": "LSUI.pt",
+      "sha256": "dc5742895a30c2458f0950279a847a875c4b6427d071c968a9ebb2900582dab7",
+      "bytes": 7584815,
+      "params": 1876131,
+      "selected_epoch": 60,
+      "total_epochs": 60,
+      "test_metrics": {
+        "PSNR": 29.800907402395087,
+        "SSIM": 0.9316742303215455,
+        "LPIPS": 0.13347848706278148,
+        "MSE_255": 118.71126240770394,
+        "MSE_01": 0.0018256250447601788
+      },
+      "splits": {
+        "train": "9638ec6756202b42a9a1add0cb50d8386621edc661853339d5f3a334929ea0af",
+        "val": "c0074fb1ceb99b9aa277adc3142c51cad9782d22b6a56e6942b860fe90a80006",
+        "test": "22d350c975449d882c089e9e8542213085d4468607fcfc81738a88d6c1f803a2"
+      }
+    }
+  }
+}

@@ -1,0 +1,132 @@
+=== Running multi-domain validation for I1_BA-HVI_NoColorAnchor (v3.0-bahvi-full-noanchor | trio-lab) ===
+>>> /usr/bin/python3 /content/LAUD-UIE/laud_v3/train_v3.py --version v3.0-bahvi-full-noanchor --arm WA-Full --loss trio-lab --weighting fixed --domain UFO-120 --manifest-dir /content/LAUD-UIE/manifests_v3 --output /content/drive/MyDrive/LAUD-UIE/hvi_study/domains/I1_BA-HVI_NoColorAnchor/UFO-120 --epochs 100 --batch-size 4 --grad-accum 2 --eval-every 10 --seed 42 --amp --cudagraph --resume
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:207: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:222: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG16_Weights.IMAGENET1K_V1`. You can also use `weights=VGG16_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+[UFO-120 | WA-Full] params=1.8761M, GFLOPs=10.831, cg_lat=4.79ms | train=1196, val=298, test=120
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:1072: UserWarning: The AccumulateGrad node's stream does not match the stream of the node that produced the incoming gradient. This may incur unnecessary synchronization and break CUDA graph capture if the AccumulateGrad node's stream is the default stream. This mismatch is caused by an AccumulateGrad node created prior to the current iteration being kept alive. This can happen if the autograd graph is still being kept alive by tensors such as the loss, or if you are using DDP, which will stash a reference to the node. To resolve the mismatch, delete all references to the autograd graph or ensure that DDP initialization is performed under the same stream as subsequent forwards. If the mismatch is intentional, you can use torch.autograd.graph.set_warn_on_accumulate_grad_stream_mismatch(False) to suppress this warning. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/input_buffer.cpp:310.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+E001 (14.4s) loss=0.1113
+E010 (14.3s) loss=0.0686 | VAL PSNR=27.0078 SSIM=0.87499 LPIPS=0.21030 MSE255=154.05
+E020 (14.3s) loss=0.0629 | VAL PSNR=27.6904 SSIM=0.87986 LPIPS=0.20221 MSE255=131.28
+E030 (14.3s) loss=0.0624 | VAL PSNR=28.0105 SSIM=0.88312 LPIPS=0.19545 MSE255=122.16
+E040 (14.3s) loss=0.0622 | VAL PSNR=28.2146 SSIM=0.88545 LPIPS=0.18902 MSE255=115.91
+E050 (14.3s) loss=0.0594 | VAL PSNR=28.3562 SSIM=0.88696 LPIPS=0.18463 MSE255=111.47
+E060 (14.3s) loss=0.0573 | VAL PSNR=28.5038 SSIM=0.88813 LPIPS=0.18155 MSE255=107.15
+E070 (14.3s) loss=0.0554 | VAL PSNR=28.5472 SSIM=0.88877 LPIPS=0.17933 MSE255=105.81
+E080 (14.3s) loss=0.0544 | VAL PSNR=28.5734 SSIM=0.88951 LPIPS=0.17777 MSE255=105.06
+E090 (14.3s) loss=0.0537 | VAL PSNR=28.5931 SSIM=0.88983 LPIPS=0.17679 MSE255=104.88
+E100 (14.3s) loss=0.0534 | VAL PSNR=28.5944 SSIM=0.88995 LPIPS=0.17641 MSE255=104.68
+DONE [UFO-120 | WA-Full] sel@E100 -> TEST PSNR=28.3370 SSIM=0.88327 LPIPS=0.17464 MSE255=124.18
+>>> /usr/bin/python3 /content/LAUD-UIE/laud_v3/train_v3.py --version v3.0-bahvi-full-noanchor --arm WA-Full --loss trio-lab --weighting fixed --domain EUVP-s --manifest-dir /content/LAUD-UIE/manifests_v3 --output /content/drive/MyDrive/LAUD-UIE/hvi_study/domains/I1_BA-HVI_NoColorAnchor/EUVP-s --epochs 80 --batch-size 4 --grad-accum 2 --eval-every 10 --seed 42 --amp --cudagraph --resume
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:207: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:222: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG16_Weights.IMAGENET1K_V1`. You can also use `weights=VGG16_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+[EUVP-s | WA-Full] params=1.8761M, GFLOPs=10.831, cg_lat=4.676ms | train=1744, val=218, test=219
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:1072: UserWarning: The AccumulateGrad node's stream does not match the stream of the node that produced the incoming gradient. This may incur unnecessary synchronization and break CUDA graph capture if the AccumulateGrad node's stream is the default stream. This mismatch is caused by an AccumulateGrad node created prior to the current iteration being kept alive. This can happen if the autograd graph is still being kept alive by tensors such as the loss, or if you are using DDP, which will stash a reference to the node. To resolve the mismatch, delete all references to the autograd graph or ensure that DDP initialization is performed under the same stream as subsequent forwards. If the mismatch is intentional, you can use torch.autograd.graph.set_warn_on_accumulate_grad_stream_mismatch(False) to suppress this warning. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/input_buffer.cpp:310.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+E001 (20.9s) loss=0.1026
+E010 (20.8s) loss=0.0602 | VAL PSNR=27.9234 SSIM=0.89853 LPIPS=0.18834 MSE255=133.70
+E020 (20.8s) loss=0.0558 | VAL PSNR=28.4977 SSIM=0.90442 LPIPS=0.18015 MSE255=116.77
+E030 (20.8s) loss=0.0544 | VAL PSNR=28.8355 SSIM=0.90755 LPIPS=0.17324 MSE255=108.25
+E040 (20.8s) loss=0.0536 | VAL PSNR=29.0749 SSIM=0.90920 LPIPS=0.16812 MSE255=100.79
+E050 (20.8s) loss=0.0511 | VAL PSNR=29.2366 SSIM=0.91054 LPIPS=0.16544 MSE255=94.96
+E060 (20.8s) loss=0.0489 | VAL PSNR=29.3582 SSIM=0.91149 LPIPS=0.16370 MSE255=91.15
+E070 (20.8s) loss=0.0477 | VAL PSNR=29.3716 SSIM=0.91204 LPIPS=0.16273 MSE255=90.79
+E080 (20.8s) loss=0.0472 | VAL PSNR=29.3724 SSIM=0.91219 LPIPS=0.16225 MSE255=91.00
+DONE [EUVP-s | WA-Full] sel@E80 -> TEST PSNR=29.1248 SSIM=0.90990 LPIPS=0.16592 MSE255=92.42
+>>> /usr/bin/python3 /content/LAUD-UIE/laud_v3/train_v3.py --version v3.0-bahvi-full-noanchor --arm WA-Full --loss trio-lab --weighting fixed --domain LSUI --manifest-dir /content/LAUD-UIE/manifests_v3 --output /content/drive/MyDrive/LAUD-UIE/hvi_study/domains/I1_BA-HVI_NoColorAnchor/LSUI --epochs 60 --batch-size 4 --grad-accum 2 --eval-every 10 --seed 42 --amp --cudagraph --resume
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:207: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:222: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG16_Weights.IMAGENET1K_V1`. You can also use `weights=VGG16_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+[LSUI | WA-Full] params=1.8761M, GFLOPs=10.831, cg_lat=4.616ms | train=3390, val=425, test=428
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:1072: UserWarning: The AccumulateGrad node's stream does not match the stream of the node that produced the incoming gradient. This may incur unnecessary synchronization and break CUDA graph capture if the AccumulateGrad node's stream is the default stream. This mismatch is caused by an AccumulateGrad node created prior to the current iteration being kept alive. This can happen if the autograd graph is still being kept alive by tensors such as the loss, or if you are using DDP, which will stash a reference to the node. To resolve the mismatch, delete all references to the autograd graph or ensure that DDP initialization is performed under the same stream as subsequent forwards. If the mismatch is intentional, you can use torch.autograd.graph.set_warn_on_accumulate_grad_stream_mismatch(False) to suppress this warning. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/input_buffer.cpp:310.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+E001 (40.6s) loss=0.1402
+E010 (40.5s) loss=0.0644 | VAL PSNR=26.4828 SSIM=0.92051 LPIPS=0.17823 MSE255=210.38
+E020 (40.5s) loss=0.0543 | VAL PSNR=28.4331 SSIM=0.93019 LPIPS=0.15285 MSE255=148.10
+E030 (40.5s) loss=0.0504 | VAL PSNR=29.1816 SSIM=0.93328 LPIPS=0.14054 MSE255=134.33
+E040 (40.5s) loss=0.0476 | VAL PSNR=29.6771 SSIM=0.93481 LPIPS=0.13442 MSE255=127.19
+E050 (40.5s) loss=0.0445 | VAL PSNR=29.9328 SSIM=0.93544 LPIPS=0.13220 MSE255=124.16
+E060 (40.5s) loss=0.0432 | VAL PSNR=29.9879 SSIM=0.93558 LPIPS=0.13168 MSE255=124.53
+DONE [LSUI | WA-Full] sel@E60 -> TEST PSNR=29.8009 SSIM=0.93167 LPIPS=0.13348 MSE255=118.71
+>>> /usr/bin/python3 /content/LAUD-UIE/laud_v3/train_v3.py --version v3.0-bahvi-full-noanchor --arm WA-Full --loss trio-lab --weighting fixed --domain EUVP-d --manifest-dir /content/LAUD-UIE/manifests_v3 --output /content/drive/MyDrive/LAUD-UIE/hvi_study/domains/I1_BA-HVI_NoColorAnchor/EUVP-d --epochs 45 --batch-size 4 --grad-accum 2 --eval-every 10 --seed 42 --amp --cudagraph --resume
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:207: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:222: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG16_Weights.IMAGENET1K_V1`. You can also use `weights=VGG16_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+[EUVP-d | WA-Full] params=1.8761M, GFLOPs=10.831, cg_lat=4.669ms | train=4415, val=550, test=555
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:1072: UserWarning: The AccumulateGrad node's stream does not match the stream of the node that produced the incoming gradient. This may incur unnecessary synchronization and break CUDA graph capture if the AccumulateGrad node's stream is the default stream. This mismatch is caused by an AccumulateGrad node created prior to the current iteration being kept alive. This can happen if the autograd graph is still being kept alive by tensors such as the loss, or if you are using DDP, which will stash a reference to the node. To resolve the mismatch, delete all references to the autograd graph or ensure that DDP initialization is performed under the same stream as subsequent forwards. If the mismatch is intentional, you can use torch.autograd.graph.set_warn_on_accumulate_grad_stream_mismatch(False) to suppress this warning. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/input_buffer.cpp:310.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+E001 (52.8s) loss=0.1293
+E010 (52.7s) loss=0.0839 | VAL PSNR=22.5184 SSIM=0.91202 LPIPS=0.25046 MSE255=598.44
+E020 (52.7s) loss=0.0809 | VAL PSNR=22.6246 SSIM=0.91406 LPIPS=0.24675 MSE255=581.29
+E030 (52.7s) loss=0.0818 | VAL PSNR=22.7169 SSIM=0.91452 LPIPS=0.24299 MSE255=563.89
+E040 (52.7s) loss=0.0829 | VAL PSNR=22.7341 SSIM=0.91442 LPIPS=0.24147 MSE255=561.32
+E045 (52.7s) loss=0.0824 | VAL PSNR=22.7232 SSIM=0.91425 LPIPS=0.24146 MSE255=562.59
+DONE [EUVP-d | WA-Full] sel@E40 -> TEST PSNR=22.8172 SSIM=0.91480 LPIPS=0.24302 MSE255=531.53
+[
+  {
+    "domain": "UFO-120",
+    "epoch": 100,
+    "PSNR": 28.337,
+    "dPSNR": -0.0643,
+    "SSIM": 0.88327,
+    "dSSIM": 8e-05,
+    "LPIPS": 0.17464,
+    "dLPIPS": -0.00282,
+    "MSE_255": 124.18
+  },
+  {
+    "domain": "EUVP-s",
+    "epoch": 80,
+    "PSNR": 29.1248,
+    "dPSNR": -0.1575,
+    "SSIM": 0.9099,
+    "dSSIM": -0.00041,
+    "LPIPS": 0.16592,
+    "dLPIPS": 0.00193,
+    "MSE_255": 92.42
+  },
+  {
+    "domain": "LSUI",
+    "epoch": 60,
+    "PSNR": 29.8009,
+    "dPSNR": 0.3126,
+    "SSIM": 0.93167,
+    "dSSIM": 0.00049,
+    "LPIPS": 0.13348,
+    "dLPIPS": -0.00328,
+    "MSE_255": 118.71
+  },
+  {
+    "domain": "EUVP-d",
+    "epoch": 40,
+    "PSNR": 22.8172,
+    "dPSNR": -0.0025,
+    "SSIM": 0.9148,
+    "dSSIM": 0.00038,
+    "LPIPS": 0.24302,
+    "dLPIPS": -0.00014,
+    "MSE_255": 531.53
+  }
+]

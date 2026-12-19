@@ -1,0 +1,422 @@
+>>> /usr/bin/python3 /content/LAUD-UIE/laud_v3/train_v3.py --version v3.0-rgb --arm WA-Full --loss trio-lab --weighting fixed --domain UIEB --manifest-dir /content/LAUD-UIE/manifests_v3 --output /content/drive/MyDrive/LAUD-UIE/hvi_study/UIEB/M0_NoHVI --epochs 150 --batch-size 4 --grad-accum 2 --eval-every 10 --seed 42 --amp --cudagraph --resume
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:207: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:222: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG16_Weights.IMAGENET1K_V1`. You can also use `weights=VGG16_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Downloading: "https://download.pytorch.org/models/vgg16-397923af.pth" to /root/.cache/torch/hub/checkpoints/vgg16-397923af.pth
+  0%|          | 0.00/528M [00:00<?, ?B/s]  3%|▎         | 18.0M/528M [00:00<00:02, 188MB/s]  8%|▊         | 41.0M/528M [00:00<00:02, 219MB/s] 12%|█▏        | 63.9M/528M [00:00<00:02, 228MB/s] 16%|█▋        | 86.9M/528M [00:00<00:01, 233MB/s] 21%|██        | 110M/528M [00:00<00:01, 236MB/s]  25%|██▌       | 133M/528M [00:00<00:01, 237MB/s] 29%|██▉       | 156M/528M [00:00<00:01, 237MB/s] 34%|███▍      | 179M/528M [00:00<00:01, 239MB/s] 38%|███▊      | 202M/528M [00:00<00:01, 235MB/s] 42%|████▏     | 224M/528M [00:01<00:01, 221MB/s] 47%|████▋     | 246M/528M [00:01<00:01, 223MB/s] 51%|█████     | 269M/528M [00:01<00:01, 228MB/s] 55%|█████▌    | 292M/528M [00:01<00:01, 232MB/s] 60%|█████▉    | 314M/528M [00:01<00:00, 232MB/s] 64%|██████▍   | 337M/528M [00:01<00:00, 234MB/s] 68%|██████▊   | 360M/528M [00:01<00:00, 235MB/s] 72%|███████▏  | 382M/528M [00:01<00:00, 224MB/s] 76%|███████▋  | 404M/528M [00:01<00:00, 215MB/s] 80%|████████  | 424M/528M [00:01<00:00, 207MB/s] 84%|████████▍ | 445M/528M [00:02<00:00, 209MB/s] 88%|████████▊ | 466M/528M [00:02<00:00, 214MB/s] 92%|█████████▏| 488M/528M [00:02<00:00, 217MB/s] 97%|█████████▋| 511M/528M [00:02<00:00, 224MB/s]100%|██████████| 528M/528M [00:02<00:00, 226MB/s]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+[UIEB | WA-Full] params=1.8721M, GFLOPs=10.5623, cg_lat=4.024ms | train=712, val=89, test=89
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:1072: UserWarning: The AccumulateGrad node's stream does not match the stream of the node that produced the incoming gradient. This may incur unnecessary synchronization and break CUDA graph capture if the AccumulateGrad node's stream is the default stream. This mismatch is caused by an AccumulateGrad node created prior to the current iteration being kept alive. This can happen if the autograd graph is still being kept alive by tensors such as the loss, or if you are using DDP, which will stash a reference to the node. To resolve the mismatch, delete all references to the autograd graph or ensure that DDP initialization is performed under the same stream as subsequent forwards. If the mismatch is intentional, you can use torch.autograd.graph.set_warn_on_accumulate_grad_stream_mismatch(False) to suppress this warning. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/input_buffer.cpp:310.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+E001 (7.9s) loss=0.1701
+E010 (7.8s) loss=0.0853 | VAL PSNR=22.3494 SSIM=0.89705 LPIPS=0.17716 MSE255=578.39
+E020 (7.8s) loss=0.0772 | VAL PSNR=23.0477 SSIM=0.90742 LPIPS=0.15947 MSE255=500.73
+E030 (7.8s) loss=0.0713 | VAL PSNR=23.4704 SSIM=0.91153 LPIPS=0.14430 MSE255=468.29
+E040 (7.8s) loss=0.0691 | VAL PSNR=23.7043 SSIM=0.91310 LPIPS=0.13477 MSE255=457.65
+E050 (7.8s) loss=0.0627 | VAL PSNR=23.7593 SSIM=0.91351 LPIPS=0.13090 MSE255=459.49
+E060 (7.8s) loss=0.0574 | VAL PSNR=23.7175 SSIM=0.91365 LPIPS=0.12894 MSE255=463.54
+E070 (7.8s) loss=0.0513 | VAL PSNR=23.6502 SSIM=0.91408 LPIPS=0.12671 MSE255=464.89
+E080 (7.8s) loss=0.0466 | VAL PSNR=23.5164 SSIM=0.91226 LPIPS=0.12654 MSE255=481.46
+E090 (7.8s) loss=0.0418 | VAL PSNR=23.4437 SSIM=0.91002 LPIPS=0.12588 MSE255=486.93
+E100 (7.8s) loss=0.0380 | VAL PSNR=23.3703 SSIM=0.90781 LPIPS=0.12635 MSE255=502.19
+E110 (7.8s) loss=0.0354 | VAL PSNR=23.2994 SSIM=0.90657 LPIPS=0.12713 MSE255=507.92
+E120 (7.8s) loss=0.0331 | VAL PSNR=23.1670 SSIM=0.90555 LPIPS=0.12766 MSE255=515.32
+E130 (7.8s) loss=0.0317 | VAL PSNR=23.1507 SSIM=0.90534 LPIPS=0.12846 MSE255=518.99
+E140 (7.8s) loss=0.0308 | VAL PSNR=23.1215 SSIM=0.90505 LPIPS=0.12881 MSE255=523.02
+E150 (7.8s) loss=0.0304 | VAL PSNR=23.1204 SSIM=0.90499 LPIPS=0.12898 MSE255=524.67
+DONE [UIEB | WA-Full] sel@E50 -> TEST PSNR=24.3571 SSIM=0.92095 LPIPS=0.12422 MSE255=413.61
+
+=== UIEB HVI Upgrade Comparative Summary ===
+Arm                      |  Ep |    PSNR (  dPSNR) |    SSIM |   LPIPS | MSE255 |   Score | ParamsM | GFLOPs
+----------------------------------------------------------------------------------------------------------------
+Baseline_v30_fixed4      |  60 | 24.6292 (+0.0000) | 0.92380 | 0.12041 | 388.89 | 59.7750 |  1.8727 | 10.647
+G1_StdHVI                |  50 | 24.0579 (-0.5713) | 0.92002 | 0.12652 | 422.30 | 58.9610 |  1.8727 | 10.647
+G3_BA-HVI                |  80 | 23.6658 (-0.9634) | 0.91330 | 0.12435 | 461.08 | 58.3325 |  1.8734 | 10.676
+G4_BA-HVI+WaveSkip       |  70 | 24.3963 (-0.2329) | 0.92091 | 0.12051 | 402.19 | 59.4249 |  1.8757 | 10.834
+G5_BA-HVI+Full-Lab       |  80 | 24.4377 (-0.1915) | 0.92240 | 0.11887 | 402.84 | 59.5507 |  1.8761 | 10.831
+G6_BA-HVI+Full-PHVI      |  70 | 24.2448 (-0.3844) | 0.92005 | 0.11899 | 408.48 | 59.2620 |  1.8761 | 10.831
+R2_FixedHVI+Full-Lab     |  50 | 24.0830 (-0.5462) | 0.91953 | 0.12563 | 419.32 | 58.9797 |  1.8755 | 10.802
+R2_SBA-HVI+Full-Lab      | 100 | 24.1586 (-0.4706) | 0.92096 | 0.12017 | 405.48 | 59.1942 |  1.8756 | 10.803
+R2_SBA-HVI+Full-SPHVI    |  50 | 24.1802 (-0.4490) | 0.92054 | 0.12717 | 391.68 | 59.0941 |  1.8756 | 10.803
+R2_SBA-HVI-Only          |  50 | 24.1666 (-0.4626) | 0.92224 | 0.12607 | 411.16 | 59.1651 |  1.8729 | 10.648
+R3_Control_v30_A100      |  80 | 24.2579 (-0.3713) | 0.91810 | 0.11999 | 420.26 | 59.1822 |  1.8727 | 10.647
+R3_BA2-HVI+Full-Lab      |  90 | 24.0667 (-0.5625) | 0.92030 | 0.12029 | 425.32 | 59.0745 |  1.8761 | 10.831
+R3_BA2-HVI+LCA-Lab       |  70 | 24.4307 (-0.1985) | 0.92221 | 0.11832 | 413.43 | 59.5442 |  2.0442 | 11.492
+R3_BA2-HVI+LCA-LabSPHVI  |  50 | 24.2064 (-0.4228) | 0.92268 | 0.12178 | 405.31 | 59.2869 |  2.0442 | 11.492
+R3_BA-HVI+LCA-Lab        |  50 | 24.2120 (-0.4172) | 0.92207 | 0.12161 | 406.48 | 59.2705 |  2.0442 | 11.492
+M0_NoHVI                 |  50 | 24.3571 (-0.2721) | 0.92095 | 0.12422 | 413.61 | 59.3318 |  1.8721 | 10.562
+>>> /usr/bin/python3 /content/LAUD-UIE/laud_v3/train_v3.py --version v3.0-hvi-skip --arm WA-Full --loss trio-lab --weighting fixed --domain UIEB --manifest-dir /content/LAUD-UIE/manifests_v3 --output /content/drive/MyDrive/LAUD-UIE/hvi_study/UIEB/M2_FixedHVI+WaveSkip --epochs 150 --batch-size 4 --grad-accum 2 --eval-every 10 --seed 42 --amp --cudagraph --resume
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:207: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:222: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG16_Weights.IMAGENET1K_V1`. You can also use `weights=VGG16_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+[UIEB | WA-Full] params=1.8751M, GFLOPs=10.8046, cg_lat=4.42ms | train=712, val=89, test=89
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:1072: UserWarning: The AccumulateGrad node's stream does not match the stream of the node that produced the incoming gradient. This may incur unnecessary synchronization and break CUDA graph capture if the AccumulateGrad node's stream is the default stream. This mismatch is caused by an AccumulateGrad node created prior to the current iteration being kept alive. This can happen if the autograd graph is still being kept alive by tensors such as the loss, or if you are using DDP, which will stash a reference to the node. To resolve the mismatch, delete all references to the autograd graph or ensure that DDP initialization is performed under the same stream as subsequent forwards. If the mismatch is intentional, you can use torch.autograd.graph.set_warn_on_accumulate_grad_stream_mismatch(False) to suppress this warning. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/input_buffer.cpp:310.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+E001 (8.2s) loss=0.1704
+E010 (8.1s) loss=0.0850 | VAL PSNR=22.3413 SSIM=0.89566 LPIPS=0.18303 MSE255=590.89
+E020 (8.1s) loss=0.0772 | VAL PSNR=23.1700 SSIM=0.90672 LPIPS=0.15775 MSE255=504.71
+E030 (8.1s) loss=0.0724 | VAL PSNR=23.5542 SSIM=0.90992 LPIPS=0.14287 MSE255=476.43
+E040 (8.1s) loss=0.0702 | VAL PSNR=23.7623 SSIM=0.91234 LPIPS=0.13323 MSE255=463.71
+E050 (8.1s) loss=0.0648 | VAL PSNR=23.9574 SSIM=0.91389 LPIPS=0.12798 MSE255=452.32
+E060 (8.1s) loss=0.0605 | VAL PSNR=23.9563 SSIM=0.91449 LPIPS=0.12604 MSE255=450.05
+E070 (8.1s) loss=0.0567 | VAL PSNR=23.8298 SSIM=0.91311 LPIPS=0.12723 MSE255=457.60
+E080 (8.1s) loss=0.0518 | VAL PSNR=23.7918 SSIM=0.91153 LPIPS=0.12754 MSE255=463.66
+E090 (8.1s) loss=0.0473 | VAL PSNR=23.7087 SSIM=0.91008 LPIPS=0.12735 MSE255=471.82
+E100 (8.1s) loss=0.0436 | VAL PSNR=23.5907 SSIM=0.90858 LPIPS=0.12782 MSE255=483.05
+E110 (8.1s) loss=0.0399 | VAL PSNR=23.5267 SSIM=0.90796 LPIPS=0.12861 MSE255=486.93
+E120 (8.1s) loss=0.0374 | VAL PSNR=23.4060 SSIM=0.90693 LPIPS=0.12983 MSE255=493.65
+E130 (8.1s) loss=0.0356 | VAL PSNR=23.3351 SSIM=0.90602 LPIPS=0.13030 MSE255=496.54
+E140 (8.1s) loss=0.0347 | VAL PSNR=23.2860 SSIM=0.90531 LPIPS=0.13069 MSE255=499.98
+E150 (8.1s) loss=0.0344 | VAL PSNR=23.2613 SSIM=0.90491 LPIPS=0.13075 MSE255=502.28
+DONE [UIEB | WA-Full] sel@E60 -> TEST PSNR=24.3870 SSIM=0.92068 LPIPS=0.12309 MSE255=407.10
+
+=== UIEB HVI Upgrade Comparative Summary ===
+Arm                      |  Ep |    PSNR (  dPSNR) |    SSIM |   LPIPS | MSE255 |   Score | ParamsM | GFLOPs
+----------------------------------------------------------------------------------------------------------------
+Baseline_v30_fixed4      |  60 | 24.6292 (+0.0000) | 0.92380 | 0.12041 | 388.89 | 59.7750 |  1.8727 | 10.647
+G1_StdHVI                |  50 | 24.0579 (-0.5713) | 0.92002 | 0.12652 | 422.30 | 58.9610 |  1.8727 | 10.647
+G3_BA-HVI                |  80 | 23.6658 (-0.9634) | 0.91330 | 0.12435 | 461.08 | 58.3325 |  1.8734 | 10.676
+G4_BA-HVI+WaveSkip       |  70 | 24.3963 (-0.2329) | 0.92091 | 0.12051 | 402.19 | 59.4249 |  1.8757 | 10.834
+G5_BA-HVI+Full-Lab       |  80 | 24.4377 (-0.1915) | 0.92240 | 0.11887 | 402.84 | 59.5507 |  1.8761 | 10.831
+G6_BA-HVI+Full-PHVI      |  70 | 24.2448 (-0.3844) | 0.92005 | 0.11899 | 408.48 | 59.2620 |  1.8761 | 10.831
+R2_FixedHVI+Full-Lab     |  50 | 24.0830 (-0.5462) | 0.91953 | 0.12563 | 419.32 | 58.9797 |  1.8755 | 10.802
+R2_SBA-HVI+Full-Lab      | 100 | 24.1586 (-0.4706) | 0.92096 | 0.12017 | 405.48 | 59.1942 |  1.8756 | 10.803
+R2_SBA-HVI+Full-SPHVI    |  50 | 24.1802 (-0.4490) | 0.92054 | 0.12717 | 391.68 | 59.0941 |  1.8756 | 10.803
+R2_SBA-HVI-Only          |  50 | 24.1666 (-0.4626) | 0.92224 | 0.12607 | 411.16 | 59.1651 |  1.8729 | 10.648
+R3_Control_v30_A100      |  80 | 24.2579 (-0.3713) | 0.91810 | 0.11999 | 420.26 | 59.1822 |  1.8727 | 10.647
+R3_BA2-HVI+Full-Lab      |  90 | 24.0667 (-0.5625) | 0.92030 | 0.12029 | 425.32 | 59.0745 |  1.8761 | 10.831
+R3_BA2-HVI+LCA-Lab       |  70 | 24.4307 (-0.1985) | 0.92221 | 0.11832 | 413.43 | 59.5442 |  2.0442 | 11.492
+R3_BA2-HVI+LCA-LabSPHVI  |  50 | 24.2064 (-0.4228) | 0.92268 | 0.12178 | 405.31 | 59.2869 |  2.0442 | 11.492
+R3_BA-HVI+LCA-Lab        |  50 | 24.2120 (-0.4172) | 0.92207 | 0.12161 | 406.48 | 59.2705 |  2.0442 | 11.492
+M0_NoHVI                 |  50 | 24.3571 (-0.2721) | 0.92095 | 0.12422 | 413.61 | 59.3318 |  1.8721 | 10.562
+M2_FixedHVI+WaveSkip     |  60 | 24.3870 (-0.2422) | 0.92068 | 0.12309 | 407.10 | 59.3678 |  1.8751 | 10.805
+>>> /usr/bin/python3 /content/LAUD-UIE/laud_v3/train_v3.py --version v3.0-hvi-phy --arm WA-Full --loss trio-lab --weighting fixed --domain UIEB --manifest-dir /content/LAUD-UIE/manifests_v3 --output /content/drive/MyDrive/LAUD-UIE/hvi_study/UIEB/M3_FixedHVI+PhyHead --epochs 150 --batch-size 4 --grad-accum 2 --eval-every 10 --seed 42 --amp --cudagraph --resume
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:207: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:222: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG16_Weights.IMAGENET1K_V1`. You can also use `weights=VGG16_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+[UIEB | WA-Full] params=1.8731M, GFLOPs=10.6447, cg_lat=4.307ms | train=712, val=89, test=89
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:1072: UserWarning: The AccumulateGrad node's stream does not match the stream of the node that produced the incoming gradient. This may incur unnecessary synchronization and break CUDA graph capture if the AccumulateGrad node's stream is the default stream. This mismatch is caused by an AccumulateGrad node created prior to the current iteration being kept alive. This can happen if the autograd graph is still being kept alive by tensors such as the loss, or if you are using DDP, which will stash a reference to the node. To resolve the mismatch, delete all references to the autograd graph or ensure that DDP initialization is performed under the same stream as subsequent forwards. If the mismatch is intentional, you can use torch.autograd.graph.set_warn_on_accumulate_grad_stream_mismatch(False) to suppress this warning. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/input_buffer.cpp:310.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+E001 (7.9s) loss=0.1701
+E010 (7.8s) loss=0.0863 | VAL PSNR=22.3818 SSIM=0.89542 LPIPS=0.17740 MSE255=572.90
+E020 (7.8s) loss=0.0772 | VAL PSNR=23.1504 SSIM=0.90619 LPIPS=0.15583 MSE255=486.17
+E030 (7.8s) loss=0.0725 | VAL PSNR=23.5848 SSIM=0.91218 LPIPS=0.14037 MSE255=451.41
+E040 (7.8s) loss=0.0692 | VAL PSNR=23.8749 SSIM=0.91510 LPIPS=0.13176 MSE255=433.15
+E050 (7.8s) loss=0.0650 | VAL PSNR=23.9744 SSIM=0.91551 LPIPS=0.12754 MSE255=430.26
+E060 (7.8s) loss=0.0601 | VAL PSNR=23.9058 SSIM=0.91428 LPIPS=0.12522 MSE255=444.30
+E070 (7.8s) loss=0.0544 | VAL PSNR=23.7565 SSIM=0.91268 LPIPS=0.12434 MSE255=457.89
+E080 (7.8s) loss=0.0497 | VAL PSNR=23.6321 SSIM=0.91117 LPIPS=0.12500 MSE255=477.52
+E090 (7.8s) loss=0.0452 | VAL PSNR=23.5780 SSIM=0.91000 LPIPS=0.12558 MSE255=491.51
+E100 (7.8s) loss=0.0412 | VAL PSNR=23.5350 SSIM=0.90794 LPIPS=0.12597 MSE255=498.45
+E110 (7.8s) loss=0.0379 | VAL PSNR=23.4990 SSIM=0.90624 LPIPS=0.12674 MSE255=508.30
+E120 (7.8s) loss=0.0354 | VAL PSNR=23.3902 SSIM=0.90494 LPIPS=0.12789 MSE255=517.15
+E130 (7.8s) loss=0.0337 | VAL PSNR=23.2911 SSIM=0.90363 LPIPS=0.12906 MSE255=527.55
+E140 (7.8s) loss=0.0330 | VAL PSNR=23.2662 SSIM=0.90305 LPIPS=0.12963 MSE255=532.60
+E150 (7.8s) loss=0.0326 | VAL PSNR=23.2546 SSIM=0.90286 LPIPS=0.12983 MSE255=536.72
+DONE [UIEB | WA-Full] sel@E50 -> TEST PSNR=24.1906 SSIM=0.92152 LPIPS=0.12360 MSE255=403.08
+
+=== UIEB HVI Upgrade Comparative Summary ===
+Arm                      |  Ep |    PSNR (  dPSNR) |    SSIM |   LPIPS | MSE255 |   Score | ParamsM | GFLOPs
+----------------------------------------------------------------------------------------------------------------
+Baseline_v30_fixed4      |  60 | 24.6292 (+0.0000) | 0.92380 | 0.12041 | 388.89 | 59.7750 |  1.8727 | 10.647
+G1_StdHVI                |  50 | 24.0579 (-0.5713) | 0.92002 | 0.12652 | 422.30 | 58.9610 |  1.8727 | 10.647
+G3_BA-HVI                |  80 | 23.6658 (-0.9634) | 0.91330 | 0.12435 | 461.08 | 58.3325 |  1.8734 | 10.676
+G4_BA-HVI+WaveSkip       |  70 | 24.3963 (-0.2329) | 0.92091 | 0.12051 | 402.19 | 59.4249 |  1.8757 | 10.834
+G5_BA-HVI+Full-Lab       |  80 | 24.4377 (-0.1915) | 0.92240 | 0.11887 | 402.84 | 59.5507 |  1.8761 | 10.831
+G6_BA-HVI+Full-PHVI      |  70 | 24.2448 (-0.3844) | 0.92005 | 0.11899 | 408.48 | 59.2620 |  1.8761 | 10.831
+R2_FixedHVI+Full-Lab     |  50 | 24.0830 (-0.5462) | 0.91953 | 0.12563 | 419.32 | 58.9797 |  1.8755 | 10.802
+R2_SBA-HVI+Full-Lab      | 100 | 24.1586 (-0.4706) | 0.92096 | 0.12017 | 405.48 | 59.1942 |  1.8756 | 10.803
+R2_SBA-HVI+Full-SPHVI    |  50 | 24.1802 (-0.4490) | 0.92054 | 0.12717 | 391.68 | 59.0941 |  1.8756 | 10.803
+R2_SBA-HVI-Only          |  50 | 24.1666 (-0.4626) | 0.92224 | 0.12607 | 411.16 | 59.1651 |  1.8729 | 10.648
+R3_Control_v30_A100      |  80 | 24.2579 (-0.3713) | 0.91810 | 0.11999 | 420.26 | 59.1822 |  1.8727 | 10.647
+R3_BA2-HVI+Full-Lab      |  90 | 24.0667 (-0.5625) | 0.92030 | 0.12029 | 425.32 | 59.0745 |  1.8761 | 10.831
+R3_BA2-HVI+LCA-Lab       |  70 | 24.4307 (-0.1985) | 0.92221 | 0.11832 | 413.43 | 59.5442 |  2.0442 | 11.492
+R3_BA2-HVI+LCA-LabSPHVI  |  50 | 24.2064 (-0.4228) | 0.92268 | 0.12178 | 405.31 | 59.2869 |  2.0442 | 11.492
+R3_BA-HVI+LCA-Lab        |  50 | 24.2120 (-0.4172) | 0.92207 | 0.12161 | 406.48 | 59.2705 |  2.0442 | 11.492
+M0_NoHVI                 |  50 | 24.3571 (-0.2721) | 0.92095 | 0.12422 | 413.61 | 59.3318 |  1.8721 | 10.562
+M2_FixedHVI+WaveSkip     |  60 | 24.3870 (-0.2422) | 0.92068 | 0.12309 | 407.10 | 59.3678 |  1.8751 | 10.805
+M3_FixedHVI+PhyHead      |  50 | 24.1906 (-0.4386) | 0.92152 | 0.12360 | 403.08 | 59.1977 |  1.8731 | 10.645
+>>> /usr/bin/python3 /content/LAUD-UIE/laud_v3/train_v3.py --version v3.0-bahvi-phy --arm WA-Full --loss trio-lab --weighting fixed --domain UIEB --manifest-dir /content/LAUD-UIE/manifests_v3 --output /content/drive/MyDrive/LAUD-UIE/hvi_study/UIEB/M5_BA-HVI+PhyHead --epochs 150 --batch-size 4 --grad-accum 2 --eval-every 10 --seed 42 --amp --cudagraph --resume
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:207: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:222: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG16_Weights.IMAGENET1K_V1`. You can also use `weights=VGG16_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+[UIEB | WA-Full] params=1.8738M, GFLOPs=10.6735, cg_lat=4.514ms | train=712, val=89, test=89
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:1072: UserWarning: The AccumulateGrad node's stream does not match the stream of the node that produced the incoming gradient. This may incur unnecessary synchronization and break CUDA graph capture if the AccumulateGrad node's stream is the default stream. This mismatch is caused by an AccumulateGrad node created prior to the current iteration being kept alive. This can happen if the autograd graph is still being kept alive by tensors such as the loss, or if you are using DDP, which will stash a reference to the node. To resolve the mismatch, delete all references to the autograd graph or ensure that DDP initialization is performed under the same stream as subsequent forwards. If the mismatch is intentional, you can use torch.autograd.graph.set_warn_on_accumulate_grad_stream_mismatch(False) to suppress this warning. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/input_buffer.cpp:310.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+E001 (8.3s) loss=0.1701
+E010 (8.2s) loss=0.0875 | VAL PSNR=22.2527 SSIM=0.89309 LPIPS=0.18115 MSE255=589.74
+E020 (8.2s) loss=0.0788 | VAL PSNR=23.0245 SSIM=0.90330 LPIPS=0.15679 MSE255=508.00
+E030 (8.2s) loss=0.0737 | VAL PSNR=23.4168 SSIM=0.90683 LPIPS=0.14481 MSE255=485.30
+E040 (8.2s) loss=0.0708 | VAL PSNR=23.6341 SSIM=0.90912 LPIPS=0.13769 MSE255=471.39
+E050 (8.2s) loss=0.0658 | VAL PSNR=23.7084 SSIM=0.91067 LPIPS=0.13304 MSE255=462.05
+E060 (8.2s) loss=0.0609 | VAL PSNR=23.7264 SSIM=0.91156 LPIPS=0.13018 MSE255=456.10
+E070 (8.2s) loss=0.0555 | VAL PSNR=23.7425 SSIM=0.91205 LPIPS=0.12855 MSE255=454.30
+E080 (8.2s) loss=0.0513 | VAL PSNR=23.6722 SSIM=0.91157 LPIPS=0.12656 MSE255=462.39
+E090 (8.2s) loss=0.0464 | VAL PSNR=23.6517 SSIM=0.91099 LPIPS=0.12648 MSE255=466.70
+E100 (8.2s) loss=0.0421 | VAL PSNR=23.7102 SSIM=0.91131 LPIPS=0.12729 MSE255=462.13
+E110 (8.2s) loss=0.0391 | VAL PSNR=23.6506 SSIM=0.91070 LPIPS=0.12817 MSE255=469.85
+E120 (8.2s) loss=0.0363 | VAL PSNR=23.5899 SSIM=0.91048 LPIPS=0.12858 MSE255=468.03
+E130 (8.2s) loss=0.0347 | VAL PSNR=23.5722 SSIM=0.91093 LPIPS=0.12827 MSE255=466.83
+E140 (8.2s) loss=0.0338 | VAL PSNR=23.5438 SSIM=0.91099 LPIPS=0.12824 MSE255=469.30
+E150 (8.2s) loss=0.0334 | VAL PSNR=23.5295 SSIM=0.91116 LPIPS=0.12830 MSE255=469.05
+DONE [UIEB | WA-Full] sel@E70 -> TEST PSNR=24.1206 SSIM=0.91896 LPIPS=0.12509 MSE255=452.60
+
+=== UIEB HVI Upgrade Comparative Summary ===
+Arm                      |  Ep |    PSNR (  dPSNR) |    SSIM |   LPIPS | MSE255 |   Score | ParamsM | GFLOPs
+----------------------------------------------------------------------------------------------------------------
+Baseline_v30_fixed4      |  60 | 24.6292 (+0.0000) | 0.92380 | 0.12041 | 388.89 | 59.7750 |  1.8727 | 10.647
+G1_StdHVI                |  50 | 24.0579 (-0.5713) | 0.92002 | 0.12652 | 422.30 | 58.9610 |  1.8727 | 10.647
+G3_BA-HVI                |  80 | 23.6658 (-0.9634) | 0.91330 | 0.12435 | 461.08 | 58.3325 |  1.8734 | 10.676
+G4_BA-HVI+WaveSkip       |  70 | 24.3963 (-0.2329) | 0.92091 | 0.12051 | 402.19 | 59.4249 |  1.8757 | 10.834
+G5_BA-HVI+Full-Lab       |  80 | 24.4377 (-0.1915) | 0.92240 | 0.11887 | 402.84 | 59.5507 |  1.8761 | 10.831
+G6_BA-HVI+Full-PHVI      |  70 | 24.2448 (-0.3844) | 0.92005 | 0.11899 | 408.48 | 59.2620 |  1.8761 | 10.831
+R2_FixedHVI+Full-Lab     |  50 | 24.0830 (-0.5462) | 0.91953 | 0.12563 | 419.32 | 58.9797 |  1.8755 | 10.802
+R2_SBA-HVI+Full-Lab      | 100 | 24.1586 (-0.4706) | 0.92096 | 0.12017 | 405.48 | 59.1942 |  1.8756 | 10.803
+R2_SBA-HVI+Full-SPHVI    |  50 | 24.1802 (-0.4490) | 0.92054 | 0.12717 | 391.68 | 59.0941 |  1.8756 | 10.803
+R2_SBA-HVI-Only          |  50 | 24.1666 (-0.4626) | 0.92224 | 0.12607 | 411.16 | 59.1651 |  1.8729 | 10.648
+R3_Control_v30_A100      |  80 | 24.2579 (-0.3713) | 0.91810 | 0.11999 | 420.26 | 59.1822 |  1.8727 | 10.647
+R3_BA2-HVI+Full-Lab      |  90 | 24.0667 (-0.5625) | 0.92030 | 0.12029 | 425.32 | 59.0745 |  1.8761 | 10.831
+R3_BA2-HVI+LCA-Lab       |  70 | 24.4307 (-0.1985) | 0.92221 | 0.11832 | 413.43 | 59.5442 |  2.0442 | 11.492
+R3_BA2-HVI+LCA-LabSPHVI  |  50 | 24.2064 (-0.4228) | 0.92268 | 0.12178 | 405.31 | 59.2869 |  2.0442 | 11.492
+R3_BA-HVI+LCA-Lab        |  50 | 24.2120 (-0.4172) | 0.92207 | 0.12161 | 406.48 | 59.2705 |  2.0442 | 11.492
+M0_NoHVI                 |  50 | 24.3571 (-0.2721) | 0.92095 | 0.12422 | 413.61 | 59.3318 |  1.8721 | 10.562
+M2_FixedHVI+WaveSkip     |  60 | 24.3870 (-0.2422) | 0.92068 | 0.12309 | 407.10 | 59.3678 |  1.8751 | 10.805
+M3_FixedHVI+PhyHead      |  50 | 24.1906 (-0.4386) | 0.92152 | 0.12360 | 403.08 | 59.1977 |  1.8731 | 10.645
+M5_BA-HVI+PhyHead        |  70 | 24.1206 (-0.5086) | 0.91896 | 0.12509 | 452.60 | 59.0026 |  1.8738 | 10.674
+>>> /usr/bin/python3 /content/LAUD-UIE/laud_v3/train_v3.py --version v3.0-bahvi-full-noanchor --arm WA-Full --loss trio-lab --weighting fixed --domain UIEB --manifest-dir /content/LAUD-UIE/manifests_v3 --output /content/drive/MyDrive/LAUD-UIE/hvi_study/UIEB/I1_BA-HVI_NoColorAnchor --epochs 150 --batch-size 4 --grad-accum 2 --eval-every 10 --seed 42 --amp --cudagraph --resume
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:207: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:222: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG16_Weights.IMAGENET1K_V1`. You can also use `weights=VGG16_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+[UIEB | WA-Full] params=1.8761M, GFLOPs=10.831, cg_lat=4.549ms | train=712, val=89, test=89
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:1072: UserWarning: The AccumulateGrad node's stream does not match the stream of the node that produced the incoming gradient. This may incur unnecessary synchronization and break CUDA graph capture if the AccumulateGrad node's stream is the default stream. This mismatch is caused by an AccumulateGrad node created prior to the current iteration being kept alive. This can happen if the autograd graph is still being kept alive by tensors such as the loss, or if you are using DDP, which will stash a reference to the node. To resolve the mismatch, delete all references to the autograd graph or ensure that DDP initialization is performed under the same stream as subsequent forwards. If the mismatch is intentional, you can use torch.autograd.graph.set_warn_on_accumulate_grad_stream_mismatch(False) to suppress this warning. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/input_buffer.cpp:310.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+E001 (8.6s) loss=0.1700
+E010 (8.5s) loss=0.0875 | VAL PSNR=22.3298 SSIM=0.89693 LPIPS=0.18024 MSE255=580.36
+E020 (8.5s) loss=0.0770 | VAL PSNR=23.0654 SSIM=0.90555 LPIPS=0.15717 MSE255=500.46
+E030 (8.5s) loss=0.0726 | VAL PSNR=23.3966 SSIM=0.90889 LPIPS=0.14123 MSE255=478.80
+E040 (8.5s) loss=0.0684 | VAL PSNR=23.5393 SSIM=0.91105 LPIPS=0.13130 MSE255=471.16
+E050 (8.5s) loss=0.0634 | VAL PSNR=23.6696 SSIM=0.91106 LPIPS=0.12630 MSE255=476.28
+E060 (8.5s) loss=0.0581 | VAL PSNR=23.6753 SSIM=0.91070 LPIPS=0.12423 MSE255=484.84
+E070 (8.5s) loss=0.0529 | VAL PSNR=23.7178 SSIM=0.91086 LPIPS=0.12340 MSE255=483.10
+E080 (8.5s) loss=0.0480 | VAL PSNR=23.7328 SSIM=0.91043 LPIPS=0.12412 MSE255=485.60
+E090 (8.5s) loss=0.0426 | VAL PSNR=23.6712 SSIM=0.90848 LPIPS=0.12511 MSE255=498.68
+E100 (8.5s) loss=0.0389 | VAL PSNR=23.5672 SSIM=0.90694 LPIPS=0.12534 MSE255=511.33
+E110 (8.5s) loss=0.0357 | VAL PSNR=23.5805 SSIM=0.90575 LPIPS=0.12620 MSE255=520.86
+E120 (8.5s) loss=0.0335 | VAL PSNR=23.5640 SSIM=0.90473 LPIPS=0.12695 MSE255=531.98
+E130 (8.5s) loss=0.0321 | VAL PSNR=23.5488 SSIM=0.90436 LPIPS=0.12720 MSE255=538.38
+E140 (8.5s) loss=0.0312 | VAL PSNR=23.5146 SSIM=0.90393 LPIPS=0.12739 MSE255=543.80
+E150 (8.5s) loss=0.0308 | VAL PSNR=23.4953 SSIM=0.90369 LPIPS=0.12762 MSE255=547.13
+DONE [UIEB | WA-Full] sel@E70 -> TEST PSNR=24.5473 SSIM=0.92389 LPIPS=0.11819 MSE255=385.54
+
+=== UIEB HVI Upgrade Comparative Summary ===
+Arm                      |  Ep |    PSNR (  dPSNR) |    SSIM |   LPIPS | MSE255 |   Score | ParamsM | GFLOPs
+----------------------------------------------------------------------------------------------------------------
+Baseline_v30_fixed4      |  60 | 24.6292 (+0.0000) | 0.92380 | 0.12041 | 388.89 | 59.7750 |  1.8727 | 10.647
+G1_StdHVI                |  50 | 24.0579 (-0.5713) | 0.92002 | 0.12652 | 422.30 | 58.9610 |  1.8727 | 10.647
+G3_BA-HVI                |  80 | 23.6658 (-0.9634) | 0.91330 | 0.12435 | 461.08 | 58.3325 |  1.8734 | 10.676
+G4_BA-HVI+WaveSkip       |  70 | 24.3963 (-0.2329) | 0.92091 | 0.12051 | 402.19 | 59.4249 |  1.8757 | 10.834
+G5_BA-HVI+Full-Lab       |  80 | 24.4377 (-0.1915) | 0.92240 | 0.11887 | 402.84 | 59.5507 |  1.8761 | 10.831
+G6_BA-HVI+Full-PHVI      |  70 | 24.2448 (-0.3844) | 0.92005 | 0.11899 | 408.48 | 59.2620 |  1.8761 | 10.831
+R2_FixedHVI+Full-Lab     |  50 | 24.0830 (-0.5462) | 0.91953 | 0.12563 | 419.32 | 58.9797 |  1.8755 | 10.802
+R2_SBA-HVI+Full-Lab      | 100 | 24.1586 (-0.4706) | 0.92096 | 0.12017 | 405.48 | 59.1942 |  1.8756 | 10.803
+R2_SBA-HVI+Full-SPHVI    |  50 | 24.1802 (-0.4490) | 0.92054 | 0.12717 | 391.68 | 59.0941 |  1.8756 | 10.803
+R2_SBA-HVI-Only          |  50 | 24.1666 (-0.4626) | 0.92224 | 0.12607 | 411.16 | 59.1651 |  1.8729 | 10.648
+R3_Control_v30_A100      |  80 | 24.2579 (-0.3713) | 0.91810 | 0.11999 | 420.26 | 59.1822 |  1.8727 | 10.647
+R3_BA2-HVI+Full-Lab      |  90 | 24.0667 (-0.5625) | 0.92030 | 0.12029 | 425.32 | 59.0745 |  1.8761 | 10.831
+R3_BA2-HVI+LCA-Lab       |  70 | 24.4307 (-0.1985) | 0.92221 | 0.11832 | 413.43 | 59.5442 |  2.0442 | 11.492
+R3_BA2-HVI+LCA-LabSPHVI  |  50 | 24.2064 (-0.4228) | 0.92268 | 0.12178 | 405.31 | 59.2869 |  2.0442 | 11.492
+R3_BA-HVI+LCA-Lab        |  50 | 24.2120 (-0.4172) | 0.92207 | 0.12161 | 406.48 | 59.2705 |  2.0442 | 11.492
+M0_NoHVI                 |  50 | 24.3571 (-0.2721) | 0.92095 | 0.12422 | 413.61 | 59.3318 |  1.8721 | 10.562
+M2_FixedHVI+WaveSkip     |  60 | 24.3870 (-0.2422) | 0.92068 | 0.12309 | 407.10 | 59.3678 |  1.8751 | 10.805
+M3_FixedHVI+PhyHead      |  50 | 24.1906 (-0.4386) | 0.92152 | 0.12360 | 403.08 | 59.1977 |  1.8731 | 10.645
+M5_BA-HVI+PhyHead        |  70 | 24.1206 (-0.5086) | 0.91896 | 0.12509 | 452.60 | 59.0026 |  1.8738 | 10.674
+I1_BA-HVI_NoColorAnchor  |  70 | 24.5473 (-0.0819) | 0.92389 | 0.11819 | 385.54 | 59.7300 |  1.8761 | 10.831
+>>> /usr/bin/python3 /content/LAUD-UIE/laud_v3/train_v3.py --version v3.0-bahvi-full-noenv --arm WA-Full --loss trio-lab --weighting fixed --domain UIEB --manifest-dir /content/LAUD-UIE/manifests_v3 --output /content/drive/MyDrive/LAUD-UIE/hvi_study/UIEB/I2_BA-HVI_NoEnvelope --epochs 150 --batch-size 4 --grad-accum 2 --eval-every 10 --seed 42 --amp --cudagraph --resume
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:207: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:222: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG16_Weights.IMAGENET1K_V1`. You can also use `weights=VGG16_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+[UIEB | WA-Full] params=1.8759M, GFLOPs=10.8027, cg_lat=4.477ms | train=712, val=89, test=89
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:1072: UserWarning: The AccumulateGrad node's stream does not match the stream of the node that produced the incoming gradient. This may incur unnecessary synchronization and break CUDA graph capture if the AccumulateGrad node's stream is the default stream. This mismatch is caused by an AccumulateGrad node created prior to the current iteration being kept alive. This can happen if the autograd graph is still being kept alive by tensors such as the loss, or if you are using DDP, which will stash a reference to the node. To resolve the mismatch, delete all references to the autograd graph or ensure that DDP initialization is performed under the same stream as subsequent forwards. If the mismatch is intentional, you can use torch.autograd.graph.set_warn_on_accumulate_grad_stream_mismatch(False) to suppress this warning. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/input_buffer.cpp:310.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+E001 (8.4s) loss=0.1700
+E010 (8.3s) loss=0.0861 | VAL PSNR=22.4245 SSIM=0.89635 LPIPS=0.17519 MSE255=566.80
+E020 (8.3s) loss=0.0764 | VAL PSNR=23.1680 SSIM=0.90705 LPIPS=0.15168 MSE255=485.49
+E030 (8.3s) loss=0.0720 | VAL PSNR=23.4344 SSIM=0.91043 LPIPS=0.13890 MSE255=471.60
+E040 (8.3s) loss=0.0687 | VAL PSNR=23.5767 SSIM=0.91151 LPIPS=0.13084 MSE255=474.41
+E050 (8.3s) loss=0.0649 | VAL PSNR=23.5558 SSIM=0.91083 LPIPS=0.12807 MSE255=485.57
+E060 (8.3s) loss=0.0603 | VAL PSNR=23.4537 SSIM=0.91026 LPIPS=0.12732 MSE255=494.25
+E070 (8.3s) loss=0.0549 | VAL PSNR=23.3312 SSIM=0.91001 LPIPS=0.12634 MSE255=505.38
+E080 (8.3s) loss=0.0496 | VAL PSNR=23.2486 SSIM=0.90903 LPIPS=0.12559 MSE255=504.92
+E090 (8.3s) loss=0.0457 | VAL PSNR=23.1643 SSIM=0.90854 LPIPS=0.12440 MSE255=511.01
+E100 (8.3s) loss=0.0417 | VAL PSNR=23.1330 SSIM=0.90739 LPIPS=0.12423 MSE255=521.20
+E110 (8.3s) loss=0.0382 | VAL PSNR=23.0288 SSIM=0.90642 LPIPS=0.12522 MSE255=530.26
+E120 (8.3s) loss=0.0361 | VAL PSNR=22.9870 SSIM=0.90635 LPIPS=0.12567 MSE255=534.42
+E130 (8.3s) loss=0.0347 | VAL PSNR=22.9673 SSIM=0.90634 LPIPS=0.12605 MSE255=536.27
+E140 (8.3s) loss=0.0336 | VAL PSNR=22.9546 SSIM=0.90656 LPIPS=0.12626 MSE255=536.78
+E150 (8.3s) loss=0.0332 | VAL PSNR=22.9346 SSIM=0.90642 LPIPS=0.12654 MSE255=539.68
+DONE [UIEB | WA-Full] sel@E40 -> TEST PSNR=24.0659 SSIM=0.92099 LPIPS=0.12934 MSE255=416.96
+
+=== UIEB HVI Upgrade Comparative Summary ===
+Arm                      |  Ep |    PSNR (  dPSNR) |    SSIM |   LPIPS | MSE255 |   Score | ParamsM | GFLOPs
+----------------------------------------------------------------------------------------------------------------
+Baseline_v30_fixed4      |  60 | 24.6292 (+0.0000) | 0.92380 | 0.12041 | 388.89 | 59.7750 |  1.8727 | 10.647
+G1_StdHVI                |  50 | 24.0579 (-0.5713) | 0.92002 | 0.12652 | 422.30 | 58.9610 |  1.8727 | 10.647
+G3_BA-HVI                |  80 | 23.6658 (-0.9634) | 0.91330 | 0.12435 | 461.08 | 58.3325 |  1.8734 | 10.676
+G4_BA-HVI+WaveSkip       |  70 | 24.3963 (-0.2329) | 0.92091 | 0.12051 | 402.19 | 59.4249 |  1.8757 | 10.834
+G5_BA-HVI+Full-Lab       |  80 | 24.4377 (-0.1915) | 0.92240 | 0.11887 | 402.84 | 59.5507 |  1.8761 | 10.831
+G6_BA-HVI+Full-PHVI      |  70 | 24.2448 (-0.3844) | 0.92005 | 0.11899 | 408.48 | 59.2620 |  1.8761 | 10.831
+R2_FixedHVI+Full-Lab     |  50 | 24.0830 (-0.5462) | 0.91953 | 0.12563 | 419.32 | 58.9797 |  1.8755 | 10.802
+R2_SBA-HVI+Full-Lab      | 100 | 24.1586 (-0.4706) | 0.92096 | 0.12017 | 405.48 | 59.1942 |  1.8756 | 10.803
+R2_SBA-HVI+Full-SPHVI    |  50 | 24.1802 (-0.4490) | 0.92054 | 0.12717 | 391.68 | 59.0941 |  1.8756 | 10.803
+R2_SBA-HVI-Only          |  50 | 24.1666 (-0.4626) | 0.92224 | 0.12607 | 411.16 | 59.1651 |  1.8729 | 10.648
+R3_Control_v30_A100      |  80 | 24.2579 (-0.3713) | 0.91810 | 0.11999 | 420.26 | 59.1822 |  1.8727 | 10.647
+R3_BA2-HVI+Full-Lab      |  90 | 24.0667 (-0.5625) | 0.92030 | 0.12029 | 425.32 | 59.0745 |  1.8761 | 10.831
+R3_BA2-HVI+LCA-Lab       |  70 | 24.4307 (-0.1985) | 0.92221 | 0.11832 | 413.43 | 59.5442 |  2.0442 | 11.492
+R3_BA2-HVI+LCA-LabSPHVI  |  50 | 24.2064 (-0.4228) | 0.92268 | 0.12178 | 405.31 | 59.2869 |  2.0442 | 11.492
+R3_BA-HVI+LCA-Lab        |  50 | 24.2120 (-0.4172) | 0.92207 | 0.12161 | 406.48 | 59.2705 |  2.0442 | 11.492
+M0_NoHVI                 |  50 | 24.3571 (-0.2721) | 0.92095 | 0.12422 | 413.61 | 59.3318 |  1.8721 | 10.562
+M2_FixedHVI+WaveSkip     |  60 | 24.3870 (-0.2422) | 0.92068 | 0.12309 | 407.10 | 59.3678 |  1.8751 | 10.805
+M3_FixedHVI+PhyHead      |  50 | 24.1906 (-0.4386) | 0.92152 | 0.12360 | 403.08 | 59.1977 |  1.8731 | 10.645
+M5_BA-HVI+PhyHead        |  70 | 24.1206 (-0.5086) | 0.91896 | 0.12509 | 452.60 | 59.0026 |  1.8738 | 10.674
+I1_BA-HVI_NoColorAnchor  |  70 | 24.5473 (-0.0819) | 0.92389 | 0.11819 | 385.54 | 59.7300 |  1.8761 | 10.831
+I2_BA-HVI_NoEnvelope     |  40 | 24.0659 (-0.5633) | 0.92099 | 0.12934 | 416.96 | 58.9653 |  1.8759 | 10.803
+>>> /usr/bin/python3 /content/LAUD-UIE/laud_v3/train_v3.py --version v3.0-bahvi-full-nohf --arm WA-Full --loss trio-lab --weighting fixed --domain UIEB --manifest-dir /content/LAUD-UIE/manifests_v3 --output /content/drive/MyDrive/LAUD-UIE/hvi_study/UIEB/I3_BA-HVI_NoHFGate --epochs 150 --batch-size 4 --grad-accum 2 --eval-every 10 --seed 42 --amp --cudagraph --resume
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:207: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:222: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG16_Weights.IMAGENET1K_V1`. You can also use `weights=VGG16_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+[UIEB | WA-Full] params=1.8759M, GFLOPs=10.8289, cg_lat=4.624ms | train=712, val=89, test=89
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:1072: UserWarning: The AccumulateGrad node's stream does not match the stream of the node that produced the incoming gradient. This may incur unnecessary synchronization and break CUDA graph capture if the AccumulateGrad node's stream is the default stream. This mismatch is caused by an AccumulateGrad node created prior to the current iteration being kept alive. This can happen if the autograd graph is still being kept alive by tensors such as the loss, or if you are using DDP, which will stash a reference to the node. To resolve the mismatch, delete all references to the autograd graph or ensure that DDP initialization is performed under the same stream as subsequent forwards. If the mismatch is intentional, you can use torch.autograd.graph.set_warn_on_accumulate_grad_stream_mismatch(False) to suppress this warning. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/input_buffer.cpp:310.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+E001 (8.5s) loss=0.1704
+E010 (8.4s) loss=0.0849 | VAL PSNR=22.4512 SSIM=0.89735 LPIPS=0.17891 MSE255=573.30
+E020 (8.4s) loss=0.0762 | VAL PSNR=23.2034 SSIM=0.90792 LPIPS=0.15354 MSE255=484.50
+E030 (8.4s) loss=0.0721 | VAL PSNR=23.4992 SSIM=0.91004 LPIPS=0.14035 MSE255=461.85
+E040 (8.4s) loss=0.0691 | VAL PSNR=23.6326 SSIM=0.91116 LPIPS=0.13182 MSE255=458.36
+E050 (8.4s) loss=0.0652 | VAL PSNR=23.6378 SSIM=0.91088 LPIPS=0.12731 MSE255=468.13
+E060 (8.4s) loss=0.0600 | VAL PSNR=23.5892 SSIM=0.91087 LPIPS=0.12453 MSE255=478.99
+E070 (8.4s) loss=0.0557 | VAL PSNR=23.6406 SSIM=0.91070 LPIPS=0.12281 MSE255=480.14
+E080 (8.4s) loss=0.0506 | VAL PSNR=23.7711 SSIM=0.91092 LPIPS=0.12171 MSE255=478.45
+E090 (8.4s) loss=0.0455 | VAL PSNR=23.7355 SSIM=0.91107 LPIPS=0.12111 MSE255=485.49
+E100 (8.4s) loss=0.0415 | VAL PSNR=23.6595 SSIM=0.91165 LPIPS=0.12056 MSE255=486.67
+E110 (8.4s) loss=0.0383 | VAL PSNR=23.5710 SSIM=0.91113 LPIPS=0.12114 MSE255=493.65
+E120 (8.4s) loss=0.0357 | VAL PSNR=23.4658 SSIM=0.91026 LPIPS=0.12202 MSE255=506.37
+E130 (8.4s) loss=0.0344 | VAL PSNR=23.4128 SSIM=0.90963 LPIPS=0.12266 MSE255=511.67
+E140 (8.4s) loss=0.0333 | VAL PSNR=23.3741 SSIM=0.90884 LPIPS=0.12328 MSE255=514.65
+E150 (8.4s) loss=0.0329 | VAL PSNR=23.3500 SSIM=0.90842 LPIPS=0.12357 MSE255=516.98
+DONE [UIEB | WA-Full] sel@E80 -> TEST PSNR=24.3883 SSIM=0.92028 LPIPS=0.11913 MSE255=415.93
+
+=== UIEB HVI Upgrade Comparative Summary ===
+Arm                      |  Ep |    PSNR (  dPSNR) |    SSIM |   LPIPS | MSE255 |   Score | ParamsM | GFLOPs
+----------------------------------------------------------------------------------------------------------------
+Baseline_v30_fixed4      |  60 | 24.6292 (+0.0000) | 0.92380 | 0.12041 | 388.89 | 59.7750 |  1.8727 | 10.647
+G1_StdHVI                |  50 | 24.0579 (-0.5713) | 0.92002 | 0.12652 | 422.30 | 58.9610 |  1.8727 | 10.647
+G3_BA-HVI                |  80 | 23.6658 (-0.9634) | 0.91330 | 0.12435 | 461.08 | 58.3325 |  1.8734 | 10.676
+G4_BA-HVI+WaveSkip       |  70 | 24.3963 (-0.2329) | 0.92091 | 0.12051 | 402.19 | 59.4249 |  1.8757 | 10.834
+G5_BA-HVI+Full-Lab       |  80 | 24.4377 (-0.1915) | 0.92240 | 0.11887 | 402.84 | 59.5507 |  1.8761 | 10.831
+G6_BA-HVI+Full-PHVI      |  70 | 24.2448 (-0.3844) | 0.92005 | 0.11899 | 408.48 | 59.2620 |  1.8761 | 10.831
+R2_FixedHVI+Full-Lab     |  50 | 24.0830 (-0.5462) | 0.91953 | 0.12563 | 419.32 | 58.9797 |  1.8755 | 10.802
+R2_SBA-HVI+Full-Lab      | 100 | 24.1586 (-0.4706) | 0.92096 | 0.12017 | 405.48 | 59.1942 |  1.8756 | 10.803
+R2_SBA-HVI+Full-SPHVI    |  50 | 24.1802 (-0.4490) | 0.92054 | 0.12717 | 391.68 | 59.0941 |  1.8756 | 10.803
+R2_SBA-HVI-Only          |  50 | 24.1666 (-0.4626) | 0.92224 | 0.12607 | 411.16 | 59.1651 |  1.8729 | 10.648
+R3_Control_v30_A100      |  80 | 24.2579 (-0.3713) | 0.91810 | 0.11999 | 420.26 | 59.1822 |  1.8727 | 10.647
+R3_BA2-HVI+Full-Lab      |  90 | 24.0667 (-0.5625) | 0.92030 | 0.12029 | 425.32 | 59.0745 |  1.8761 | 10.831
+R3_BA2-HVI+LCA-Lab       |  70 | 24.4307 (-0.1985) | 0.92221 | 0.11832 | 413.43 | 59.5442 |  2.0442 | 11.492
+R3_BA2-HVI+LCA-LabSPHVI  |  50 | 24.2064 (-0.4228) | 0.92268 | 0.12178 | 405.31 | 59.2869 |  2.0442 | 11.492
+R3_BA-HVI+LCA-Lab        |  50 | 24.2120 (-0.4172) | 0.92207 | 0.12161 | 406.48 | 59.2705 |  2.0442 | 11.492
+M0_NoHVI                 |  50 | 24.3571 (-0.2721) | 0.92095 | 0.12422 | 413.61 | 59.3318 |  1.8721 | 10.562
+M2_FixedHVI+WaveSkip     |  60 | 24.3870 (-0.2422) | 0.92068 | 0.12309 | 407.10 | 59.3678 |  1.8751 | 10.805
+M3_FixedHVI+PhyHead      |  50 | 24.1906 (-0.4386) | 0.92152 | 0.12360 | 403.08 | 59.1977 |  1.8731 | 10.645
+M5_BA-HVI+PhyHead        |  70 | 24.1206 (-0.5086) | 0.91896 | 0.12509 | 452.60 | 59.0026 |  1.8738 | 10.674
+I1_BA-HVI_NoColorAnchor  |  70 | 24.5473 (-0.0819) | 0.92389 | 0.11819 | 385.54 | 59.7300 |  1.8761 | 10.831
+I2_BA-HVI_NoEnvelope     |  40 | 24.0659 (-0.5633) | 0.92099 | 0.12934 | 416.96 | 58.9653 |  1.8759 | 10.803
+I3_BA-HVI_NoHFGate       |  80 | 24.3883 (-0.2409) | 0.92028 | 0.11913 | 415.93 | 59.4126 |  1.8759 | 10.829
+>>> /usr/bin/python3 /content/LAUD-UIE/laud_v3/train_v3.py --version v3.0-bahvi-full-stemonly --arm WA-Full --loss trio-lab --weighting fixed --domain UIEB --manifest-dir /content/LAUD-UIE/manifests_v3 --output /content/drive/MyDrive/LAUD-UIE/hvi_study/UIEB/I4_BA-HVI_StemOnly --epochs 150 --batch-size 4 --grad-accum 2 --eval-every 10 --seed 42 --amp --cudagraph --resume
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:207: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.13/dist-packages/torchvision/models/_utils.py:222: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG16_Weights.IMAGENET1K_V1`. You can also use `weights=VGG16_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+Setting up [LPIPS] perceptual loss: trunk [vgg], v[0.1], spatial [off]
+Loading model from: /usr/local/lib/python3.13/dist-packages/lpips/weights/v0.1/vgg.pth
+[UIEB | WA-Full] params=1.875M, GFLOPs=10.8245, cg_lat=4.518ms | train=712, val=89, test=89
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:1072: UserWarning: The AccumulateGrad node's stream does not match the stream of the node that produced the incoming gradient. This may incur unnecessary synchronization and break CUDA graph capture if the AccumulateGrad node's stream is the default stream. This mismatch is caused by an AccumulateGrad node created prior to the current iteration being kept alive. This can happen if the autograd graph is still being kept alive by tensors such as the loss, or if you are using DDP, which will stash a reference to the node. To resolve the mismatch, delete all references to the autograd graph or ensure that DDP initialization is performed under the same stream as subsequent forwards. If the mismatch is intentional, you can use torch.autograd.graph.set_warn_on_accumulate_grad_stream_mismatch(False) to suppress this warning. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/input_buffer.cpp:310.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+E001 (8.4s) loss=0.1704
+E010 (8.3s) loss=0.0867 | VAL PSNR=22.5086 SSIM=0.89752 LPIPS=0.17604 MSE255=553.81
+E020 (8.3s) loss=0.0788 | VAL PSNR=23.0699 SSIM=0.90717 LPIPS=0.15598 MSE255=488.17
+E030 (8.3s) loss=0.0738 | VAL PSNR=23.4801 SSIM=0.91148 LPIPS=0.14478 MSE255=464.33
+E040 (8.3s) loss=0.0709 | VAL PSNR=23.6026 SSIM=0.91291 LPIPS=0.13557 MSE255=462.02
+E050 (8.3s) loss=0.0660 | VAL PSNR=23.6059 SSIM=0.91304 LPIPS=0.13068 MSE255=464.59
+E060 (8.3s) loss=0.0617 | VAL PSNR=23.5898 SSIM=0.91306 LPIPS=0.12815 MSE255=467.18
+E070 (8.3s) loss=0.0570 | VAL PSNR=23.5333 SSIM=0.91252 LPIPS=0.12715 MSE255=472.77
+E080 (8.3s) loss=0.0517 | VAL PSNR=23.4365 SSIM=0.91098 LPIPS=0.12689 MSE255=482.28
+E090 (8.3s) loss=0.0466 | VAL PSNR=23.3603 SSIM=0.91015 LPIPS=0.12750 MSE255=488.38
+E100 (8.3s) loss=0.0427 | VAL PSNR=23.2917 SSIM=0.90885 LPIPS=0.12761 MSE255=496.72
+E110 (8.3s) loss=0.0391 | VAL PSNR=23.2412 SSIM=0.90726 LPIPS=0.12784 MSE255=507.44
+E120 (8.3s) loss=0.0368 | VAL PSNR=23.2078 SSIM=0.90604 LPIPS=0.12794 MSE255=514.35
+E130 (8.3s) loss=0.0353 | VAL PSNR=23.1495 SSIM=0.90499 LPIPS=0.12846 MSE255=519.27
+E140 (8.3s) loss=0.0343 | VAL PSNR=23.1564 SSIM=0.90479 LPIPS=0.12859 MSE255=520.20
+E150 (8.3s) loss=0.0339 | VAL PSNR=23.1519 SSIM=0.90462 LPIPS=0.12860 MSE255=521.95
+DONE [UIEB | WA-Full] sel@E60 -> TEST PSNR=24.4068 SSIM=0.92049 LPIPS=0.12108 MSE255=405.71
+
+=== UIEB HVI Upgrade Comparative Summary ===
+Arm                      |  Ep |    PSNR (  dPSNR) |    SSIM |   LPIPS | MSE255 |   Score | ParamsM | GFLOPs
+----------------------------------------------------------------------------------------------------------------
+Baseline_v30_fixed4      |  60 | 24.6292 (+0.0000) | 0.92380 | 0.12041 | 388.89 | 59.7750 |  1.8727 | 10.647
+G1_StdHVI                |  50 | 24.0579 (-0.5713) | 0.92002 | 0.12652 | 422.30 | 58.9610 |  1.8727 | 10.647
+G3_BA-HVI                |  80 | 23.6658 (-0.9634) | 0.91330 | 0.12435 | 461.08 | 58.3325 |  1.8734 | 10.676
+G4_BA-HVI+WaveSkip       |  70 | 24.3963 (-0.2329) | 0.92091 | 0.12051 | 402.19 | 59.4249 |  1.8757 | 10.834
+G5_BA-HVI+Full-Lab       |  80 | 24.4377 (-0.1915) | 0.92240 | 0.11887 | 402.84 | 59.5507 |  1.8761 | 10.831
+G6_BA-HVI+Full-PHVI      |  70 | 24.2448 (-0.3844) | 0.92005 | 0.11899 | 408.48 | 59.2620 |  1.8761 | 10.831
+R2_FixedHVI+Full-Lab     |  50 | 24.0830 (-0.5462) | 0.91953 | 0.12563 | 419.32 | 58.9797 |  1.8755 | 10.802
+R2_SBA-HVI+Full-Lab      | 100 | 24.1586 (-0.4706) | 0.92096 | 0.12017 | 405.48 | 59.1942 |  1.8756 | 10.803
+R2_SBA-HVI+Full-SPHVI    |  50 | 24.1802 (-0.4490) | 0.92054 | 0.12717 | 391.68 | 59.0941 |  1.8756 | 10.803
+R2_SBA-HVI-Only          |  50 | 24.1666 (-0.4626) | 0.92224 | 0.12607 | 411.16 | 59.1651 |  1.8729 | 10.648
+R3_Control_v30_A100      |  80 | 24.2579 (-0.3713) | 0.91810 | 0.11999 | 420.26 | 59.1822 |  1.8727 | 10.647
+R3_BA2-HVI+Full-Lab      |  90 | 24.0667 (-0.5625) | 0.92030 | 0.12029 | 425.32 | 59.0745 |  1.8761 | 10.831
+R3_BA2-HVI+LCA-Lab       |  70 | 24.4307 (-0.1985) | 0.92221 | 0.11832 | 413.43 | 59.5442 |  2.0442 | 11.492
+R3_BA2-HVI+LCA-LabSPHVI  |  50 | 24.2064 (-0.4228) | 0.92268 | 0.12178 | 405.31 | 59.2869 |  2.0442 | 11.492
+R3_BA-HVI+LCA-Lab        |  50 | 24.2120 (-0.4172) | 0.92207 | 0.12161 | 406.48 | 59.2705 |  2.0442 | 11.492
+M0_NoHVI                 |  50 | 24.3571 (-0.2721) | 0.92095 | 0.12422 | 413.61 | 59.3318 |  1.8721 | 10.562
+M2_FixedHVI+WaveSkip     |  60 | 24.3870 (-0.2422) | 0.92068 | 0.12309 | 407.10 | 59.3678 |  1.8751 | 10.805
+M3_FixedHVI+PhyHead      |  50 | 24.1906 (-0.4386) | 0.92152 | 0.12360 | 403.08 | 59.1977 |  1.8731 | 10.645
+M5_BA-HVI+PhyHead        |  70 | 24.1206 (-0.5086) | 0.91896 | 0.12509 | 452.60 | 59.0026 |  1.8738 | 10.674
+I1_BA-HVI_NoColorAnchor  |  70 | 24.5473 (-0.0819) | 0.92389 | 0.11819 | 385.54 | 59.7300 |  1.8761 | 10.831
+I2_BA-HVI_NoEnvelope     |  40 | 24.0659 (-0.5633) | 0.92099 | 0.12934 | 416.96 | 58.9653 |  1.8759 | 10.803
+I3_BA-HVI_NoHFGate       |  80 | 24.3883 (-0.2409) | 0.92028 | 0.11913 | 415.93 | 59.4126 |  1.8759 | 10.829
+I4_BA-HVI_StemOnly       |  60 | 24.4068 (-0.2224) | 0.92049 | 0.12108 | 405.71 | 59.4103 |  1.8750 | 10.825
